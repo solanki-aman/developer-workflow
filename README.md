@@ -88,7 +88,20 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-pi
 
 > Open a canvas for the streaming results flow. Suggest review comments, user-facing text and components from our UI repo.
 
-![Pied Piper showing a connected brainstorm with AI suggestions and an edited AI comment](examples/research/canvas.png)
+**Opening the canvas** · Start with a question or choose a suggested prompt. The board stays empty until you add a card or bring in a handoff.
+
+![The opening canvas with a running lightbulb, a blank draft and three AI starter prompts](examples/research/canvas-start.png)
+
+**Exploring an idea** · Select a note and add another to branch from it. Here a question about late charts leads to a component choice and a copy experiment.
+
+![Two paths from a question, with AI labels on suggested copy, an idea and a component](examples/research/canvas-branches.png)
+
+<details>
+<summary>See a board opened from a developer handoff</summary>
+
+![Imported questions and an API operation alongside a component and an edited AI comment](examples/research/canvas.png)
+
+</details>
 
 Type in the draft, browse with ↑ and ↓, then press Enter to add one suggestion. AI labels stay on accepted cards through edits and exports. Direct component matches have a Library label. Share editable JSON with a teammate or export a PNG for review.
 

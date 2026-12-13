@@ -67,7 +67,22 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     tab.set_default_timeout(4500)
     errors = []
     tab.on("pageerror", lambda e: errors.append(str(e)))
+    blank = folder / "empty.html"
+    run("canvas", "--out", blank, "--audit")
+    tab.goto(blank.as_uri())
+    expect(tab.locator("#empty")).to_be_visible()
+    if os.getenv("PP_SCREEN"):
+        tab.screenshot(path=os.environ["PP_SCREEN"] + "/canvas-start.png")
+    tab.click("#start")
+    expect(tab.locator("#draft")).to_be_focused()
+    tab.fill("#draft", "Where do we start?")
+    tab.click("#add")
+    expect(tab.locator("#empty")).to_be_hidden()
+    tab.click("#undo")
+    expect(tab.locator("#empty")).to_be_visible()
+    tab.on("dialog", lambda dialog: dialog.accept())
     tab.goto(out.as_uri())
+    expect(tab.locator("#empty")).to_be_hidden()
     expect(tab.locator("#live")).to_be_hidden()
     tab.select_option("#list", index=1)
     tab.fill("#draft", "chart")
@@ -84,6 +99,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     tab.locator("#choices button").first.click()
     if os.getenv("PP_SCREEN"):
         tab.fill("#draft", "chart")
+        tab.press("#draft", "ArrowDown")
         tab.screenshot(path=os.environ["PP_SCREEN"] + "/canvas.png")
     with tab.expect_download() as saved:
         tab.click("#save")
@@ -102,6 +118,32 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     with tab.expect_download() as image:
         tab.click("#png")
     assert image.value.path().read_bytes().startswith(b"\x89PNG")
+    if os.getenv("PP_SCREEN"):
+        flow = folder / "flow.html"
+        (components / "VarianceChart.tsx").touch()
+        run("canvas", "--title", "What if the chart arrives late?", "--out", flow,
+            "--components", components, "--suggestions", root / "examples/research/ideas.json")
+        tab.goto(flow.as_uri())
+        tab.select_option("#kind", "Question")
+        tab.fill("#draft", "How do we show results in the right order?")
+        tab.click("#add")
+        tab.select_option("#list", index=1)
+        tab.fill("#draft", "summary")
+        tab.locator("#choices button").first.click()
+        tab.fill("#draft", "preliminary")
+        tab.locator("#choices button").first.click()
+        tab.select_option("#list", index=2)
+        tab.fill("#draft", "VarianceChart")
+        tab.locator("#choices button").first.click()
+        tab.select_option("#list", index=3)
+        tab.select_option("#kind", "Decision")
+        tab.fill("#draft", "")
+        tab.fill("#draft", "Test the wording with finance users.")
+        tab.click("#add")
+        tab.click("#new")
+        tab.fill("#draft", "chart")
+        tab.press("#draft", "ArrowDown")
+        tab.screenshot(path=os.environ["PP_SCREEN"] + "/canvas-branches.png")
     tab.goto(form.as_uri())
     tab.click("#start")
     for i in range(2):
