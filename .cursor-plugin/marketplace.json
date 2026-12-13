@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "pied-piper",
-      "version": "0.11.0",
+      "version": "0.12.0",
       "description": "Plan features, see team activity, review related repositories and draft PRs inside your coding agent.",
       "source": "plugins/pied-piper"
     }

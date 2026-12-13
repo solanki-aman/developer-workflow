@@ -61,3 +61,7 @@ Keep the report with the inspected commit IDs. Share only verified, sanitized re
 - [AI Engineer · Ryan Lopopolo](https://www.youtube.com/watch?v=am_oeAoUhew&t=1444s)
 - [AI Engineer · Nick Nisi and Zack Proser](https://www.youtube.com/watch?v=q4WC4TowkBo&t=278s)
 - [AI Engineer · Kieran Klaassen](https://www.youtube.com/watch?v=_ehJyfHg1Vk&t=395s)
+
+## Optional private Git coaching
+
+For an individual developer’s trusted local profile, add `"git_coaching": true` at the top level. On session start only, the hook runs the bundled [Git coach](../plugins/pied-piper/skills/team-desk/coaching.md) against the mapped checkouts. Only repeated topic names and a coaching instruction enter the coding agent’s context. The helper has a two-second hook budget. A timeout leaves the usual feature brief intact. No extra Git work runs on edits or stops. Leave this off for shared profiles and remove the setting to disable it.

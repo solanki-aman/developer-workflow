@@ -202,6 +202,18 @@ The board reads local records. [Connecting a shared channel](plugins/pied-piper/
 
 Bring the ticket text, PR links or local worktrees to the session. The developer decides what to change and what to publish. There is no automatic Jira write, PR posting or commit attribution.
 
+## Learn from your commits
+
+> “Start this feature with Pied Piper. Look at how I usually handle failures and make me defend my approach.”
+
+In a private feature session, Pied Piper samples your own recent commits from the trusted checkouts. It uses repeated patterns to choose a harder question when a similar decision comes up. You answer first. Ask for a hint, correct the interpretation or skip it.
+
+**Example**  Two previous changes added retries. Today you propose retrying a save.
+
+> The server saved your change, but the response timed out. A teammate then updated the record. Walk me through your retry. Which test would fail if it overwrote their work?
+
+The [coaching guide](plugins/pied-piper/skills/team-desk/coaching.md) explains sampling, local identity, privacy and opt-out. The [optional session hook](checks/) can bring relevant topics into your coding agent.
+
 ## Add optional tools
 
 - **Development hooks** — [Map actual checkouts](checks/) in a trusted profile. Run `python3 checks/devflow.py --profile /path/to/feature.json review` for a JSON report. Replace `review` with `config claude`, `config cursor` or `config codex` to preview hook settings. Only mapped JSON identifiers are compared. No automatic service discovery or runtime guarantees.

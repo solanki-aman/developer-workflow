@@ -1,7 +1,9 @@
 ---
 name: team-desk
-description: Use Pied Piper for canvas brainstorming, AI typeahead, first-action studies, design handoff export and intake, UX research, API traces, incident replay, rollout checks, Team Pulse, the feature board, shared conversations, cross-repo review context, Git history, dependency impact, reuse, performance, coaching and checkpoints.
+description: Use Pied Piper for canvas brainstorming, AI typeahead, first-action studies, design handoff export and intake, UX research, API traces, incident replay, rollout checks, Team Pulse, the feature board, shared conversations, cross-repo review context, Git history, dependency impact, reuse, performance, adaptive coaching from my commits, quizzes and checkpoints.
 ---
+
+For private developer coaching, learning from commits or a request to quiz the developer, follow [Git coaching](coaching.md). Use it alongside existing feedback and checkpoint history.
 
 Apply the [engineering values](values.md). For ordered responses, trace API arrival through delivery, visible reveal and accessible reading order. Require evidence for a slow first block, updates and failure recovery. Flag any overtaking even if the final screen looks correct. Use the ordered-block gate when a trace is available. State missing evidence explicitly.
 

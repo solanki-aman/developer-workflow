@@ -2,7 +2,7 @@
 """Agent lifecycle adapters and one read-only development check. Python 3.10+."""
 
 from pathlib import Path
-import argparse, hashlib, json, os, re, shlex, sys
+import argparse, hashlib, json, os, re, shlex, subprocess, sys
 from datetime import datetime, timezone
 
 MAX_BYTES = 1024 * 1024
@@ -111,6 +111,17 @@ def hook(cfg, roots, host, event, payload):
         return {}
     if event == "start":
         msg = brief(cfg)
+        if cfg.get("git_coaching") is True:
+            coach = Path(__file__).resolve().parents[1] / "plugins/pied-piper/skills/team-desk/scripts/coach.py"
+            cmd = [sys.executable, "-I", str(coach), "--brief"]
+            for root in roots.values():
+                cmd.extend(["--repo", str(root)])
+            try:
+                extra = subprocess.run(cmd, capture_output=True, text=True, timeout=2, check=True)
+                if extra.stdout.strip():
+                    msg += "\n" + extra.stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                pass
     else:
         if event == "edited":
             if payload.get("tool_name") not in (
