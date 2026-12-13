@@ -71,6 +71,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     run("canvas", "--out", blank, "--audit")
     tab.goto(blank.as_uri())
     expect(tab.locator("#empty")).to_be_visible()
+    assert tab.locator(".hero").evaluate("img=>img.naturalWidth>0 && img.src===document.querySelector('.piper').src")
+    tab.evaluate("Promise.all(document.getAnimations().map(a=>a.finished))")
     if os.getenv("PP_SCREEN"):
         tab.screenshot(path=os.environ["PP_SCREEN"] + "/canvas-start.png")
     expect(tab.locator("#results")).to_be_hidden()
@@ -84,6 +86,11 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     expect(tab.locator("#empty")).to_be_hidden()
     tab.click("#undo")
     expect(tab.locator("#empty")).to_be_visible()
+    tab.emulate_media(reduced_motion="reduce")
+    tab.locator(".seed.left").click()
+    expect(tab.locator("#list option").last).to_contain_text("AI · Idea")
+    tab.click("#undo")
+    assert tab.evaluate("document.getAnimations().length") == 0
     tab.on("dialog", lambda dialog: dialog.accept())
     tab.goto(out.as_uri())
     expect(tab.locator("#empty")).to_be_hidden()

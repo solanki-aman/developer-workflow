@@ -1,5 +1,6 @@
 """Opt-in offline brainstorming and first-action studies."""
 
+import base64
 import argparse, hashlib, html, json, os, re, runpy, shutil, sqlite3, statistics, subprocess, sys, webbrowser
 from pathlib import Path
 
@@ -280,6 +281,9 @@ def build(args):
     for lib in libs:
         require("</script" not in lib.lower(), "Unexpected script delimiter")
     scripts = "\n".join("<script>" + s + "\n</script>" for s in libs)
+    if args.action == "canvas":
+        icon = ROOT.parents[1] / ".claude-plugin/icon.png"
+        source = source.replace("<!--piper-->", base64.b64encode(icon.read_bytes()).decode("ascii"))
     page = (
         source.replace(
             "<!--styles-->", "<style>" + (LAB / "base.css").read_text() + "</style>"
