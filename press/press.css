@@ -110,3 +110,125 @@ summary {
     transform: rotate(15deg) scale(1.08);
   }
 }
+:root {
+  --paper: #fffaf2;
+  --ink: #213c71;
+  --forest: #007557;
+  --lime: #c0f39c;
+  --grape: #c8bfff;
+  --berry: #963958;
+  --pink: #ffbba5;
+  --navy: #3659a9;
+  --line: #284c8e24;
+  --soft: #efeefc;
+  --green: var(--forest);
+  --wine: var(--berry);
+}
+.print {
+  box-shadow:
+    0 2px 0 #ffffffaf inset,
+    0 4px 0 #8499d748,
+    0 18px 40px #33539727;
+  border-color: #263f7920;
+}
+.print:after {
+  opacity: 0.14;
+}
+.print:before {
+  border: 1px dashed;
+  opacity: 0.4;
+}
+.landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.landscape .balloon,
+.landscape .islands,
+.landscape .clouds,
+.etch .swing,
+.etch .bob {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landscape .balloon {
+    animation: sail 4.8s ease-in-out both;
+  }
+  .landscape .islands {
+    animation: arrive 1s ease-out both;
+  }
+  .landscape .clouds {
+    animation: drift 4.6s ease-out both;
+  }
+  .landscape .flight {
+    animation: flyby 3.4s ease-out both;
+  }
+  .print:is(:hover, :focus-visible) .swing {
+    animation: scan 0.88s ease-in-out;
+  }
+  .print:is(:hover, :focus-visible) .bob {
+    animation: hop 0.8s ease-in-out;
+  }
+  .print:is(:hover, :focus-visible) .etch {
+    transform: rotate(-5deg) scale(1.07);
+  }
+  @keyframes scan {
+    40% {
+      transform: translate(-4px, 4px) rotate(-12deg);
+    }
+    75% {
+      transform: translate(6px, 2px) rotate(7deg);
+    }
+  }
+  @keyframes hop {
+    40% {
+      transform: translateY(-11px);
+    }
+    70% {
+      transform: translateY(4px);
+    }
+  }
+  @keyframes sail {
+    0% {
+      transform: translate(65px, 36px) rotate(9deg);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    65% {
+      transform: translate(19px, -16px) rotate(-7deg);
+    }
+    100% {
+      transform: translate(0, 0);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translateX(-40px);
+      opacity: 0.3;
+    }
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+  }
+  @keyframes flyby {
+    from {
+      stroke-dashoffset: 210;
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}

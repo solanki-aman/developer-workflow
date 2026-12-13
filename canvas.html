@@ -597,55 +597,6 @@ a {
         }
       }
       @media (prefers-reduced-motion: no-preference) {
-        #staff path {
-          stroke-dasharray: 1;
-          animation: unspool 1.1s cubic-bezier(0.25, 0.7, 0.23, 1) var(--beat)
-            backwards;
-        }
-        @keyframes unspool {
-          from {
-            stroke-dashoffset: var(--start, 1);
-          }
-          to {
-            stroke-dashoffset: 0;
-          }
-        }
-        .plane {
-          animation: fly 1.45s cubic-bezier(0.24, 0.55, 0.2, 1) both;
-        }
-        @keyframes fly {
-          0% {
-            opacity: 0;
-            transform: translate(26px, 35px) rotate(-35deg) scale(0.24);
-          }
-          32% {
-            opacity: 1;
-            transform: translate(66px, 1px) rotate(-31deg) scale(0.73);
-          }
-          57% {
-            transform: translate(97px, -57px) rotate(5deg) scale(0.92);
-          }
-          78% {
-            transform: translate(121px, -42px) rotate(20deg) scale(1.02);
-          }
-          100% {
-            transform: translate(114px, -38px) rotate(14deg);
-          }
-        }
-        .spark {
-          transform-box: fill-box;
-          transform-origin: center;
-          animation: spin 0.78s 0.55s cubic-bezier(0.23, 0.88, 0.27, 1.36)
-            backwards;
-        }
-        @keyframes spin {
-          from {
-            transform: scale(0.01) rotate(-115deg);
-          }
-          to {
-            transform: scale(1) rotate(0deg);
-          }
-        }
         .seed {
           animation: float-in 0.58s 0.35s cubic-bezier(0.23, 0.9, 0.26, 1.2)
             backwards;
@@ -1129,81 +1080,346 @@ summary {
     transform: rotate(15deg) scale(1.08);
   }
 }
-</style><script>function engraving(index) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "-90 -90 180 180");
-  svg.setAttribute("class", "etch");
-  svg.setAttribute("aria-hidden", "true");
-  function draw(tag, attrs) {
-    const node = document.createElementNS(svg.namespaceURI, tag);
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-    svg.append(node);
+:root {
+  --paper: #fffaf2;
+  --ink: #213c71;
+  --forest: #007557;
+  --lime: #c0f39c;
+  --grape: #c8bfff;
+  --berry: #963958;
+  --pink: #ffbba5;
+  --navy: #3659a9;
+  --line: #284c8e24;
+  --soft: #efeefc;
+  --green: var(--forest);
+  --wine: var(--berry);
+}
+.print {
+  box-shadow:
+    0 2px 0 #ffffffaf inset,
+    0 4px 0 #8499d748,
+    0 18px 40px #33539727;
+  border-color: #263f7920;
+}
+.print:after {
+  opacity: 0.14;
+}
+.print:before {
+  border: 1px dashed;
+  opacity: 0.4;
+}
+.landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.landscape .balloon,
+.landscape .islands,
+.landscape .clouds,
+.etch .swing,
+.etch .bob {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landscape .balloon {
+    animation: sail 4.8s ease-in-out both;
   }
-  for (let i = 0; i < 32; i++) {
-    const t = i / 31,
-      rot = 180 * t;
-    const line = { fill: "none", stroke: "currentColor", "stroke-width": 1.5 };
-    switch (index % 5) {
-      case 0:
-        draw("ellipse", {
-          ...line,
-          rx: 31,
-          ry: 74,
-          transform: "rotate(" + rot + ") translate(0 -6)",
-        });
-        break;
-      case 1:
-        draw("rect", {
-          ...line,
-          x: -58,
-          y: -58,
-          width: 116,
-          height: 116,
-          rx: 16,
-          transform: "rotate(" + rot * 0.63 + ") scale(" + (1 - 0.9 * t) + ")",
-        });
-        break;
-      case 2:
-        draw("path", {
-          ...line,
-          d:
-            "M-80 " +
-            (28 - 70 * t) +
-            " C-35 " +
-            (-188 + 310 * t) +
-            " 35 " +
-            (188 - 310 * t) +
-            " 80 " +
-            (-28 + 70 * t),
-        });
-        break;
-      case 3:
-        draw("ellipse", {
-          ...line,
-          rx: 54,
-          ry: 23,
-          transform: "rotate(" + rot + ") translate(19 0)",
-        });
-        break;
-      case 4:
-        draw("path", {
-          ...line,
-          d:
-            "M-65 " +
-            (46 - 96 * t) +
-            " Q0 " +
-            (122 - 147 * t) +
-            " 65 " +
-            (46 - 96 * t) +
-            " L0 " +
-            (-24 - 54 * t) +
-            "Z",
-        });
-        break;
+  .landscape .islands {
+    animation: arrive 1s ease-out both;
+  }
+  .landscape .clouds {
+    animation: drift 4.6s ease-out both;
+  }
+  .landscape .flight {
+    animation: flyby 3.4s ease-out both;
+  }
+  .print:is(:hover, :focus-visible) .swing {
+    animation: scan 0.88s ease-in-out;
+  }
+  .print:is(:hover, :focus-visible) .bob {
+    animation: hop 0.8s ease-in-out;
+  }
+  .print:is(:hover, :focus-visible) .etch {
+    transform: rotate(-5deg) scale(1.07);
+  }
+  @keyframes scan {
+    40% {
+      transform: translate(-4px, 4px) rotate(-12deg);
+    }
+    75% {
+      transform: translate(6px, 2px) rotate(7deg);
     }
   }
-  return svg;
+  @keyframes hop {
+    40% {
+      transform: translateY(-11px);
+    }
+    70% {
+      transform: translateY(4px);
+    }
+  }
+  @keyframes sail {
+    0% {
+      transform: translate(65px, 36px) rotate(9deg);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    65% {
+      transform: translate(19px, -16px) rotate(-7deg);
+    }
+    100% {
+      transform: translate(0, 0);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translateX(-40px);
+      opacity: 0.3;
+    }
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+  }
+  @keyframes flyby {
+    from {
+      stroke-dashoffset: 210;
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 }
+</style><script>/* Original cut-paper illustrations shared by the landing page and local board. */
+function illustration(markup, viewBox = "0 0 180 180") {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  el.setAttribute("viewBox", viewBox);
+  el.setAttribute("class", "etch");
+  el.setAttribute("aria-hidden", "true");
+  el.innerHTML = markup;
+  return el;
+}
+function engraving(i) {
+  const motifs = [
+    /* Route map */
+    '<g transform="rotate(-9 90 96)"><path fill="#fffdf0" d="M21 59l47-15 45 21 43-13v86l-43 14-45-19-47 14Z"/><path fill="#9aebcd" d="M68 44v89l45 19V65Z"/><path fill="#a7d9ff" stroke="none" d="M24 107l27-13 6 14-33 16Zm96-20 33-15v12l-33 10Z"/><path d="M41 124q-9-39 41-27t50-17" stroke-dasharray="4 7" fill="none"/><circle cx="41" cy="124" r="7" fill="#ff9777"/><g class="bob"><path fill="#ff685c" d="M104 42a26 26 0 1 1 52 0c0 19-26 44-26 44s-26-25-26-44Z"/><circle cx="130" cy="42" r="10" fill="#fff8bd"/></g></g>',
+    /* Telescope */
+    '<path d="M88 93l-31 60m31-60 35 60m-35-60v59" fill="none" stroke-width="8"/><path stroke="#ffd186" stroke-width="3" d="M88 93l-31 60m31-60 35 60m-35-60v59"/><g class="swing"><g transform="rotate(-25 90 78)"><path d="M17 68h46v20H17Z" fill="#b7abff"/><path d="M38 62h69v31H38Z" fill="#fff9ee"/><path d="M65 59l78-12v62L65 97Z" fill="#ff965c"/><path d="M69 67l64-10" stroke="#ffebad" stroke-width="5"/><path fill="#fef2dc" d="M128 46h14v64h-14Z"/><ellipse cx="144" cy="78" rx="14" ry="32" fill="#80e6f0"/><path d="M141 61l5-6" stroke="white" stroke-width="4"/></g></g><circle cx="90" cy="96" r="11" fill="#ffdc60"/>',
+    /* Branches */
+    '<path fill="none" stroke-width="14" d="M48 142V37m0 86c0-42 79-21 79-76"/><path stroke="#fff8cc" stroke-width="6" fill="none" d="M48 142V37m0 86c0-42 79-21 79-76"/><circle cx="48" cy="38" r="19" fill="#ffe375"/><circle cx="48" cy="140" r="19" fill="#9d8bff"/><g class="bob"><circle cx="127" cy="45" r="30" fill="#68dfb2"/><path d="M114 45l10 10 16-21" fill="none"/></g>',
+    /* Bug hunt */
+    '<g class="swing"><path fill="#9365ea" d="M101 116l17-17 44 43q7 12-11 21Z"/><circle cx="73" cy="74" r="57" fill="#ffdd71"/><circle cx="73" cy="74" r="46" fill="#ebffff"/><path d="M44 60l5-7" stroke="white" stroke-width="8"/><g transform="rotate(-24 73 75)"><path d="M62 57l-8-12m27 11 8-12M47 69l52 12M47 83l52-17M50 98l46-8" fill="none"/><rect x="54" y="54" rx="19" width="38" height="48" fill="#ff6979"/><path d="M55 72h36M73 72v29" fill="none"/><circle cx="73" cy="62" r="3" fill="#164859"/></g></g>',
+    /* Megaphone */
+    '<g transform="rotate(-19 87 92)"><path d="M49 91l20 61h24L71 86Z" fill="#a694ff"/><rect x="20" y="61" width="65" height="42" rx="14" fill="#ff8667"/><path d="M59 61q42-8 70-32v105q-27-23-70-31Z" fill="#fffbe4"/><path d="M62 90l52 4v22L62 98Z" fill="#ffd866" stroke="none"/><ellipse cx="131" cy="81" rx="18" ry="53" fill="#ff795a"/><ellipse cx="133" cy="81" rx="9" ry="26" fill="#ffde8a"/><path class="bob" d="M156 62l9-7m-8 24h14m-15 16 11 6" fill="none"/></g>',
+    '<rect x="17" y="37" width="146" height="106" rx="17" fill="#fafafa"/><path fill="#8fc9ff" d="M17 65V52q0-15 17-15h112q17 0 17 15v13Z"/><path d="M34 51h1m10 0h1m10 0h1M67 86l-17 14 17 15m45-29 17 14-17 15M96 82l-13 38" fill="none" stroke-width="6"/>',
+    '<path d="M90 17l61 23v48q0 43-61 76-61-33-61-76V40Z" fill="#49c59c"/><path d="M90 23v134q55-33 55-69V44Z" fill="#9deaa2" stroke="none"/><path d="M56 86l23 23 46-51" stroke-width="13" fill="none"/><path d="M56 86l23 23 46-51" stroke="#fff" stroke-width="6" fill="none"/>',
+  ];
+  return illustration(
+    '<ellipse cx="91" cy="159" rx="60" ry="8" fill="#32499a" opacity=".12"/><g stroke="#203968" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">' +
+      motifs[i] +
+      '</g><path d="M26 13q1 14 13 14-12 1-13 14-2-13-13-14 11 0 13-14M153 107q1 10 10 10-10 1-10 11-1-10-10-11 9 0 10-10" fill="#fff"/>',
+  );
+}
+function landscape() {
+  const cloud =
+    '<path fill="#fff" d="M0 36q0-18 28-15C38-9 78-6 84 18q25-6 29 12 18-3 25 6Z"/>';
+  const pine = (x, y, s) =>
+    `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0v-41" stroke="#25598c" stroke-width="5"/><path fill="#10836f" d="M0-78l-20 42h8l-16 22h56L12-36h8Z"/><path fill="#51c894" d="M0-78l-20 42h8l-16 22H0Z"/></g>`;
+  const town = (x, y, r) =>
+    `<g transform="translate(${x} ${y}) scale(${r})"><path d="M-102 0Q0-30 102 0L52 58 21 55 0 83-60 57Z" fill="#7883d6"/><path d="M-102 0l62 15 40 68-60-26Zm123 55L53 5l49-5-50 58Z" fill="#5266ac"/><ellipse rx="103" ry="23" fill="#83d4ae"/><ellipse cy="-6" rx="97" ry="19" fill="#d9ec94"/>${pine(-65, -4, 0.89)}${pine(57, -6, 1.15)}${pine(75, 1, 0.68)}<path fill="#fff9e8" d="M-38-36l25-28 45 23V0l-45 7-25-8Z"/><path d="M-12-51l44 8V0l-44 7Z" fill="#ffd3a9"/><path fill="#d45667" d="M-44-38l30-33 41 4 14 32-49-3-9-20-19 23Z"/><path fill="#475484" d="M-29-26h10v27h-10Zm29 5h9v12H0Zm15 0h9v12h-9Z"/><path stroke="#596bb7" stroke-width="3" d="M15-68v-35"/><path d="M16-103l31 7-31 9Z" fill="#fb6a49"/>${pine(-48, 8, 0.59)}</g>`;
+  const sky = illustration(
+    `<g class="clouds"><g transform="translate(85 62)">${cloud}</g><g transform="translate(975 53) scale(.78)">${cloud}</g><g transform="translate(431 114) scale(.72)">${cloud}</g><g transform="translate(787 186) scale(.57)">${cloud}</g></g>
+ <g stroke="#5685b3" fill="none" stroke-linecap="round" stroke-width="2.5" stroke-dasharray="5 10"><path class="flight" d="M-5 273C156 290 311 78 439 201S575 317 681 249C818 153 939 301 1073 220S1184 121 1290 166"/></g>
+ <g class="islands">${town(80, 234, 0.86)}${town(1203, 247, 0.88)}</g>
+ <g class="balloon"><path d="M842 99l10 26h14l10-26" stroke="#845373" stroke-width="2" fill="none"/><path fill="#b5554a" d="M849 121h20l-3 10h-14Z"/><path fill="#ff795a" d="M844 106c-53-50 17-85 39-55 15 20 1 39-9 55Z"/><path fill="#fff5d0" d="M850 106q-32-49 9-66-19 31-3 66Zm18 0q32-49-9-66 19 31 3 66Z"/></g>
+ <path fill="none" stroke="#4362a2" stroke-width="3" stroke-linecap="round" d="M384 82q11-3 17 7 4-12 16-14M418 54q9 0 13 7 4-10 13-10M920 199q8-2 13 8 4-10 14-11"/>
+ <g fill="#ffb647"><path d="M511 182l6 17 16 5-16 5-6 18-6-18-17-5 17-5ZM751 129l4 14 14 4-14 5-4 14-5-14-14-5 14-4Z"/></g>`,
+    "0 0 1280 340",
+  );
+  sky.classList.add("landscape");
+  return sky;
+}
+/* beUI confetti, MIT © 2026 Saurabh Chauhan. See beui-MIT.txt. Source https://beui.dev/r/confetti.json */
+var beUI = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+  var confetti_exports = {};
+  __export(confetti_exports, {
+    confetti: () => confetti
+  });
+  const ACCENTS = ["#f97316", "#facc15", "#22c55e", "#38bdf8", "#f43f5e"];
+  const GRAVITY = 0.22;
+  const DRAG = 0.94;
+  const SPEED_MIN = 11;
+  const SPEED_RANGE = 9;
+  const STAGGER_MS = 70;
+  const FADE_MS = 600;
+  let canvas = null;
+  let context = null;
+  let pieces = [];
+  let frame = 0;
+  let last = 0;
+  const settled = [];
+  function themeColors() {
+    const primary = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
+    return primary ? [primary, ...ACCENTS] : ACCENTS;
+  }
+  function resolveOrigin(origin) {
+    if (!origin) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    if ("getBoundingClientRect" in origin) {
+      const box = origin.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    }
+    return origin;
+  }
+  function mountCanvas() {
+    if (canvas) return;
+    canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    Object.assign(canvas.style, {
+      position: "fixed",
+      inset: "0",
+      width: "100vw",
+      height: "100vh",
+      pointerEvents: "none",
+      zIndex: "250"
+    });
+    document.body.appendChild(canvas);
+    context = canvas.getContext("2d");
+    resize();
+    window.addEventListener("resize", resize);
+  }
+  function resize() {
+    if (!canvas || !context) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * ratio);
+    canvas.height = Math.round(window.innerHeight * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  function unmountCanvas() {
+    window.removeEventListener("resize", resize);
+    canvas?.remove();
+    canvas = null;
+    context = null;
+    for (const resolve of settled.splice(0)) resolve();
+  }
+  function tick(now) {
+    const ctx = context;
+    if (!ctx) return;
+    const step = Math.min(Math.max(0, (now - last) / (1e3 / 60)), 3);
+    last = Math.max(last, now);
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    pieces = pieces.filter((piece) => {
+      const age = now - piece.born;
+      if (age < 0) return true;
+      if (age > piece.life || piece.y > window.innerHeight + 40) return false;
+      const drag = DRAG ** step;
+      piece.vx *= drag;
+      piece.vy = piece.vy * drag + GRAVITY * step;
+      piece.sway += piece.swaySpeed * step;
+      piece.x += (piece.vx + Math.sin(piece.sway) * piece.swayWidth) * step;
+      piece.y += piece.vy * step;
+      piece.rotation += piece.spin * step;
+      piece.flip += piece.flipSpeed * step;
+      const fade = Math.min(1, (piece.life - age) / FADE_MS);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fade);
+      ctx.translate(piece.x, piece.y);
+      ctx.rotate(piece.rotation);
+      ctx.scale(1, Math.cos(piece.flip));
+      ctx.fillStyle = piece.color;
+      if (piece.round) {
+        ctx.beginPath();
+        ctx.arc(0, 0, piece.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-piece.width / 2, -piece.height / 2, piece.width, piece.height);
+      }
+      ctx.restore();
+      return true;
+    });
+    if (pieces.length) {
+      frame = requestAnimationFrame(tick);
+    } else {
+      frame = 0;
+      unmountCanvas();
+    }
+  }
+  function confetti(options = {}) {
+    if (typeof window === "undefined") return Promise.resolve();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+    const {
+      origin,
+      count = 80,
+      colors = themeColors(),
+      angle = 90,
+      spread = 70,
+      power = 1
+    } = options;
+    const start = resolveOrigin(origin);
+    const now = performance.now();
+    mountCanvas();
+    for (let index = 0; index < count; index++) {
+      const direction = (angle + (Math.random() - 0.5) * spread) * Math.PI / 180;
+      const speed = (SPEED_MIN + Math.random() * SPEED_RANGE) * power;
+      const width = 5 + Math.random() * 5;
+      pieces.push({
+        // A few px of scatter, so pieces do not all leave from one pixel.
+        x: start.x + (Math.random() - 0.5) * 8,
+        y: start.y + (Math.random() - 0.5) * 8,
+        vx: Math.cos(direction) * speed,
+        vy: -Math.sin(direction) * speed,
+        rotation: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.24,
+        flip: Math.random() * Math.PI,
+        flipSpeed: 0.06 + Math.random() * 0.1,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.05 + Math.random() * 0.06,
+        swayWidth: 0.4 + Math.random() * 0.7,
+        width,
+        height: width * (1.4 + Math.random() * 0.6),
+        round: Math.random() < 0.25,
+        color: colors[index % colors.length],
+        born: now + Math.random() * STAGGER_MS,
+        life: 2400 + Math.random() * 1e3
+      });
+    }
+    const done = new Promise((resolve) => settled.push(resolve));
+    if (!frame) {
+      last = now;
+      frame = requestAnimationFrame(tick);
+    }
+    return done;
+  }
+  return __toCommonJS(confetti_exports);
+})();
 </script>
     <style>
       main,
@@ -1220,7 +1436,7 @@ summary {
         color: var(--ink);
       }
       #deck {
-        height: clamp(108px, 17vh, 150px);
+        height: clamp(125px, 21vh, 185px);
       }
       #deck button.print {
         padding: 16px;
@@ -1320,7 +1536,119 @@ summary {
           transform: none;
         }
         #deck {
-          height: 105px;
+          height: 147px;
+        }
+      }
+    </style>
+    <style>
+      main:has(#empty:not([hidden])) {
+        background: linear-gradient(#dbf2ff 0%, #f1f9ff 44%, #fffaf2 80%);
+      }
+      main:has(#empty:not([hidden])):before {
+        opacity: 0.28;
+      }
+      header {
+        background: transparent;
+        border-bottom: 0;
+      }
+      .piper {
+        border-radius: 11px;
+      }
+      #vista {
+        width: 100%;
+        height: 100%;
+        inset: 0;
+      }
+      #vista .landscape {
+        width: 100%;
+        height: 100%;
+      }
+      .art {
+        background: transparent;
+        mix-blend-mode: normal;
+        max-height: 405px;
+      }
+      .art .hero {
+        height: 86%;
+        clip-path: circle(44%);
+        mix-blend-mode: multiply;
+      }
+      .sunrise {
+        height: 79%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: linear-gradient(#ffdf88, #fffad6 83%);
+        box-shadow:
+          0 0 0 14px #fff8dc85,
+          0 0 0 28px #fff8dc63;
+      }
+      #empty .seed.left {
+        background: #fff9da;
+        left: 24%;
+        top: 43%;
+        --tilt: -7deg;
+      }
+      #empty .seed.right {
+        background: #f2e7ff;
+        left: 76%;
+        top: 56%;
+        --tilt: 7deg;
+      }
+      #empty .seed {
+        box-shadow:
+          0 6px 0 #b3c3e551,
+          0 19px 25px #3551a51a;
+        border-radius: 19px;
+        padding: 22px;
+        font-weight: 650;
+      }
+      #empty .seed b {
+        color: #44569c;
+      }
+      #empty h2 i {
+        color: var(--forest);
+      }
+      #empty h2 i:after {
+        border-color: #ffad64;
+      }
+      #deck button.print {
+        height: 216px;
+        gap: 4px;
+        color: #213c71;
+      }
+      #deck button.print .etch {
+        top: 30%;
+        width: 72%;
+        right: 14%;
+      }
+      #deck button.print:hover,
+      #deck button.print:focus-visible {
+        transform: translateY(-72px) rotate(0);
+      }
+      #stats,
+      #title,
+      #start {
+        color: #354f7c;
+      }
+      @media (max-width: 900px) {
+        #vista {
+          width: 140%;
+          left: -20%;
+        }
+        .sunrise {
+          max-height: 60vw;
+        }
+        .art .hero {
+          max-height: 65vw;
+        }
+      }
+      @media (max-width: 760px) {
+        #deck button.print:hover,
+        #deck button.print:focus-visible {
+          transform: none;
+        }
+        #deck button.print .etch {
+          top: 28%;
         }
       }
     </style>
@@ -1563,6 +1891,28 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+MIT License
+
+Copyright (c) 2026 Saurabh Chauhan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 </pre>
               </details>
             </div>
@@ -1575,58 +1925,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div id="stats"></div>
         <div id="empty">
           <div class="art">
-            <svg
-              class="music"
-              viewBox="0 0 1280 340"
-              aria-hidden="true"
-              preserveAspectRatio="none"
-            >
-              <g
-                id="staff"
-                stroke-width="1.4"
-                fill="none"
-                stroke-linecap="round"
-              ></g>
-            </svg>
+            <div id="vista" aria-hidden="true"></div>
+            <div class="sunrise"></div>
             <img class="hero" data-piper alt="Pied Piper working on a laptop" />
-            <svg class="accents" viewBox="-230 -162 460 324" aria-hidden="true">
-              <path
-                d="M-142 -106Q-140 -78 -111 -76Q-140 -75 -142 -44Q-145 -75 -174 -76Q-145 -79 -142 -106"
-                fill="#161f18"
-              />
-              <path
-                d="M-103 -125v27m-14-14h27"
-                stroke="#05824a"
-                stroke-linecap="round"
-                stroke-width="5"
-              />
-              <g
-                transform="translate(148 61) rotate(-13)"
-                stroke-width="9"
-                stroke="#781e3b"
-              >
-                <path
-                  class="spark"
-                  d="M0 -29V29M-29 0H29M-21 -21L21 21M-21 21L21 -21"
-                />
-              </g>
-              <g
-                class="plane"
-                transform="translate(114 -38) rotate(14)"
-                fill="none"
-                stroke="#182717"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path fill="#bbebd6" d="M0 0L61 -35L42 20L25 6L13 19L15 1Z" />
-                <path d="M13 19L21 3L61 -35L15 1M21 3L25 6" />
-                <path
-                  stroke-dasharray="4 6"
-                  d="M4 13Q-26 55 -34 14Q-35 -7 -14 7T-39 44"
-                />
-              </g>
-            </svg>
             <button class="seed print left" hidden></button
             ><button class="seed print right" hidden></button>
           </div>
@@ -1759,31 +2060,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       favicon.rel = "icon";
       favicon.href = logo;
       document.head.append(favicon);
-      for (let i = 0; i < 16; i++) {
-        const line = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "path",
-        );
-        const a = i / 15;
-        line.setAttribute(
-          "d",
-          `M-20 ${90 + a * 166} C140 ${460 - 215 * a} 235 ${-130 + 295 * a} 398 ${157 + 40 * a} S500 ${241 + 30 * a} 557 198 M733 171 C800 ${222 + 130 * a} 847 ${75 + 104 * a} 941 ${134 + 49 * a} S1153 ${340 - 208 * a} 1300 ${68 + 180 * a}`,
-        );
-        line.setAttribute(
-          "stroke",
-          i < 6 ? "#112647" : i < 11 ? "#00734e" : "#781e3b",
-        );
-        line.setAttribute("opacity", ".68");
-        const [left, right] = line.getAttribute("d").split(" M");
-        line.setAttribute("d", left);
-        line.setAttribute("pathLength", "1");
-        line.style.setProperty("--beat", i * 18 + "ms");
-        const other = line.cloneNode(false);
-        other.setAttribute("d", "M" + right);
-
-        $("staff").append(line, other);
-        line.style.setProperty("--start", "-1");
-      }
+      $("vista").append(landscape());
       const starters = config.suggestions.filter((s) => s.text.length <= 76);
       document.querySelectorAll(".seed").forEach((button, index) => {
         const item = starters[index];
@@ -1800,16 +2077,15 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         };
       });
       const colors = {
-        Idea: "#d6fa70",
-        Question: "#c6b5ff",
-        Comment: "#ffa991",
-        Text: "#fffefa",
-        Component: "#202f55",
-        API: "#702641",
-        Decision: "#005444",
+        Idea: "#c0f39c",
+        Question: "#c8bfff",
+        Comment: "#ffbba5",
+        Text: "#fffaf2",
+        Component: "#9bdcfa",
+        API: "#ffb8d6",
+        Decision: "#ffe78b",
       };
-      const ink = (k) =>
-        ["Decision", "API", "Component"].includes(k) ? "#fffefa" : "#112a28";
+      const ink = () => "#213c71";
       const editor = $("editor");
       let placement = null,
         editing = false,
@@ -1821,7 +2097,11 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         button.className = "print";
         mark.textContent = "0" + (index + 1);
         mark.setAttribute("aria-hidden", "true");
-        button.append(mark, document.createTextNode(kind), engraving(index));
+        button.append(
+          mark,
+          document.createTextNode(kind),
+          engraving([2, 1, 4, 0, 3, 5, 6][index]),
+        );
         button.dataset.kind = kind;
         button.style.cssText =
           "--paint:" +
@@ -2406,6 +2686,13 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         reveal(false);
         aiDraft = false;
         draw(board.cards.at(-1).id);
+        if (kind === "Decision")
+          beUI.confetti({
+            origin: $("paper"),
+            count: 44,
+            power: 0.72,
+            colors: ["#007557", "#8e78ee", "#ff8568", "#ffca52"],
+          });
         if (
           !placed ||
           (x + W) * stage.scaleX() + stage.x() > stage.width() ||

@@ -7,12 +7,13 @@
       name="description"
       content="Pied Piper helps developers plan features, trace changes across repositories and explain a pull request in their coding agent."
     />
-    <meta name="theme-color" content="#f8f7ef" />
+    <meta name="theme-color" content="#d5eeff" />
     <title>Pied Piper — One feature. Every repo.</title>
     <link rel="icon" href="piper.png" />
     <link rel="stylesheet" href="press/press.css" />
     <link rel="stylesheet" href="site.css" />
     <script defer src="press/press.js"></script>
+    <script defer src="press/confetti.js"></script>
     <script defer src="site.js"></script>
   </head>
   <body>
@@ -31,6 +32,55 @@
     </header>
     <main id="top">
       <section class="hero">
+        <svg
+          class="hills"
+          viewBox="0 0 1440 424"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <g id="pine">
+              <path d="M0 0l-16 37h8l-16 33h16l-22 39h60L8 70h16L8 37h8Z" />
+              <path
+                d="M0 0v109h30L8 70h16L8 37h8Z"
+                fill="#4664a0"
+                opacity=".23"
+              />
+            </g>
+          </defs>
+          <path
+            fill="#c2cff9"
+            d="M0 55L90 95 183 0 360 164 1050 155 1240 18 1360 114 1440 56V424H0Z"
+          />
+          <path
+            fill="#f4f4ff"
+            d="M130 54l53-54 68 63-42-14-11 14-28-26-14 19-9-16ZM1172 67l68-49 60 48-46-15-8 13-22-18Z"
+          />
+          <path
+            fill="#94bfed"
+            d="M0 8Q200 136 432 176L1030 210Q1210 152 1440 0V424H0Z"
+          />
+          <path
+            fill="#98dfcf"
+            d="M0 90Q430 386 1000 200Q1310 154 1440 113V424H0Z"
+          />
+          <g fill="#56b7ad">
+            <use href="#pine" transform="translate(20 64) scale(1.4)" />
+            <use href="#pine" transform="translate(70 139) scale(0.82)" />
+            <use href="#pine" transform="translate(113 112) scale(1.35)" />
+            <use href="#pine" transform="translate(156 170) scale(0.8)" />
+            <use href="#pine" transform="translate(220 183) scale(0.9)" />
+            <use href="#pine" transform="translate(1380 105) scale(1.2)" />
+            <use href="#pine" transform="translate(1317 137) scale(1.1)" />
+            <use href="#pine" transform="translate(1275 164) scale(0.75)" />
+            <use href="#pine" transform="translate(1415 118) scale(1.25)" />
+          </g>
+          <path
+            fill="#c1efaa"
+            d="M0 188C240 218 360 375 744 319S1195 278 1440 169V424H0Z"
+          />
+          <path fill="#fffaf2" d="M0 210Q280 409 715 367T1440 203V424H0Z" />
+        </svg>
         <div class="screen" aria-hidden="true"></div>
         <p class="eyebrow">
           <span class="light"></span> Developer workflow plugin
