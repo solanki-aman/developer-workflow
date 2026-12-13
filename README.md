@@ -64,6 +64,32 @@ For a real review, give your agent the checkouts and comparison bases in chat.
 
 The native Review pane reads the current checkout. For multiple repos, the agent can pass `--repo ALIAS PATH BASE` once per checkout. Supply a [review profile](plugins/pied-piper/skills/team-desk/review.md) for dependency mappings, measured budgets and response fixtures. Untracked files are excluded. [Try the failing scenario](examples/conflict/).
 
+## Preserve the order people experience
+
+[Engineering values](plugins/pied-piper/skills/team-desk/values.md) guide planning, implementation and review. For ordered blocks the API preserves arrival order. The UI reveals meaningful content in that order, keeps updates in place and announces changes in sequence. A slow chart followed by fast text is a regression test, even when the final layout looks right.
+
+Run `python3 ui/order_smoke.py` for the browser example. Add `--ordered-blocks` to the review gate to require an arrival-to-reveal trace for a streaming feature.
+
+## Decide what ships together
+
+Ask **“Do these PRs need independent rollbacks? Find existing controls, check both paths and tell me when we can remove the old one.”**
+
+The [rollout check](plugins/pied-piper/skills/team-desk/practice.md) compares a proposed decision with your inventory. Keep required coverage until the team approves a different policy. The optional gate also checks added declarations and flags agent handoffs in source. Long comment blocks prompt review.
+
+- **Catch up** with Team Pulse after a personal checkpoint. See recorded updates, unresolved questions and the next step.
+- **Find callers** by adding stable contract identifiers to the review profile. Search includes unchanged checkouts. Verify candidate matches before updating the dependency map.
+- **Evaluate the reviewer** with labeled incident fixtures and clean controls. Run the fictional examples with the command below.
+
+```sh
+python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-piper/skills/team-desk/assets/incidents.json
+```
+
+## Design from API evidence
+
+Ask **“Open a UX research room for CAN-203. Compare inline recovery with a version comparison. Which actions can the API actually support?”**
+
+The [runnable research example](examples/research/) captures only approved response shapes and state metadata. A rejected save reports a version number. Comparing drafts also needs a way to retrieve saved content. The [design guide](plugins/pied-piper/skills/team-desk/design.md) shows how to explore both options and record a human decision. Rooms are local. The application hook stays off until explicitly enabled.
+
 ## Work with a teammate
 
 | Claude Code | In agent chat |
@@ -120,4 +146,4 @@ python3 -m unittest discover -s examples/conflict -v
 claude plugin test ./plugins/pied-piper
 ```
 
-The Python tests use the standard library. For the optional browser test, install Playwright and Chromium with `python3 -m pip install playwright` and `python3 -m playwright install chromium`, then run `python3 ui/smoke.py` and `python3 ui/desk_smoke.py`.
+The workflow tests use Python 3.10+ and Node 20+ for the event observer. For the optional browser test, install Playwright and Chromium with `python3 -m pip install playwright` and `python3 -m playwright install chromium`, then run `python3 ui/smoke.py` and `python3 ui/desk_smoke.py`.

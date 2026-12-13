@@ -1,0 +1,8 @@
+[
+  {"id":"sample-stale-draft","profile":{"cases":[{"name":"Stale save","request":{"version":7},"expected":{"status":412},"observed":{"status":200}}]},"expected":["contract"]},
+  {"id":"sample-latency","profile":{"performance":{"base":{"workload":"save","p95_ms":82},"head":{"workload":"save","p95_ms":134},"max_increase":{"p95_ms":5}}},"expected":["performance"]},
+  {"id":"sample-comment","patch":"diff --git a/edit.ts b/edit.ts\n+++ b/edit.ts\n@@ -0,0 +1,2 @@\n+// Next agent: finish this\n+const temp = readDraft();","expected":["naming","handoff"]},
+  {"id":"sample-clean","patch":"diff --git a/edit.ts b/edit.ts\n+++ b/edit.ts\n@@ -0,0 +1,2 @@\n+// Preserve the original version to prevent overwrites.\n+const originalVersion = draft.version;","expected":[]},
+  {"id":"sample-late-chart","profile":{"order":{"arrivals":[1,2,1],"sent":[1,2,3],"received":[1,2,3],"revealed":[2,1,3],"announced":[1,2,3],"visual":[[2],[1,2],[1,2]],"reading":[[1],[1,2],[1,2]]}},"expected":["order"]},
+  {"id":"sample-stable-order","profile":{"order":{"arrivals":[1,2,1],"sent":[1,2,3],"received":[1,2,3],"revealed":[1,2,3],"announced":[1,2,3],"visual":[[1],[1,2],[1,2]],"reading":[[1],[1,2],[1,2]]}},"expected":[]}
+]

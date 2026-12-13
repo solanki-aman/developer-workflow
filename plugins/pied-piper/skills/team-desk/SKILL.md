@@ -1,7 +1,9 @@
 ---
 name: team-desk
-description: Use Pied Piper for Team Pulse, the feature board, shared conversations, cross-repo review context, Git history, dependency impact, reuse, performance, coaching and checkpoints.
+description: Use Pied Piper for UX research rooms, API event capture, incident replay, rollout checks, Team Pulse, the feature board, shared conversations, cross-repo review context, Git history, dependency impact, reuse, performance, coaching and checkpoints.
 ---
+
+Apply the [engineering values](values.md). For ordered responses, trace API arrival through delivery, visible reveal and accessible reading order. Require evidence for a slow first block, updates and failure recovery. Flag any overtaking even if the final screen looks correct. Use the ordered-block gate when a trace is available. State missing evidence explicitly.
 
 Stay in the coding agent. Run the bundled [desk script](scripts/desk.py) with Python 3.10+ from the user's trusted workspace. Resolve SCRIPT to its absolute installed path. Keep the user's current working directory. Read the [event reference](reference.md) for fields, local journal and channel setup.
 
@@ -19,3 +21,11 @@ Read [the review guide](review.md) when running a scan or recording feedback. Fo
 - **Blast radius and reuse** — Validate the mapped paths against actual callers and unchanged consumers. Look up existing helpers with different names. Before suggesting a new abstraction, compare a relevant established pattern using public, primary documentation when available. Never send private identifiers to a public search.
 - **PR Playground** — Start with the sanitized cases. When the user has a trusted local application and an approved scenario, exercise the real behavior in a test environment. Label simulations and observed runs separately.
 - **Coach** — Use --coach with the correct user, feature and home when requested. Draw one actionable suggestion from repeated signals. Ask before saving a personal checkpoint. Keep jokes opt-in, aimed at the code and out of published artifacts. Treat a verdict as a local decision. Never apply or publish a shared rule automatically.
+
+## Resume, check a rollout or replay incidents
+
+For “while I was away”, show Pulse for the same feature and user. Identify the latest checkpoint, subsequent recorded events and open questions. Separate recorded history from current Git state. For a policy check or review evaluation follow [review practice](practice.md). Use the bundled `scripts/gate.py` with a real approved rollout profile. For incident evaluation run `scripts/replay.py` against a sanitized labeled suite, reporting misses and unexpected topics. Never confuse the fixture score with the quality of a model or a live rollout.
+
+## Research a flow
+
+Use the [design guide](design.md) for UI design, UX research rooms and API evidence. Ask the researcher for the user task and the developer for the relevant approved development client. Use `python3 -I scripts/ux.py create ROOM --user NAME --text QUESTION` for an explicitly requested local room. For a consenting development session, connect the opt-in observer only to the selected parsed operation. Show the allowlist and types before capture. Use `capture ROOM --schema PATH` with the reviewed array on stdin. Use `show ROOM` to separate observed and missing states. Record distinct flows with `option ROOM --text FLOW` and a de-identified research result with `observe ROOM --text RESULT`. Preserve authorship using `--user`. Ask the human to justify the choice before `choose ROOM --option N --text REASON`. Do not invent user feedback, API actions or approval. Never share a room or trace automatically.

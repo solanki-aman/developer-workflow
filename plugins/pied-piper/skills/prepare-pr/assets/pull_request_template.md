@@ -17,6 +17,12 @@ Feature-ID: <shared-feature-id>
 | 1. Producer | … | … | … |
 | 2. Consumer | … | … | … |
 
+**Release control** — Reuse, create or omit under approved policy. Explain the rollback boundary, both test paths, owner, review date and retirement condition. If flags overlap, describe precedence.
+
+**Ordered streams** — Link an arrival-to-reveal trace. Did a slow first block, retry, error or in-place update change visual or reading order? What did users perceive?
+
+**UI evidence** — Which API states support this flow? What did research confirm? Which fields or actions remain unverified?
+
 **Compatibility and deploy order** <!-- What happens with only one PR deployed? Include rollback or flag. -->
 
 ## Screenshots

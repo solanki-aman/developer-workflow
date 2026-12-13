@@ -133,6 +133,27 @@ def build(args, core):
         check = latest("checkpoint")
         if check:
             append("Resume · " + check["nextStep"])
+            changes = [
+                e
+                for e in rows[rows.index(check) + 1 :]
+                if e["kind"]
+                in (
+                    "decision",
+                    "answer",
+                    "check",
+                    "choose",
+                    "review",
+                    "claim",
+                    "release",
+                    "question",
+                    "activity",
+                )
+            ]
+            append(f"Since your checkpoint · {len(changes)} recorded events")
+            for e in changes[-4:]:
+                append(
+                    e["actor"] + " · " + e.get("status", e["kind"]) + " · " + e["text"]
+                )
         for c in info["collisions"][:4]:
             append("Overlap · " + c["actor"] + " · " + c["text"])
         for item in info["inbox"][:6]:
@@ -143,10 +164,12 @@ def build(args, core):
                 + " · "
                 + item["text"]
             )
-        for item in [e for e in rows if e["kind"] == "activity"][-2:]:
+        for item in [e for e in rows if not check and e["kind"] == "activity"][-2:]:
             append(item["actor"] + " · " + item["text"])
         if args.channel or args.demo:
-            append("Room · " + peer["status"] + " · " + (args.channel or "sample channel"))
+            append(
+                "Room · " + peer["status"] + " · " + (args.channel or "sample channel")
+            )
             if peer["status"] == "Live" or args.demo:
                 people = list(
                     dict.fromkeys(m["actor"] for m in reversed(peer["messages"]))
@@ -187,6 +210,20 @@ def build(args, core):
             append("Decision · " + e["text"] + " — " + e["reason"])
         for item in (e for e in info["inbox"] if e["kind"] == "check"):
             append("Check · " + item["status"] + " · " + item["text"])
+        if report["rollout"]:
+            append(
+                "Rollout · "
+                + report["rollout"]["action"]
+                + " · "
+                + report["rollout"]["scope"]
+            )
+        for candidate in report["candidates"][:3]:
+            append(
+                "Verify consumer · "
+                + candidate["consumer"]
+                + " · "
+                + candidate["symbol"]
+            )
         for f in report["findings"][:5]:
             append(f["topic"].title() + " · " + f["text"] + " · " + f["source"])
         for a, b in report["routes"][:3]:
@@ -207,7 +244,11 @@ def build(args, core):
                 "Gateway unavailable. Check PIED_PIPER_GATEWAY_HOME, channel access and websockets 16."
             )
         else:
-            append("Room · " + (args.channel or "sample channel") + " · human messages only")
+            append(
+                "Room · "
+                + (args.channel or "sample channel")
+                + " · human messages only"
+            )
             for m in peer["messages"][-8:]:
                 append(m["actor"] + " › " + m["text"])
             if not peer["messages"]:

@@ -6,7 +6,10 @@ import hashlib
 import json
 import math
 import re
+import runpy
 import subprocess
+
+quality = runpy.run_path(str(Path(__file__).with_name("quality.py")))
 
 METRICS = {
     "p95_ms": "p95 latency (ms)",
@@ -203,6 +206,35 @@ def inspect(repos, locations, config, demo=False):
     files = {r["repo"] + ":" + f for r in repos for f in r["files"]}
     routes = impact(files, config.get("dependencies", []))
     history, similar, gaps = research(repos, locations)
+    candidates = []
+    symbols = config.get("symbols", {})
+    if (
+        not isinstance(symbols, dict)
+        or len(symbols) > 12
+        or any(
+            not isinstance(v, str)
+            or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_.:/-]{3,79}", v)
+            for v in symbols.values()
+        )
+    ):
+        raise ValueError("Use up to 12 repo:path to contract identifier mappings")
+    affected = files | {dst for _, dst in routes}
+    for source, token in symbols.items():
+        if source not in affected:
+            continue
+        for alias, root, _ in locations:
+            try:
+                hits = git_lines(root, "grep", "-I", "-l", "-F", "-e", token, "--")
+            except (ValueError, OSError, subprocess.SubprocessError):
+                gaps.append(alias + " · contract lookup incomplete")
+                continue
+            if len(hits) > 30:
+                gaps.append(alias + " · contract matches limited to 30")
+            for hit in hits[:30]:
+                path = alias + ":" + hit
+                if path != source and path not in affected:
+                    candidates.append(dict(source=source, consumer=path, symbol=token))
+
     if not repos:
         gaps.append("No Git checkouts connected.")
     for r in repos:
@@ -265,6 +297,17 @@ def inspect(repos, locations, config, demo=False):
         ).hexdigest()[:24]
         findings.append(dict(key=key, topic=topic, text=text, source=source))
 
+    if "order" in config:
+        for issue in quality["check_order"](config["order"]):
+            add("order", issue, "stream")
+    rollout = None
+    if "rollout" in config:
+        rollout = quality["rollout"](config["rollout"])
+        for issue in rollout["issues"]:
+            add("rollout", issue, rollout["scope"])
+    for repo in repos:
+        for finding in quality["conventions"](repo):
+            add(*finding)
     for m in metrics:
         if m["status"] == "fail":
             add(
@@ -313,6 +356,8 @@ def inspect(repos, locations, config, demo=False):
         patterns=patterns,
         files=sorted(files),
         routes=routes,
+        candidates=candidates,
+        rollout=rollout,
         metrics=metrics,
         cases=cases,
         findings=findings,
