@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+release/
+.env
+.venv/
+.DS_Store
+*.local.json

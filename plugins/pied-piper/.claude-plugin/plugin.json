@@ -1,0 +1,8 @@
+{
+  "name": "pied-piper",
+  "version": "0.1.0",
+  "description": "Plan a feature, review changes across repositories and prepare a human-readable PR description.",
+  "author": {
+    "name": "Pied Piper"
+  }
+}

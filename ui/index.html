@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Pied Piper · Workspace</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f9f7;
+      font:
+        15px/1.42 DM,
+        system-ui,
+        sans-serif;
+      color: #1a2130;
+      --a: #3e54de;
+      --soft: #e9edff;
+      --line: #dfe3e5;
+      --gray: #5a6676;
+    }
+    body[data-theme="mint"] {
+      --a: #007664;
+      --soft: #def5e9;
+    }
+    body[data-theme="berry"] {
+      --a: #a43860;
+      --soft: #fce5ed;
+    }
+    button,
+    textarea,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+    }
+    button:hover {
+      filter: brightness(0.95);
+    }
+    button:focus-visible,
+    textarea:focus,
+    select:focus,
+    input:focus {
+      outline: 3px solid #618bff;
+      outline-offset: 2px;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+    main,
+    .head {
+      width: min(1320px, 93%);
+      margin: auto;
+    }
+    .head,
+    .row,
+    nav,
+    .link,
+    .btn,
+    .brand,
+    .av,
+    .flex {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .head {
+      height: 72px;
+      gap: 45px;
+    }
+    .brand {
+      font-size: 23px;
+      font-weight: bold;
+      letter-spacing: -1px;
+    }
+    .row {
+      justify-content: space-between;
+    }
+    .push {
+      margin-left: auto;
+    }
+    nav {
+      height: 100%;
+      gap: 20px;
+    }
+    nav button {
+      height: 100%;
+      border-bottom: 3px solid transparent;
+      padding: 4px 6px 0;
+      color: var(--gray);
+      font-weight: bold;
+    }
+    nav .active {
+      color: var(--a);
+      border-color: var(--a);
+    }
+    .btn,
+    .link,
+    select {
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: bold;
+      font-size: 14px;
+      background: white;
+      border: 1px solid #d9dfe4;
+      justify-content: center;
+    }
+    .btn {
+      background: var(--a);
+      color: white;
+      border-color: var(--a);
+    }
+    .ink {
+      background: #1a2130;
+      color: white;
+      border-color: #1a2130;
+    }
+    .muted,
+    small {
+      color: var(--gray);
+    }
+    .av {
+      background: var(--bg, #cae4ff);
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 50%;
+      justify-content: center;
+      width: 31px;
+      height: 31px;
+      color: #23324a;
+      flex-shrink: 0;
+    }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border-radius: 20px;
+      background: var(--soft);
+      padding: 23px 30px;
+      margin: 24px 0;
+      display: flex;
+      align-items: center;
+      min-height: 147px;
+    }
+    .hero svg {
+      position: absolute;
+      right: 3%;
+      bottom: -2px;
+      height: 100%;
+      z-index: -1;
+    }
+    .eyebrow {
+      font:
+        bold 12px/1.35 DM,
+        sans-serif;
+      letter-spacing: 1.55px;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: 35px;
+      margin: 3px 0 2px;
+    }
+    .hero .ink {
+      margin-left: 24px;
+    }
+    .hero p {
+      margin: 0;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2 {
+      line-height: 1.18;
+      letter-spacing: -1.2px;
+    }
+    h2 {
+      font-size: 27px;
+    }
+    h3 {
+      letter-spacing: -0.45px;
+      font-size: 18px;
+    }
+    p {
+      margin: 9px 0 16px;
+    }
+    .stack {
+      display: grid;
+      gap: 14px;
+    }
+    .tools {
+      margin: 16px 0;
+    }
+    .tools .row {
+      gap: 10px;
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+    }
+    .lane {
+      background: #edf0f1;
+      padding: 11px;
+      border-radius: 16px;
+      min-height: 340px;
+    }
+    .lane h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 3px 5px 14px;
+      font-size: 16px;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .count {
+      color: #596674;
+      font-size: 13px;
+      margin-left: auto;
+      background: #fff9;
+      border-radius: 7px;
+      padding: 1px 7px;
+    }
+    .card,
+    .panel {
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 3px #19223308;
+      border-radius: 13px;
+    }
+    .card {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 15px;
+      min-height: 135px;
+      gap: 11px;
+      margin-bottom: 10px;
+    }
+    .card:hover {
+      border-color: var(--a);
+      filter: none;
+    }
+    .card strong {
+      font-size: 17px;
+      letter-spacing: -0.35px;
+      line-height: 1.25;
+    }
+    .card .row {
+      width: 100%;
+    }
+    .card .row:last-child {
+      margin-top: auto;
+      font-size: 13px;
+    }
+    .tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--a);
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .flag {
+      color: #98401d;
+      background: #ffede1;
+    }
+    .green {
+      color: #18633d;
+      background: #ddf6e7;
+    }
+    .card small {
+      font: bold 12px monospace;
+      letter-spacing: 0.2px;
+    }
+    .card .av {
+      width: 25px;
+      height: 25px;
+      font-size: 11px;
+    }
+    .mini {
+      font-size: 13px;
+      color: var(--gray);
+    }
+    .panel {
+      padding: 24px;
+    }
+    footer {
+      padding: 18px 0 26px;
+      display: flex;
+      gap: 8px;
+      color: var(--gray);
+      font-size: 13px;
+    }
+    dialog {
+      border: none;
+      border-radius: 19px;
+      max-width: min(93vw, 510px);
+      width: 100%;
+      padding: 25px;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #15213a68;
+    }
+    textarea,
+    input:not([type="checkbox"]),
+    form select,
+    dialog select {
+      display: block;
+      width: 100%;
+      background: #fafbf9;
+      border: 1px solid #ccd4dc;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 6px 0;
+      resize: vertical;
+      font-weight: 400;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      font-size: 14px;
+    }
+    dialog h2 {
+      margin: 12px 0;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 16px 0;
+    }
+    .work {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 23px;
+      margin: 32px auto;
+      max-width: 1060px;
+      align-items: start;
+    }
+    .work .panel {
+      padding: 29px;
+    }
+    .work .hero {
+      margin: 0;
+      height: 162px;
+    }
+    .work .hero svg {
+      right: 0;
+      height: auto;
+      width: 100%;
+    }
+    .stage {
+      border-left: 2px solid #d8dfe6;
+      padding: 8px 16px;
+      color: var(--gray);
+    }
+    .current {
+      border-color: var(--a);
+      font-weight: bold;
+      color: var(--a);
+      background: var(--soft);
+    }
+    .stage.done {
+      color: #19734e;
+    }
+    .question h2 {
+      font-size: 30px;
+      margin: 14px 0 10px;
+    }
+    .question textarea {
+      min-height: 117px;
+      margin: 20px 0;
+      font-size: 17px;
+    }
+    .summary {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 15px;
+    }
+    .desk {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 15px;
+    }
+    .desk .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .desk .panel:last-child {
+      background: #e2f2e8;
+    }
+    .desk h3 {
+      font-size: 21px;
+    }
+    .desk .link {
+      margin-top: auto;
+    }
+    .closer {
+      font-size: 20px;
+    }
+    .action {
+      color: var(--a);
+      font-weight: bold;
+    }
+    .btn,
+    .link {
+      min-height: 40px;
+    }
+    #notice {
+      color: #12714d;
+    }
+    .wrap {
+      flex-wrap: wrap;
+    }
+    .sm {
+      font-size: 13px;
+    }
+    select {
+      max-width: 100%;
+    }
+    .card strong,
+    h3,
+    h2,
+    h1 {
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 980px) {
+      .columns {
+        grid-template-columns: 1fr 1fr;
+      }
+      .desk {
+        grid-template-columns: 1fr 1fr;
+      }
+      .head {
+        gap: 18px;
+      }
+      .head .mini {
+        display: none;
+      }
+      .hero svg {
+        right: -5%;
+        height: 85%;
+      }
+      .hero > div {
+        max-width: 65%;
+      }
+      .hero .ink {
+        display: none;
+      }
+      .work {
+        grid-template-columns: 1fr 2fr;
+      }
+      .work .panel {
+        padding: 18px;
+      }
+    }
+    @media (max-width: 680px) {
+      main,
+      .head {
+        width: 92%;
+      }
+      .head {
+        flex-wrap: wrap;
+        gap: 3px;
+        height: auto;
+        padding-top: 8px;
+      }
+      .brand {
+        font-size: 20px;
+      }
+      .head nav {
+        order: 5;
+        width: 100%;
+        height: 44px;
+        justify-content: space-around;
+        gap: 0;
+      }
+      .head nav button {
+        font-size: 14px;
+      }
+      .columns,
+      .desk,
+      .work {
+        grid-template-columns: 1fr;
+      }
+      .lane {
+        min-height: 0;
+      }
+      .hero {
+        padding: 18px;
+        min-height: 127px;
+        margin: 15px 0;
+      }
+      .hero h1 {
+        font-size: 25px;
+      }
+      .hero p {
+        font-size: 13px;
+      }
+      .hero svg {
+        height: auto;
+        width: 52%;
+        right: -10%;
+      }
+      .tools {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      .tools .flex {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      h2 {
+        font-size: 23px;
+      }
+      .work {
+        margin: 16px 0;
+        gap: 10px;
+      }
+      .work .hero,
+      .work .stage,
+      .work aside p,
+      .work aside .eyebrow {
+        display: none;
+      }
+      .work aside.panel {
+        padding: 12px 17px;
+      }
+      .work aside h3 {
+        font-size: 16px;
+      }
+      .question h2 {
+        font-size: 24px;
+      }
+      .btn,
+      .link,
+      select {
+        font-size: 13px;
+        padding: 9px 12px;
+      }
+      .card {
+        min-height: 110px;
+      }
+      .panel {
+        padding: 18px;
+      }
+      footer {
+        flex-wrap: wrap;
+      }
+      .question textarea {
+        font-size: 16px;
+      }
+      .wrap {
+        gap: 7px;
+      }
+      .head .av {
+        margin: 4px;
+      }
+      .tag {
+        max-width: 100%;
+      }
+      dialog {
+        padding: 18px;
+      }
+    }
+    @media (max-width: 680px) {
+      .head nav button {
+        font-size: 12px;
+        padding: 2px 1px;
+      }
+      .hero > div {
+        max-width: 100%;
+      }
+      .hero svg {
+        display: none;
+      }
+      .work aside h3 {
+        margin-top: 0 !important;
+      }
+      .work aside .action {
+        display: none;
+      }
+      .question .flex {
+        gap: 5px;
+      }
+      .question textarea {
+        margin: 12px 0;
+      }
+      .hero {
+        min-height: 104px;
+      }
+      .question h2 {
+        font-size: 23px;
+      }
+      .question {
+        padding: 16px;
+      }
+    }
+  </style>
+  <header>
+    <div class="head">
+      <span class="brand"
+        ><img src="../assets/pied-piper.png" width="42" height="42" alt="" />
+        Pied Piper</span
+      >
+      <nav id="nav"></nav>
+      <span class="push mini">Local demo</span
+      ><button
+        class="push flex"
+        id="profile"
+        onclick="settings()"
+        style="margin-left: auto"
+        aria-label="Personal settings"
+      ></button>
+    </div>
+  </header>
+  <main>
+    <div id="app"></div>
+    <footer>
+      Sample team · Changes stay in this browser
+      <span id="notice" role="status"></span
+      ><button class="push action" onclick="settings()">Personalize</button>
+    </footer>
+  </main>
+  <dialog id="modal"></dialog>
+
+  <script>
+    const $ = (id) => document.getElementById(id),
+      app = $("app"),
+      modal = $("modal");
+    const esc = (x) =>
+      String(x).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+    const people = ["Aman", "Maya", "Leo", "Nina"],
+      colors = ["#cadbff", "#f5c6d8", "#bee9d6", "#ffe2ae"],
+      lanes = ["Up next", "In progress", "In review", "Done"],
+      dots = ["#8998ab", "#556be8", "#ad70da", "#25a379"];
+    const initial = [
+      [
+        "Add chart keyboard shortcuts",
+        "UI",
+        3,
+        0,
+        "Check the shortcuts with a screen reader.",
+      ],
+      [
+        "Write the rollout guide",
+        "Docs",
+        2,
+        0,
+        "Explain which service to deploy first.",
+      ],
+      [
+        "Protect edits on retry",
+        "API + UI",
+        0,
+        1,
+        "A stale save could overwrite a teammate’s title. Decide what the client should do after a conflict.",
+        true,
+      ],
+      [
+        "Show a side-by-side preview",
+        "UI",
+        1,
+        1,
+        "Let analysts compare both versions.",
+      ],
+      [
+        "Check save event names",
+        "Agent",
+        2,
+        2,
+        "Compare the emitted event with every subscriber.",
+        true,
+      ],
+      [
+        "Measure save latency",
+        "API",
+        0,
+        2,
+        "Compare both builds under the same load.",
+      ],
+      [
+        "Add a conflict fixture",
+        "Tests",
+        1,
+        3,
+        "Cover a draft from version seven.",
+      ],
+      ["Capture the before state", "Docs", 3, 3, "Use sample data."],
+    ];
+    const fresh = () => ({
+      name: "Aman",
+      theme: "blue",
+      fun: true,
+      learn: false,
+      counts: [0, 0, 0, 0],
+      cards: initial.map((c) => [...c]),
+      pin: 2,
+    });
+    let s = fresh(),
+      mem = true;
+    try {
+      s = JSON.parse(localStorage.getItem("pied-piper.v1")) || s;
+    } catch {
+      mem = false;
+    }
+    function save() {
+      try {
+        localStorage.setItem("pied-piper.v1", JSON.stringify(s));
+      } catch {
+        mem = false;
+      }
+    }
+    let page = 0,
+      filter = -1,
+      chosen = s.pin,
+      step = 0,
+      words = ["", "", "", ""],
+      result = "",
+      last = "",
+      outcome = "";
+    function avatar(i) {
+      return (
+        '<span class=av style="--bg:' +
+        colors[i] +
+        '">' +
+        esc(people[i][0].toUpperCase()) +
+        "</span>"
+      );
+    }
+    function render() {
+      people[0] = s.name;
+      document.body.dataset.theme = s.theme;
+      $("nav").innerHTML = ["Team board", "My desk", "Think aloud", "Debate"]
+        .map(
+          (x, i) =>
+            '<button class="' +
+            (i === page ? "active" : "") +
+            '" onclick="go(' +
+            i +
+            ')">' +
+            x +
+            "</button>",
+        )
+        .join("");
+      $("profile").innerHTML = avatar(0) + esc(s.name) + " ···";
+      app.innerHTML = [board, desk, quiet, coach][page]();
+      $("notice").textContent = mem ? "" : "Session only. Saving unavailable.";
+    }
+    function go(i) {
+      page = i;
+      if (s.learn) {
+        s.counts[i]++;
+        save();
+      }
+      render();
+      window.scrollTo(0, 0);
+    }
+    function art() {
+      if (!s.fun) return "";
+      return (
+        '<svg viewBox="0 0 400 150" aria-hidden="true"><g fill="none" stroke="var(--a)" stroke-width="3" stroke-linecap="round"><path d="M25 75H375M80 75C145 75 105 29 175 29H233C298 29 272 75 333 75M145 75C198 75 160 120 226 120H254C311 120 281 75 347 75" opacity=".62"/>' +
+        [
+          [25, 75],
+          [80, 75],
+          [145, 75],
+          [175, 29],
+          [233, 29],
+          [226, 120],
+          [254, 120],
+          [333, 75],
+          [375, 75],
+        ]
+          .map(
+            ([x, y], i) =>
+              '<circle cx="' +
+              x +
+              '" cy="' +
+              y +
+              '" r="' +
+              (i === 4 ? 11 : 6) +
+              '" fill="' +
+              (i === 4 ? "var(--a)" : "white") +
+              '"/>',
+          )
+          .join("") +
+        '<path stroke="white" d="M228 29l4 4 6-8"/></g></svg>'
+      );
+    }
+    function hero(text, sub) {
+      return (
+        "<div class=hero><div><span class=eyebrow>Canvas &nbsp; / &nbsp; Shared dashboards</span><h1>" +
+        text +
+        "</h1><p>" +
+        sub +
+        "</p></div>" +
+        art() +
+        "</div>"
+      );
+    }
+    function options(a, k) {
+      return a
+        .map(
+          (x, i) =>
+            '<option value="' +
+            i +
+            '" ' +
+            (i === k ? "selected" : "") +
+            ">" +
+            esc(x) +
+            "</option>",
+        )
+        .join("");
+    }
+    function id(i) {
+      return "CAN-" + (201 + i);
+    }
+    function card(c, i) {
+      return (
+        '<button class=card id="card' +
+        i +
+        '" onclick="detail(' +
+        i +
+        ')"><span class=row><small>' +
+        id(i) +
+        "</small><span class=tag>" +
+        esc(c[1]) +
+        "</span></span><strong>" +
+        esc(c[0]) +
+        "</strong><span class=row><span class=flex>" +
+        avatar(c[2]) +
+        esc(people[c[2]]) +
+        "</span>" +
+        (c[5]
+          ? '<span class="tag flag">Needs input</span>'
+          : c[3] === 3
+            ? '<span class="tag green">Done</span>'
+            : i === s.pin
+              ? "<span class=mini>Pinned</span>"
+              : "") +
+        "</span></button>"
+      );
+    }
+    function board() {
+      let count = s.cards.filter((c) => c[5]).length;
+      return (
+        hero(
+          "Hey, " + esc(s.name) + ".",
+          count
+            ? count +
+                " " +
+                (count === 1 ? "task needs" : "tasks need") +
+                " input. Pick one to help a teammate."
+            : "No open requests. Time for a victory lap.",
+        ) +
+        '<div class="row tools"><h2>Team board</h2><div class=flex><select aria-label="Filter by owner" id=filter onchange="filter=+this.value;render()"><option value="-1">Everyone</option>' +
+        options(people, filter) +
+        '<option value="4" ' +
+        (filter === 4 ? "selected" : "") +
+        '>Needs input</option></select><button class=btn onclick="detail(-1)">+ New task</button></div></div><div class=columns>' +
+        lanes
+          .map((x, j) => {
+            const items = s.cards
+              .map((c, i) =>
+                c[3] === j &&
+                (filter === -1 || c[2] === filter || (filter === 4 && c[5]))
+                  ? card(c, i)
+                  : "",
+              )
+              .filter(Boolean);
+            return (
+              '<div class=lane><h3><i class=dot style="background:' +
+              dots[j] +
+              '"></i>' +
+              x +
+              "<span class=count>" +
+              items.length +
+              "</span></h3>" +
+              (items.join("") || "<div class=mini>No matching work</div>") +
+              "</div>"
+            );
+          })
+          .join("") +
+        "</div>"
+      );
+    }
+    function pop(content) {
+      modal.innerHTML = content;
+      if (!modal.open) modal.showModal();
+    }
+    function topbar(text) {
+      return (
+        "<div class=row><b class=eyebrow>" +
+        esc(text) +
+        '</b><button class=closer aria-label="Close" onclick="modal.close()">×</button></div>'
+      );
+    }
+    function detail(i) {
+      const c = s.cards[i] || ["", "UI", 0, 0, ""];
+      pop(
+        topbar(i < 0 ? "New task" : id(i) + " / " + c[1]) +
+          "<form class=stack id=edit>" +
+          (i < 0
+            ? "<label>Title<input id=title required maxlength=70></label><label>Repository<input required id=repo maxlength=20></label>"
+            : "<h2>" + esc(c[0]) + "</h2>") +
+          "<label>Team note<textarea id=note rows=3 maxlength=600>" +
+          esc(c[4]) +
+          "</textarea></label><div class=row><label>Owner<select id=who>" +
+          options(people, c[2]) +
+          "</select></label><label>Stage<select id=stage>" +
+          options(lanes, c[3]) +
+          "</select></label></div><label><input type=checkbox id=help " +
+          (c[5] ? "checked" : "") +
+          '> Needs input from a teammate</label><div class="row wrap">' +
+          (i < 0
+            ? ""
+            : "<button type=button class=link id=think>Think aloud</button><button type=button class=link id=handoff>Handoff</button>") +
+          "<button class=btn>Save task</button></div></form>" +
+          (i >= 0
+            ? "<hr><button class=action id=pin>" +
+              (i === s.pin ? "Pinned to my desk" : "Pin to my desk") +
+              "</button><p class=mini>Save edits before switching views.</p>"
+            : ""),
+      );
+      $("edit").onsubmit = (e) => {
+        e.preventDefault();
+        const newStage = +$("stage").value;
+        s.cards[i < 0 ? s.cards.length : i] = [
+          i < 0 ? $("title").value : c[0],
+          i < 0 ? $("repo").value : c[1],
+          +$("who").value,
+          newStage,
+          $("note").value,
+          newStage !== 3 && $("help").checked,
+        ];
+        filter = -1;
+        save();
+        modal.close();
+        render();
+        $("notice").textContent =
+          s.fun && newStage === 3
+            ? "One less thing. Nice work!"
+            : "Task updated locally.";
+      };
+      if (i >= 0) {
+        $("think").onclick = () => {
+          modal.close();
+          start(i);
+        };
+        $("handoff").onclick = () => hand(i);
+        $("pin").onclick = () => {
+          s.pin = i;
+          save();
+          modal.close();
+          go(1);
+        };
+      }
+    }
+    function hand(i, summary = "") {
+      const c = s.cards[i];
+      pop(
+        topbar("Manual handoff") +
+          "<h2>" +
+          esc(c[0]) +
+          "</h2><p>Choose what to share. Your working notes stay private.</p><label>Ask for help from<select id=partner>" +
+          options(people, c[2] === 1 ? 0 : 1) +
+          "</select></label><label>Question or decision<textarea id=share rows=4 maxlength=1000>" +
+          esc(summary) +
+          "</textarea></label><p class=mini>Downloads a Markdown file. Nothing is sent automatically.</p><button id=export class=btn>Download handoff</button>",
+      );
+      $("export").onclick = () => {
+        const body = $("share").value.trim();
+        if (!body) {
+          $("share").focus();
+          return;
+        }
+        const url = URL.createObjectURL(
+            new Blob(
+              [
+                "# " +
+                  id(i) +
+                  " · " +
+                  c[0] +
+                  "\n\nOwner — " +
+                  people[c[2]] +
+                  "\n\nFor — " +
+                  people[+$("partner").value] +
+                  "\n\n" +
+                  body +
+                  "\n",
+              ],
+              { type: "text/markdown" },
+            ),
+          ),
+          a = document.createElement("a");
+        a.href = url;
+        a.download = id(i) + "-handoff.md";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        modal.close();
+        $("notice").textContent = "Download requested. No message sent.";
+      };
+    }
+    function desk() {
+      let c = s.cards[s.pin],
+        best = s.counts.indexOf(Math.max(...s.counts));
+      return (
+        hero(
+          "Your desk, " + esc(s.name) + ".",
+          "Pinned work, personal shortcuts and a little thinking space.",
+        ) +
+        "<div class=desk><div class=panel><div class=eyebrow>Pinned task</div>" +
+        card(c, s.pin) +
+        '<button class=link onclick="start(s.pin)">Talk it through</button></div><div class=panel><div class=eyebrow>Review checklist</div><h3>Before you ship</h3><div>Who else calls this code?</div><div>What would break on rollback?</div><div>Which test proves the fix?</div><button class=link onclick="hand(s.pin)">Prepare handoff</button></div><div class=panel><div class=eyebrow>Personal shortcut</div><h3>' +
+        (s.learn ? "Often opened here" : "Your call") +
+        "</h3><p>" +
+        (s.learn
+          ? "Based on tab visits in this browser. You can clear them any time."
+          : "Turn on local learning to surface your most visited view. No chats or review drafts are stored.") +
+        '</p><button class=link onclick="' +
+        (s.learn ? "go(" + best + ")" : "settings()") +
+        '">' +
+        (s.learn
+          ? ["Team board", "My desk", "Think aloud", "Debate"][best]
+          : "Personalize") +
+        "</button></div></div>"
+      );
+    }
+    const titles = ["Your call", "Switch sides", "Test your belief", "Decide"];
+    const prompts = [
+      "What would you do, and why?",
+      "Make the case against your plan.",
+      "What would change your mind?",
+      "What’s your call?",
+    ];
+    const hints = [
+      "Convince me this is worth doing. Who is affected, and what happens if we leave it alone?",
+      "Make the strongest case for another approach, including leaving things alone. Who benefits?",
+      "Name a test, a user outcome or a measurement that would settle the disagreement.",
+      "You own this call. Explain the trade-off you accept or what still needs to be resolved.",
+    ];
+    let notes = {};
+    function quiet() {
+      const c = s.cards[chosen];
+      return (
+        "<div class=work><aside class=panel><div class=eyebrow>Working on · " +
+        id(chosen) +
+        '</div><h3 style="margin-top:12px">' +
+        esc(c[0]) +
+        "</h3><p class=muted>" +
+        esc(c[4]) +
+        '</p><button class=action onclick="go(0)">Back to board</button></aside><section class="panel question"><div class=row><span class=eyebrow>Rubber duck debugging</span><span class=tag>Just listening</span></div><h2>Talk me through it.</h2><p class=muted>Explain the code step by step in your own words. Take as long as you need.</p><textarea rows="7" autocomplete="off" spellcheck="false" id=explain aria-label="Your explanation" placeholder="I expected…" oninput="notes[chosen]=this.value">' +
+        esc(notes[chosen] || "") +
+        '</textarea><div class="row wrap"><button class=action onclick="erase()">Clear notes</button><div class="flex wrap"><button class=link onclick="go(3)">Debate my idea</button><button id=shareNote class=btn onclick="hand(chosen)">Draft handoff</button></div></div><hr><div class=mini>No AI replies or suggestions. Your notes clear on reload and stay out of handoffs.</div></section></div>'
+      );
+    }
+    function erase() {
+      if (!notes[chosen] || confirm("Erase your working notes?")) {
+        delete notes[chosen];
+        render();
+      }
+    }
+    function start(i) {
+      if (
+        i !== chosen &&
+        words.some(Boolean) &&
+        !confirm("Clear the current private draft and change tasks?")
+      )
+        return;
+      if (i !== chosen) clearDebate();
+      chosen = i;
+      go(2);
+    }
+    function clearDebate() {
+      words = ["", "", "", ""];
+      step = 0;
+      outcome = "";
+    }
+    function coach() {
+      const c = s.cards[chosen];
+      return (
+        "<div class=work><aside class=panel><div class=hero>" +
+        art() +
+        "</div><p class=eyebrow>Debate · " +
+        id(chosen) +
+        "</p><h3>" +
+        esc(c[0]) +
+        "</h3><p class=muted>" +
+        esc(c[4]) +
+        "</p>" +
+        titles
+          .map(
+            (t, i) =>
+              '<div class="stage ' +
+              (step === i ? "current" : step > i ? "done" : "") +
+              '">' +
+              (i + 1) +
+              " &nbsp; " +
+              t +
+              "</div>",
+          )
+          .join("") +
+        '</aside><div class="panel question">' +
+        (step === 4
+          ? "<div class=eyebrow>Private recap</div><h2>" +
+            esc(outcome) +
+            "</h2><div class=summary>" +
+            words
+              .map(
+                (w, i) => "<p><b>" + titles[i] + "</b><br>" + esc(w) + "</p>",
+              )
+              .join("") +
+            '</div><div class="row wrap"><button class=action onclick="step=3;render()">Edit</button><button class=link onclick="if(confirm(\'Clear this private draft?\')){clearDebate();render()}">Clear draft</button><button id=prepare class=btn onclick="hand(chosen,outcome+\' — \'+words[3])">Prepare handoff</button></div>'
+          : "<div class=row><span class=eyebrow>Private · " +
+            (step + 1) +
+            " of 4</span><span class=tag>" +
+            titles[step] +
+            "</span></div><h2>" +
+            prompts[step] +
+            "</h2><p class=muted>" +
+            hints[step] +
+            "</p>" +
+            (step === 3
+              ? '<select id=verdict onchange="outcome=this.value;ready()" aria-label="Your decision"><option value="">Choose a decision</option>' +
+                ["Keep my choice", "Revise my choice", "Defer the decision"]
+                  .map(
+                    (x) =>
+                      "<option " +
+                      (outcome === x ? "selected" : "") +
+                      ">" +
+                      x +
+                      "</option>",
+                  )
+                  .join("") +
+                "</select>"
+              : "") +
+            '<textarea id=answer aria-label="Your reasoning" placeholder="Think out loud here…" oninput="words[step]=this.value;ready()">' +
+            esc(words[step]) +
+            '</textarea><div class=row><button class=action onclick="if(step>0){step--;render()}else go(0)">' +
+            (step ? "Back" : "Board") +
+            "</button><button id=next class=btn " +
+            (!words[step].trim() || (step === 3 && !outcome)
+              ? "disabled"
+              : "") +
+            ' onclick="step++;render()">' +
+            [
+              "Switch sides →",
+              "Name the test →",
+              "Make the call →",
+              "Review my decision",
+            ][step] +
+            "</button></div>") +
+        "<hr><div class=mini>Guided questions · No AI connection. Private drafts clear on reload. Only the final decision is offered for handoff.</div></div></div>"
+      );
+    }
+    function ready() {
+      $("next").disabled = !words[step].trim() || (step === 3 && !outcome);
+    }
+    function settings() {
+      pop(
+        topbar("Personal settings") +
+          '<h2>Make it yours</h2><form id=prefs class=stack><label>Your display name<input id=name required maxlength=18 value="' +
+          esc(s.name) +
+          '"></label><label>Accent<select id=theme>' +
+          ["blue", "mint", "berry"]
+            .map(
+              (x) =>
+                "<option " +
+                (s.theme === x ? "selected" : "") +
+                ">" +
+                x +
+                "</option>",
+            )
+            .join("") +
+          "</select></label><label><input id=play type=checkbox " +
+          (s.fun ? "checked" : "") +
+          "> Show branch artwork and celebrations</label><label><input id=learn type=checkbox " +
+          (s.learn ? "checked" : "") +
+          "> Learn my favorite view on this device</label><span class=mini>Only counts tab visits. Switch it off to forget these counts. Personal settings and team cards stay in local browser storage. Use sample data.</span><div class=row><button type=button class=action id=reset>Reset demo</button><button class=btn>Save preferences</button></div></form>",
+      );
+      $("prefs").onsubmit = (e) => {
+        e.preventDefault();
+        s.name = $("name").value.trim() || "Aman";
+        s.fun = $("play").checked;
+        s.theme = $("theme").value;
+        s.learn = $("learn").checked;
+        if (!s.learn) s.counts = [0, 0, 0, 0];
+        save();
+        modal.close();
+        render();
+      };
+      $("reset").onclick = () => {
+        if (confirm("Erase local tasks, preferences and drafts?")) {
+          s = fresh();
+          filter = -1;
+          chosen = 2;
+          notes = {};
+          clearDebate();
+          save();
+          modal.close();
+          go(0);
+        }
+      };
+    }
+    render();
+  </script>
+</html>
