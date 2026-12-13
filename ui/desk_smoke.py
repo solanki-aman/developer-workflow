@@ -9,7 +9,7 @@ desk = runpy.run_path(str(root / "plugins/pied-piper/skills/team-desk/scripts/de
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     journal = desk["Journal"](Path(tmp) / "demo.sqlite")
     desk["seed"](journal)
-    w = desk["Workspace"](journal, "Aman", "CAN-203", [], desk["Ace"](None), True)
+    w = desk["Workspace"](journal, "Aman", "CAN-203", [], desk["ChannelClient"](None), True)
     http, url = desk["server"](w)
     threading.Thread(target=http.serve_forever, daemon=True).start()
     b = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))

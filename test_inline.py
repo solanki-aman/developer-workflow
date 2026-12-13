@@ -36,7 +36,7 @@ class InlineTest(unittest.TestCase):
                 *map(str, args),
             ],
             cwd=self.work,
-            env=dict(os.environ, ACE_HOME=str(self.work)),
+            env=dict(os.environ, PIED_PIPER_GATEWAY_HOME=str(self.work)),
             input=message,
             capture_output=True,
             text=True,
@@ -60,7 +60,7 @@ class InlineTest(unittest.TestCase):
         self.assertIn("In progress", self.invoke("--demo", "--view", "board"))
         self.assertIn("134", self.invoke("--demo", "--view", "review"))
         self.assertFalse(self.home.exists())
-        self.invoke("--demo", "--ace", "demo", success=False)
+        self.invoke("--demo", "--channel", "demo", success=False)
 
     def test_local_feature_and_release(self):
         self.home.mkdir()
@@ -108,11 +108,11 @@ class InlineTest(unittest.TestCase):
         self.assertNotIn("private diff", output)
 
     def test_offline_and_message_guards(self):
-        room = json.loads(self.invoke("--view", "room", "--json", "--ace", "test"))
+        room = json.loads(self.invoke("--view", "room", "--json", "--channel", "test"))
         self.assertEqual(room["connection"], "Offline")
         self.invoke(
             "--say",
-            "--ace",
+            "--channel",
             "test",
             "--confirm-channel",
             "wrong",
@@ -121,11 +121,11 @@ class InlineTest(unittest.TestCase):
         )
         self.invoke(
             "--say",
-            "--ace",
+            "--channel",
             "test",
             "--confirm-channel",
             "test",
-            message="@ace start",
+            message="@assistant start",
             success=False,
         )
         self.invoke("--dashboard", "--say", success=False)
@@ -135,12 +135,12 @@ class InlineTest(unittest.TestCase):
             return json.dumps(dict(id=1, event=dict(kind=kind, **fields)))
 
         with self.subTest("partial replay"):
-            ace = desk["Ace"]("fixture")
-            ace.socket = MagicMock()
-            recv = ace.socket.return_value.__enter__.return_value.recv
+            gateway = desk["ChannelClient"]("fixture")
+            gateway.socket = MagicMock()
+            recv = gateway.socket.return_value.__enter__.return_value.recv
             message = event("message", author="Teammate", entry=19, text="discard")
             recv.side_effect = [message, TimeoutError()]
-            state = inline["read_channel"](ace)
+            state = inline["read_channel"](gateway)
             self.assertEqual(state["status"], "Offline")
             self.assertEqual(state["messages"], [])
         with self.subTest("edits and deletes"):
@@ -152,5 +152,5 @@ class InlineTest(unittest.TestCase):
                 event("edited", entry=21, text="final"),
                 event("live"),
             ]
-            state = inline["read_channel"](ace)
+            state = inline["read_channel"](gateway)
             self.assertEqual(state["messages"], [dict(actor="Me", text="final", id=21)])

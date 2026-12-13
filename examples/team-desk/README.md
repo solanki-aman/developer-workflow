@@ -46,11 +46,11 @@ python3 "$desk" --feature CAN-203 --user Aman --brief
 
 ## Try the optional collaboration bridge
 
-Follow the [Ace setup and event reference](../../plugins/pied-piper/skills/team-desk/reference.md). On two trusted machines, select the same channel and distinct user names matching Ace. In Room, have one participant send `/claim api:save.py` to Ace. On the other machine, make a matching local claim. Check that Brief shows an overlap and that `/release api:save.py` from the first participant clears it. Check that a local decision or branch note never appears in Ace.
+Follow the [channel setup and event reference](../../plugins/pied-piper/skills/team-desk/reference.md). On two trusted machines, select the same channel and distinct user names matching their channel identities. In Room, have one participant send `/claim api:save.py` to the room. On the other machine, make a matching local claim. Check that Brief shows an overlap and that `/release api:save.py` from the first participant clears it. Check that a local decision or branch note never appears in Gateway.
 
-The bridge was tested against a local simulator. The simulator checks the gateway envelopes, replay, captions, usage and a human message. It cannot verify a live Ace deployment, team identity or host permissions.
+The bridge was tested against a local simulator. The simulator checks the gateway envelopes, replay, captions, usage and a human message. It cannot verify a live gateway deployment, team identity or host permissions.
 
 ```sh
 python3 -m pip install 'websockets>=16,<17'
-python3 examples/team-desk/ace_smoke.py
+python3 examples/team-desk/channel_smoke.py
 ```

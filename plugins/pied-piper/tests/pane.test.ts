@@ -176,7 +176,7 @@ for (const surface of ["terminal", "desktop"] as const) {
       on("process.run", ($, e) => {
         const argv = e.argv;
         const view = argv[argv.indexOf("--view") + 1];
-        const channel = argv[argv.indexOf("--ace") + 1];
+        const channel = argv[argv.indexOf("--channel") + 1];
         const write = argv.includes("--say");
         if (write) {
           expect(argv[argv.indexOf("--confirm-channel") + 1]).toBe("team3");
@@ -207,10 +207,10 @@ for (const surface of ["terminal", "desktop"] as const) {
       });
       await $.session.start({ surface, isInteractive: true, cwd: "/work" });
       expect(
-        (await $.command.run({ command: "piper", args: "demo ace:team3" }))
+        (await $.command.run({ command: "piper", args: "demo channel:team3" }))
           .text,
       ).toContain("never connects");
-      await $.command.run({ command: "piper", args: "CAN-203 ace:team3" });
+      await $.command.run({ command: "piper", args: "CAN-203 channel:team3" });
       const ui = await $.ui.mount({
         ...pane,
         surface,

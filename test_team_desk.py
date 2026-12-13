@@ -25,8 +25,8 @@ class TeamDesk(unittest.TestCase):
         self.home = Path(t.name)
         self.j = desk["Journal"](self.home / "desk.sqlite")
         self.f = self.add("feature", "Guard edits")
-        self.ace = desk["Ace"](None)
-        self.w = desk["Workspace"](self.j, "Dev", "A", [], self.ace)
+        self.gateway = desk["ChannelClient"](None)
+        self.w = desk["Workspace"](self.j, "Dev", "A", [], self.gateway)
 
     def add(self, kind, text="", actor="Dev", **kw):
         return self.j.add({"feature": "A", "kind": kind, "text": text, **kw}, actor)[
@@ -133,12 +133,15 @@ class TeamDesk(unittest.TestCase):
         self.assertIn("error", state["repos"][1])
         self.assertEqual(state["collisions"][0]["text"], "api:save.py")
 
-    def test_ace_human_only(self):
+    def test_channel_human_only(self):
         ws = MagicMock()
-        self.ace.socket = MagicMock()
-        self.ace.socket.return_value.__enter__.return_value = ws
+        self.gateway.socket = MagicMock()
+        self.gateway.socket.return_value.__enter__.return_value = ws
         ws.recv.return_value = '{"id":1,"ok":true}'
-        self.ace.say("Discuss the guard")
+        with self.assertRaises(ValueError):
+            self.gateway.say("@assistant run")
+        self.gateway.socket.assert_not_called()
+        self.gateway.say("Discuss the guard")
         msg = json.loads(ws.send.call_args.args[0])
         self.assertEqual(msg["request"]["op"], "say")
         self.assertEqual(msg["request"]["text"], "Discuss the guard")
@@ -148,7 +151,7 @@ class TeamDesk(unittest.TestCase):
         self.add("claim", "api:x")
 
         def emit(kind, **kw):
-            self.ace.receive(
+            self.gateway.receive(
                 {"id": 1, "event": {"kind": kind, "entry": 1, "author": "Maya", **kw}}
             )
 
@@ -160,10 +163,10 @@ class TeamDesk(unittest.TestCase):
         emit("edited", text="/release api:x")
         self.assertFalse(self.w.state()["collisions"])
         emit("deleted")
-        self.assertEqual(self.ace.snapshot()["messages"], [])
+        self.assertEqual(self.gateway.snapshot()["messages"], [])
         emit("caption", text="Checking API")
-        self.ace.reset()
-        self.assertNotIn("caption", self.ace.snapshot())
+        self.gateway.reset()
+        self.assertNotIn("caption", self.gateway.snapshot())
 
     def test_local_api_boundary(self):
         http, url = desk["server"](self.w)

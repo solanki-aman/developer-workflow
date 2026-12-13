@@ -1,4 +1,4 @@
-"""Compact, read-only views for coding agents. Network access requires a named Ace channel."""
+"""Compact, read-only views for coding agents. Network access requires a named channel."""
 
 from pathlib import Path
 import json
@@ -60,24 +60,24 @@ def checkout():
         return []
 
 
-def read_channel(ace, timeout=5):
+def read_channel(gateway, timeout=5):
     # Wait for the replay barrier before exposing a single coherent snapshot.
     try:
-        with ace.socket() as ws:
-            ace.request(ws, 1, "watch", actions=True, captions=True)
+        with gateway.socket() as ws:
+            gateway.request(ws, 1, "watch", actions=True, captions=True)
             end = time.monotonic() + timeout
             while time.monotonic() < end:
                 frame = json.loads(ws.recv(timeout=max(0.01, end - time.monotonic())))
-                ace.receive(frame)
+                gateway.receive(frame)
                 if (
                     frame.get("id") == 1
                     and frame.get("event", {}).get("kind") == "live"
                 ):
-                    return ace.snapshot()
+                    return gateway.snapshot()
     except Exception:
         pass
-    ace.reset()
-    return ace.snapshot()
+    gateway.reset()
+    return gateway.snapshot()
 
 
 def build(args, core):
@@ -106,8 +106,8 @@ def build(args, core):
         if view in ("pulse", "review"):
             locations = args.repo or checkout()
             repos = [core["git_snapshot"](*r) for r in locations]
-        if args.ace and view in ("pulse", "room"):
-            peer = read_channel(core["Ace"](args.ace))
+        if args.channel and view in ("pulse", "room"):
+            peer = read_channel(core["ChannelClient"](args.channel))
     other_claims = [
         e for e in rows if e["feature"] != feature and e["kind"] in ("claim", "release")
     ]
@@ -145,8 +145,8 @@ def build(args, core):
             )
         for item in [e for e in rows if e["kind"] == "activity"][-2:]:
             append(item["actor"] + " · " + item["text"])
-        if args.ace or args.demo:
-            append("Ace · " + peer["status"] + " · " + (args.ace or "sample channel"))
+        if args.channel or args.demo:
+            append("Room · " + peer["status"] + " · " + (args.channel or "sample channel"))
             if peer["status"] == "Live" or args.demo:
                 people = list(
                     dict.fromkeys(m["actor"] for m in reversed(peer["messages"]))
@@ -198,16 +198,16 @@ def build(args, core):
         if not report["findings"]:
             append("No configured finding. Verify remaining scope.")
     elif view == "room":
-        if not args.ace and not args.demo:
+        if not args.channel and not args.demo:
             append(
-                "No channel selected. Supply --ace CHANNEL_ID to read a shared conversation."
+                "No channel selected. Supply --channel CHANNEL_ID to read a shared conversation."
             )
         elif peer["status"] == "Offline":
             append(
-                "Ace unavailable. Check the local helper, channel access and websockets 16."
+                "Gateway unavailable. Check PIED_PIPER_GATEWAY_HOME, channel access and websockets 16."
             )
         else:
-            append("Ace · " + (args.ace or "sample channel") + " · human messages only")
+            append("Room · " + (args.channel or "sample channel") + " · human messages only")
             for m in peer["messages"][-8:]:
                 append(m["actor"] + " › " + m["text"])
             if not peer["messages"]:
@@ -233,7 +233,7 @@ def build(args, core):
         feature=feature,
         title=text(title, 80),
         sample=args.demo,
-        channel=args.ace,
+        channel=args.channel,
         connection=peer["status"],
         lines=(
             lines
@@ -246,20 +246,20 @@ def build(args, core):
 
 def run(args, core):
     if args.say:
-        if not args.ace or args.demo or args.confirm_channel != args.ace:
+        if not args.channel or args.demo or args.confirm_channel != args.channel:
             raise ValueError(
-                "Specify --ace CHANNEL_ID and the matching --confirm-channel ID for one reviewed message."
+                "Specify --channel CHANNEL_ID and the matching --confirm-channel ID for one reviewed message."
             )
         message = core["clean"](core["sys"].stdin.read(1501))
-        if re.search(r"(?i)@ace\b", message):
-            raise ValueError("Use human conversation without an agent mention.")
+        if re.search(r"@[^\s@]", message):
+            raise ValueError("Use human conversation without @mentions.")
         try:
-            core["Ace"](args.ace).say(message)
+            core["ChannelClient"](args.channel).say(message)
         except Exception as exc:
             raise ValueError(
                 "Delivery unconfirmed. Check the channel before retrying."
             ) from exc
-        print(json.dumps({"sent": True, "channel": args.ace}))
+        print(json.dumps({"sent": True, "channel": args.channel}))
         return
     card = build(args, core)
     if args.json:

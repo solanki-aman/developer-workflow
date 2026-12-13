@@ -33,7 +33,7 @@ const titles = {
   choose: "Choose this result",
   usage: "Record model usage",
   chat: "Local team note",
-  say: "Send a human message to Ace",
+  say: "Send a human message to the room",
 };
 const fields = {
   miss: ["text", "topic", "evidence"],
@@ -193,7 +193,7 @@ function usage() {
   let local = total("Recorded for this feature", entries, last);
   let chats = state.peer.stats || [],
     remote = total(
-      "Ace channel · all chats",
+      "Shared channel · all chats",
       chats
         .filter((c) => c.usage)
         .map((c) => ({ tokens: c.usage.totalTokens, cost: c.usage.cost })),
@@ -244,7 +244,7 @@ function brief() {
     .slice(-3)
     .reverse();
   let feed =
-    (state.peer.caption ? row(badge("Ace"), esc(state.peer.caption)) : "") +
+    (state.peer.caption ? row(badge("Room"), esc(state.peer.caption)) : "") +
     recent.map((e) => row(badge("Update"), describe(e))).join("");
   const hour = new Date().getHours(),
     greeting =
@@ -509,11 +509,11 @@ function room() {
     box(
       "Human conversation",
       empty(
-        "Local notes stay on this machine. Ace messages go to the selected channel without invoking an agent. Channel history can be read by agents later.",
+        "Local notes stay on this machine. Shared messages go to the selected channel without invoking an agent. Channel history can be read by agents later.",
       ) +
         '<div class="actions">' +
         button("Local note", "chat") +
-        (state.peer.status === "Live" ? button("Send to Ace", "say") : "") +
+        (state.peer.status === "Live" ? button("Send to the room", "say") : "") +
         "</div>",
     ) +
     '<div class="grid"><div>' +
@@ -526,14 +526,14 @@ function room() {
         .join("") || empty("No local notes."),
     ) +
     box(
-      "Ace · " + (state.peer.channel || "Disconnected"),
+      "Room · " + (state.peer.channel || "Disconnected"),
       messages
         .slice()
         .reverse()
         .map((e) => row(badge(e.actor), esc(e.text)))
         .join("") ||
         empty(
-          "No human messages. Start with --ace CHANNEL_ID to follow a room.",
+          "No human messages. Start with --channel CHANNEL_ID to follow a room.",
         ),
     ) +
     "</div><div>" +
@@ -552,7 +552,7 @@ function room() {
           .join("") +
         actions(["claim", "release"]) +
         empty(
-          "For team visibility, send /claim api:save.py or /release api:save.py to Ace. Local claims stay local.",
+          "For team visibility, send /claim api:save.py or /release api:save.py to the room. Local claims stay local.",
         ),
     ) +
     "</div></div>"
@@ -567,7 +567,7 @@ function render() {
   $("mode").textContent = state.demo
     ? "Sample data"
     : state.peer.channel
-      ? "Ace · " + state.peer.status
+      ? "Room · " + state.peer.status
       : "Local only";
   $("nav").innerHTML = pages
     .map((x) => button(x, x, "", page === x ? "active" : ""))
@@ -691,7 +691,7 @@ function edit(kind, id) {
     prefix = empty(
       "Destination · " +
         state.peer.channel +
-        ". Shared with this Ace channel. No agent invocation.",
+        ". Shared with this channel. No agent invocation.",
     );
   let form = fields[kind]
     .map((k) => {
@@ -741,7 +741,7 @@ function edit(kind, id) {
   modal(
     titles[kind],
     prefix + form,
-    kind === "say" ? "Send to Ace" : "Save locally",
+    kind === "say" ? "Send to the room" : "Save locally",
   );
   $("editor").onsubmit = async (e) => {
     e.preventDefault();

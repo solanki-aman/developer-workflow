@@ -48,7 +48,7 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/desk.py --demo
 python3 -I plugins/pied-piper/skills/team-desk/scripts/desk.py --demo --view review
 ```
 
-Both commands print local sample data and exit. No API key or Ace connection is needed. To try the native panes from a clone, run `claude --plugin-dir ./plugins/pied-piper` with mods enabled.
+Both commands print local sample data and exit. No API key or gateway connection is needed. To try the native panes from a clone, run `claude --plugin-dir ./plugins/pied-piper` with mods enabled.
 
 </details>
 
@@ -70,11 +70,13 @@ The native Review pane reads the current checkout. For multiple repos, the agent
 | --- | --- |
 | `/piper CAN-203` | Show overlapping edits and open questions for CAN-203. |
 | `/piper CAN-203 board` | Group recorded work by owner. Which decisions are waiting on me? |
-| `/piper CAN-203 room ace:CHANNEL_ID` | Read recent human messages in this Ace channel. Draft a reply for my review. |
+| `/piper CAN-203 room channel:CHANNEL_ID` | Read recent human messages in this channel. Draft a reply for my review. |
 | `/lens review` | Trace a request across the linked PRs and find an unchanged caller at risk. |
 | `/debate` | Let me explain my approach first. Then ask me to defend the alternative. |
 
-The board reads local records. [Connecting Ace](plugins/pied-piper/skills/team-desk/reference.md) adds shared conversation and claim information. In Claude Code, choose **Follow** for updates and **Preview** before sending. Codex and Cursor use chat snapshots. The Ace bridge was tested against a local simulator.
+The board reads local records. [Connecting a shared channel](plugins/pied-piper/skills/team-desk/reference.md) adds shared conversation and claim information. In Claude Code, choose **Follow** for updates and **Preview** before sending. Codex and Cursor use chat snapshots. The channel bridge was tested against a local simulator.
+
+**Upgrading from 0.4?** Set `PIED_PIPER_GATEWAY_HOME` and switch to `channel:ID` or `--channel ID` for shared rooms. Local workflows need no changes.
 
 [See all eight Claude Code screenshots](plugins/pied-piper/claude/) · [Set up local events and claims](plugins/pied-piper/skills/team-desk/reference.md)
 

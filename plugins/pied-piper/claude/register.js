@@ -42,7 +42,7 @@ export function register(on) {
   const views = ["pulse", "review", "board", "room"];
   const viewNames = ["Team Pulse", "Review", "Board", "Room"];
   const guide =
-    "Use /piper [demo|FEATURE] [pulse|review|board|room] [ace:CHANNEL_ID]. For example, /piper CAN-203 review.";
+    "Use /piper [demo|FEATURE] [pulse|review|board|room] [channel:CHANNEL_ID]. For example, /piper CAN-203 review.";
   let scope = [],
     channel = "",
     current = "pulse",
@@ -80,7 +80,7 @@ export function register(on) {
     notice = "";
     const args = [...program(root), ...scope, "--view", mode, "--json"];
     if (channel && (mode === "room" || mode === "pulse"))
-      args.push("--ace", channel);
+      args.push("--channel", channel);
     try {
       const proc = await run(args);
       if (mine !== generation) return;
@@ -90,7 +90,7 @@ export function register(on) {
       snapshot = result;
       if (result.connection === "Offline") {
         stopWatching();
-        notice = "Ace offline. Check the local helper and channel access.";
+        notice = "Room offline. Check PIED_PIPER_GATEWAY_HOME and channel access.";
       }
     } catch {
       if (mine !== generation) return;
@@ -110,8 +110,8 @@ export function register(on) {
       feature = "";
     for (const word of parts) {
       if (views.includes(word) && !mode) mode = word;
-      else if (/^ace:[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,127}$/.test(word) && !target)
-        target = word.slice(4);
+      else if (/^channel:[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,127}$/.test(word) && !target)
+        target = word.slice("channel:".length);
       else if (
         /^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}$/.test(word) &&
         !feature &&
@@ -121,7 +121,7 @@ export function register(on) {
       else return { text: guide };
     }
     if (feature === "demo" && target)
-      return { text: "The demo never connects to Ace." };
+      return { text: "The demo never connects to the room." };
     clearRoom();
     channel = target;
     scope =
@@ -239,9 +239,9 @@ export function register(on) {
                   channel !== destination
                 )
                   return;
-                if (approved.length > 1500 || /@ace\b/i.test(approved)) {
+                if (approved.length > 1500 || /@[^\s@]/.test(approved)) {
                   notice =
-                    "Use up to 1,500 characters without an agent mention.";
+                    "Use up to 1,500 characters without @mentions.";
                   return $.ui.invalidate("ui.render");
                 }
                 sending = true;
@@ -251,7 +251,7 @@ export function register(on) {
                   const receipt = await $.process.run(
                     [
                       ...program($.plugin.root),
-                      "--ace",
+                      "--channel",
                       destination,
                       "--say",
                       "--confirm-channel",
@@ -447,8 +447,8 @@ export function register(on) {
   on("session.start", async ($, e, next) => {
     await $.command.register({
       name: "piper",
-      description: "Open Team Pulse, review, board or a human Ace room",
-      argumentHint: "[demo|FEATURE] [pulse|review|board|room] [ace:CHANNEL_ID]",
+      description: "Open Team Pulse, review, board or a shared room",
+      argumentHint: "[demo|FEATURE] [pulse|review|board|room] [channel:CHANNEL_ID]",
     });
     await $.command.register({
       name: "duck",

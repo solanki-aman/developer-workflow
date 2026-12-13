@@ -1,4 +1,4 @@
-"""Optional loopback test using a protocol simulator, never the user's Ace host."""
+"""Optional loopback test using a protocol simulator, never the user's gateway."""
 
 import json
 from pathlib import Path
@@ -70,10 +70,10 @@ with tempfile.TemporaryDirectory() as folder, serve(handler, "127.0.0.1", 0) as 
         assert url == "ws://127.0.0.1:4140/ws"
         return connect(f"ws://127.0.0.1:{port}/ws", **kwargs)
 
-    with patch.dict(os.environ, ACE_HOME=folder), patch(
+    with patch.dict(os.environ, PIED_PIPER_GATEWAY_HOME=folder), patch(
         "websockets.sync.client.connect", side_effect=redirect
     ):
-        a = desk["Ace"]("fixture-channel")
+        a = desk["ChannelClient"]("fixture-channel")
         with a.socket() as ws:
             a.request(ws, 1, "watch", actions=True, captions=True)
             a.request(ws, 2, "info")
@@ -84,11 +84,11 @@ with tempfile.TemporaryDirectory() as folder, serve(handler, "127.0.0.1", 0) as 
         assert state["stats"][0]["usage"]["totalTokens"] == 200
         assert state["messages"][0]["actor"] == "Maya"
         inline = runpy.run_path(str(Path(desk["__file__"]).with_name("inline.py")))
-        replay = inline["read_channel"](desk["Ace"]("fixture-channel"))
+        replay = inline["read_channel"](desk["ChannelClient"]("fixture-channel"))
         assert replay["status"] == "Live" and replay["messages"] == state["messages"]
         a.say("Reviewed by a human")
         assert received == ["watch", "info", "watch", "say"]
         a.reset()
         assert a.snapshot()["status"] == "Offline"
     server.shutdown()
-print("Ace simulator passed. No live service contacted.")
+print("Channel simulator passed. No live service contacted.")

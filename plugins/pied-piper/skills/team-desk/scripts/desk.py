@@ -358,8 +358,8 @@ def seed(j):
     emit("activity", "Compared two retry strategies against the same workload.")
 
 
-class Ace:
-    """Connect only to the local Ace gateway. No ask, terminal or agent access operations."""
+class ChannelClient:
+    """Connect only to the local team gateway. No ask, terminal or agent access operations."""
 
     def __init__(self, channel):
         self.channel = channel
@@ -377,7 +377,9 @@ class Ace:
     def socket(self):
         from websockets.sync.client import connect
 
-        home = Path(os.environ.get("ACE_HOME", Path.home() / ".local/state/ace"))
+        home = Path(os.environ.get("PIED_PIPER_GATEWAY_HOME", ""))
+        if not home.is_absolute():
+            raise ValueError("Set PIED_PIPER_GATEWAY_HOME to the absolute gateway state directory")
         token = (home / "host.token").read_text().strip()
         return connect(
             "ws://127.0.0.1:4140/ws",
@@ -401,23 +403,26 @@ class Ace:
         )
 
     def say(self, text):
+        text = clean(text)
+        if re.search(r"@[^\s@]", text):
+            raise ValueError("Send plain text without @mentions")
         with self.socket() as ws:
             self.request(
-                ws, 1, "say", author="", text=clean(text), requestId=uuid.uuid4().hex
+                ws, 1, "say", author="", text=text, requestId=uuid.uuid4().hex
             )
             for _ in range(100):
                 result = json.loads(ws.recv(timeout=5))
                 if result.get("id") == 1 and "ok" in result:
                     if result["ok"]:
                         return
-                    raise ValueError("Ace rejected this message")
-        raise ValueError("Missing receipt. Check Ace before retrying.")
+                    raise ValueError("Gateway rejected this message")
+        raise ValueError("Missing receipt. Check the room before retrying.")
 
     def receive(self, frame):
         if frame.get("id") not in (1, 2):
             return
         if frame.get("ok") is False:
-            raise ValueError("Ace request failed")
+            raise ValueError("Gateway request failed")
         with self.lock:
             d = self.data
             if frame["id"] == 2 and frame.get("ok"):
@@ -475,9 +480,9 @@ class Ace:
 
 
 class Workspace:
-    def __init__(self, journal, user, feature, repos, ace, demo=False, profile=None):
+    def __init__(self, journal, user, feature, repos, gateway, demo=False, profile=None):
         self.journal, self.user, self.feature = journal, user, feature
-        self.locations, self.ace, self.demo = repos, ace, demo
+        self.locations, self.gateway, self.demo = repos, gateway, demo
         self.profile = ASSETS / "sample.json" if demo else profile
         self.last_change = None
         self.report = None
@@ -539,7 +544,7 @@ class Workspace:
                 ).start()
             report = self.report
         rows = self.journal.events()
-        peer = self.ace.snapshot()
+        peer = self.gateway.snapshot()
         return dict(
             user=self.user,
             feature=self.feature,
@@ -614,12 +619,12 @@ def server(workspace):
                 data = json.loads(self.rfile.read(n))
                 if self.path == "/say":
                     if (
-                        not workspace.ace.channel
+                        not workspace.gateway.channel
                         or not isinstance(data, dict)
-                        or data.get("channel") != workspace.ace.channel
+                        or data.get("channel") != workspace.gateway.channel
                     ):
                         raise ValueError("Check the destination")
-                    workspace.ace.say(data.get("text"))
+                    workspace.gateway.say(data.get("text"))
                     self.reply({"sent": True})
                 else:
                     self.reply(workspace.journal.add(data, workspace.user))
@@ -652,7 +657,7 @@ def main():
     p.add_argument(
         "--review-config", type=Path, help="Explicit sanitized JSON evidence profile"
     )
-    p.add_argument("--ace", metavar="CHANNEL_ID")
+    p.add_argument("--channel", metavar="CHANNEL_ID")
     p.add_argument("--demo", action="store_true")
     p.add_argument("--no-browser", action="store_true")
     p.add_argument("--home", type=Path, default=Path.home() / ".pied-piper")
@@ -699,10 +704,10 @@ def main():
         p.error("Use --dashboard --no-browser to serve the optional dashboard")
     if args.confirm_channel and not args.say:
         p.error("Use --confirm-channel with --say")
-    if args.ace and not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,127}", args.ace):
-        p.error("Expected an Ace channel ID")
-    if args.ace and args.view in ("board", "review"):
-        p.error("Only pulse and room read Ace")
+    if args.channel and not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,127}", args.channel):
+        p.error("Expected a channel ID")
+    if args.channel and args.view in ("board", "review"):
+        p.error("Only pulse and room read channels")
     inline = not (
         args.dashboard
         or args.brief
@@ -714,15 +719,15 @@ def main():
     )
     if args.json and not inline:
         p.error("Use --json with an inline view")
-    if args.demo and (args.ace or args.repo or args.review_config):
+    if args.demo and (args.channel or args.repo or args.review_config):
         p.error("Demo data is isolated from real sources")
-    if args.ace and (
+    if args.channel and (
         args.record or args.brief or args.scan or args.replay or args.search is not None
     ):
-        p.error("Use --ace with pulse, room, say or dashboard")
-    if args.ace and args.coach:
+        p.error("Use --channel with pulse, room, say or dashboard")
+    if args.channel and args.coach:
         p.error("Coaching stays local")
-    if args.ace and (args.dashboard or args.say):
+    if args.channel and (args.dashboard or args.say):
         try:
             from websockets.sync.client import connect
             from importlib.metadata import version
@@ -731,7 +736,7 @@ def main():
                 raise ImportError
         except ImportError:
             p.error(
-                "Ace requires websockets 16. Install with python3 -m pip install 'websockets>=16,<17'"
+                "Live collaboration requires websockets 16. Install with python3 -m pip install 'websockets>=16,<17'"
             )
     if len(set(r[0] for r in args.repo)) != len(args.repo):
         p.error("Each repo needs a distinct alias")
@@ -798,8 +803,8 @@ def main():
         return
     if not any(e["feature"] == feature for e in j.events()) and not args.brief:
         j.add(dict(kind="feature", feature=feature, text=args.title), user)
-    ace = Ace(args.ace)
-    w = Workspace(j, user, feature, args.repo, ace, args.demo, args.review_config)
+    gateway = ChannelClient(args.channel)
+    w = Workspace(j, user, feature, args.repo, gateway, args.demo, args.review_config)
     if args.brief:
         state = w.state()
         print(
@@ -812,8 +817,8 @@ def main():
             )
         )
         return
-    if args.ace:
-        threading.Thread(target=ace.watch, daemon=True).start()
+    if args.channel:
+        threading.Thread(target=gateway.watch, daemon=True).start()
     http, url = server(w)
     print("Private desk URL (keep local)", url, flush=True)
     if not args.no_browser:

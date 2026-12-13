@@ -149,7 +149,7 @@ class ReviewTest(unittest.TestCase):
     def test_invalid_profile_is_incomplete(self):
         f = self.root / "invalid.json"
         f.write_text('{"cases":[1]}')
-        w = desk["Workspace"](self.j, "Aman", "A", [], desk["Ace"](None), profile=f)
+        w = desk["Workspace"](self.j, "Aman", "A", [], desk["ChannelClient"](None), profile=f)
         self.assertIn("error", w.state(immediate=True)["report"])
         self.assertEqual(
             subprocess.run(
