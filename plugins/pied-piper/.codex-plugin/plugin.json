@@ -1,6 +1,6 @@
 {
   "name": "pied-piper",
-  "version": "0.3.0",
-  "description": "Plan and review work across repositories with a local team desk, performance checks, a PR playground and personal review feedback.",
+  "version": "0.4.0",
+  "description": "Plan features, see team activity, review related repositories and draft PRs inside your coding agent.",
   "skills": "./skills/"
 }

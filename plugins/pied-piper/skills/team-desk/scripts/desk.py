@@ -1,4 +1,4 @@
-"""Pied Piper Team Desk. Local event journal, read-only Git snapshots and optional Ace."""
+"""Pied Piper · inline team and review context. Use --dashboard for the optional browser."""
 
 import argparse
 import json
@@ -679,16 +679,50 @@ def main():
         action="store_true",
         help="Summarize personal review feedback and the latest feature checkpoint",
     )
+    actions.add_argument(
+        "--view",
+        choices=("pulse", "review", "room", "board"),
+        help="Inline snapshot, defaults to pulse",
+    )
+    actions.add_argument(
+        "--say", action="store_true", help="Send one confirmed human message from stdin"
+    )
+    actions.add_argument(
+        "--dashboard", action="store_true", help="Start the optional browser dashboard"
+    )
+    p.add_argument(
+        "--confirm-channel", help="Repeat the approved channel ID with --say"
+    )
+    p.add_argument("--json", action="store_true", help="Return an inline view as JSON")
     args = p.parse_args()
+    if args.no_browser and not args.dashboard:
+        p.error("Use --dashboard --no-browser to serve the optional dashboard")
+    if args.confirm_channel and not args.say:
+        p.error("Use --confirm-channel with --say")
+    if args.ace and not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,127}", args.ace):
+        p.error("Expected an Ace channel ID")
+    if args.ace and args.view in ("board", "review"):
+        p.error("Only pulse and room read Ace")
+    inline = not (
+        args.dashboard
+        or args.brief
+        or args.record
+        or args.search is not None
+        or args.replay
+        or args.scan
+        or args.coach
+    )
+    if args.json and not inline:
+        p.error("Use --json with an inline view")
     if args.demo and (args.ace or args.repo or args.review_config):
         p.error("Demo data is isolated from real sources")
     if args.ace and (
         args.record or args.brief or args.scan or args.replay or args.search is not None
     ):
-        p.error("Use --ace with the interactive desk only")
+        p.error("Use --ace with pulse, room, say or dashboard")
     if args.ace and args.coach:
         p.error("Coaching stays local")
-    if args.ace:
+    if args.ace and (args.dashboard or args.say):
         try:
             from websockets.sync.client import connect
             from importlib.metadata import version
@@ -701,6 +735,10 @@ def main():
             )
     if len(set(r[0] for r in args.repo)) != len(args.repo):
         p.error("Each repo needs a distinct alias")
+    if inline:
+        return runpy.run_path(str(Path(__file__).with_name("inline.py")))["run"](
+            args, globals()
+        )
     if args.scan:
         repos = [git_snapshot(*r) for r in args.repo]
         if args.demo:

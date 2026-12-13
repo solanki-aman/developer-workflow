@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a skills-only marketplace for several clients. Python 3.9+, standard library."""
+"""Build a local plugin marketplace for several clients. Python 3.9+, standard library."""
 
 import argparse, hashlib, json, os, re, shlex, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -68,7 +68,11 @@ def catalogs(cfg):
             **meta,
         },
         folder
-        + "/.claude-plugin/plugin.json": {**meta, "author": {"name": cfg["owner"]}},
+        + "/.claude-plugin/plugin.json": {
+            **meta,
+            "author": {"name": cfg["owner"]},
+            "hooks": "./claude/hooks.json",
+        },
         folder + "/.cursor-plugin/plugin.json": meta,
         folder + "/.codex-plugin/plugin.json": {**meta, "skills": "./skills/"},
     }
@@ -120,6 +124,15 @@ def payload(root, cfg):
             data[
                 "plugins/" + cfg["name"] + "/" + p.relative_to(src.parent).as_posix()
             ] = (p.read_bytes(), bool(p.stat().st_mode & 0o111))
+    # Explicit Claude-only config avoids other hosts auto-loading Claude modules.
+    native = src.parent / "claude"
+    for filename in ("hooks.json", "register.js"):
+        file = native / filename
+        require(
+            file.is_file() and not file.is_symlink() and not native.is_symlink(),
+            "Missing or unsafe Claude module: " + filename,
+        )
+        data[file.relative_to(root).as_posix()] = (file.read_bytes(), False)
     icon = src.parent / ".claude-plugin" / "icon.png"
     if icon.exists():
         require(icon.is_file() and not icon.is_symlink(), "Check plugin icon")

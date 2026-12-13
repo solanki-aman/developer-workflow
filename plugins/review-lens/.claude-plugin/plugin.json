@@ -1,8 +1,0 @@
-{
-  "name": "review-lens",
-  "version": "0.3.0",
-  "description": "Use /duck for silent debugging, /debate to challenge a decision and /lens for review questions.",
-  "author": {
-    "name": "Pied Piper"
-  }
-}

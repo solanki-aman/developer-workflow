@@ -7,7 +7,7 @@ Aman and Maya are both changing the save path. Aman wants to make a failed save 
 From the repository root, open a fresh sample journal. Closing the browser leaves the server running. Stop it with Ctrl+C.
 
 ```sh
-python3 plugins/pied-piper/skills/team-desk/scripts/desk.py --demo
+python3 plugins/pied-piper/skills/team-desk/scripts/desk.py --dashboard --demo
 ```
 
 1. **Brief** recommends coordinating with Maya. Open Room to inspect the claim. Local notes stay on this machine. The demo has no live channel.
@@ -31,7 +31,7 @@ This runs both strategies against the [save fixture](../conflict/) in alternatin
 
 ```sh
 desk=plugins/pied-piper/skills/team-desk/scripts/desk.py
-python3 "$desk" --feature CAN-203 --title "Protect edits" --user Aman \
+python3 "$desk" --dashboard --feature CAN-203 --title "Protect edits" --user Aman \
   --repo api ../api origin/main --repo ui ../ui origin/main
 ```
 

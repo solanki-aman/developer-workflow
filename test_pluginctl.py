@@ -13,6 +13,10 @@ class Packaging(unittest.TestCase):
         (self.root / "plugin-spec.json").write_text(json.dumps(self.cfg))
         self.src = self.root / "plugins" / self.cfg["name"] / "skills" / "fixture"
         self.src.mkdir(parents=True)
+        native = self.src.parents[1] / "claude"
+        native.mkdir()
+        (native / "hooks.json").write_text('{"modules":["./register.js"]}')
+        (native / "register.js").write_text("export function register(on) {}")
         (self.src / "SKILL.md").write_text(
             "---\nname: fixture\ndescription: Packaging test only\n---\nReturn OK."
         )

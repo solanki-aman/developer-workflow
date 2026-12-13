@@ -83,8 +83,11 @@ with tempfile.TemporaryDirectory() as folder, serve(handler, "127.0.0.1", 0) as 
         assert state["status"] == "Live" and state["caption"] == "Comparing edits"
         assert state["stats"][0]["usage"]["totalTokens"] == 200
         assert state["messages"][0]["actor"] == "Maya"
+        inline = runpy.run_path(str(Path(desk["__file__"]).with_name("inline.py")))
+        replay = inline["read_channel"](desk["Ace"]("fixture-channel"))
+        assert replay["status"] == "Live" and replay["messages"] == state["messages"]
         a.say("Reviewed by a human")
-        assert received == ["watch", "info", "say"]
+        assert received == ["watch", "info", "watch", "say"]
         a.reset()
         assert a.snapshot()["status"] == "Offline"
     server.shutdown()

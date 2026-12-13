@@ -1,15 +1,20 @@
 # Team Desk reference
 
-Python 3.10+ runs the local desk with no third-party packages. Run these examples from this folder. Stop the server with Ctrl+C. Use the same home and feature to resume.
+Python 3.10+ runs the local desk with no third-party packages. Run these examples from this folder. The default view prints Team Pulse and exits. Only `--dashboard` starts a server. Stop it with Ctrl+C. Use the same home and feature to resume.
 
 ```sh
-python3 scripts/desk.py --demo
-python3 scripts/desk.py --feature CAN-203 --title "Protect edits" --user Aman \
+python3 -I scripts/desk.py --demo
+python3 -I scripts/desk.py --feature CAN-203 --view board
+python3 -I scripts/desk.py --feature CAN-203 --view review --repo api ../api origin/main --repo ui ../ui origin/main
+python3 scripts/desk.py --dashboard --demo
+python3 scripts/desk.py --dashboard --feature CAN-203 --title "Protect edits" --user Aman \
   --repo api ../api origin/main --repo ui ../ui origin/main
 python3 scripts/desk.py --feature CAN-203 --user Aman --brief
 python3 scripts/desk.py --search "retry"
 python3 scripts/desk.py --feature CAN-203 --replay
 ```
+
+Add `--json` to a view for structured output. With no explicit repositories, Pulse and Review use the current checkout and try the local remote default, main, master and finally HEAD. Pass explicit bases for a PR. The board reads recorded feature events on this machine. It does not infer who is online.
 
 The local URL grants access to this desk. Keep it private. The service binds to 127.0.0.1 on an ephemeral port. Pass --no-browser for manual opening. The unencrypted journal lives under ~/.pied-piper in desk.sqlite or demo.sqlite. Pick a dedicated --home directory per trust boundary. Anyone with access to the same journal can read and write it. Display names are labels. SQLite serializes updates from local sessions. Stop the service before backing up the directory.
 
@@ -46,6 +51,8 @@ Brief and Diff poll the local server every two seconds. Git snapshots are cached
 
 Use [GitHub Next Ace](https://github.com/githubnext/ace) with its helper already running. In a virtual environment install `python3 -m pip install 'websockets>=16,<17'`. Find the channel ID with `ace ls --team`. Launch the desk with --ace CHANNEL_ID and set --user to your Ace identity. Use the channel ID to avoid ambiguous names.
 
-The bridge connects to the [local gateway](https://ace.githubnext.com/commands/) at 127.0.0.1:4140 using the host token under ACE_HOME (defaults to ~/.local/state/ace). It subscribes to the default chat with watch and reads info for usage. Ace stays optional. Offline status means there is no live coverage. Verify the helper, selected channel, gateway version and access if it persists. The desk attempts reconnection after five seconds.
+For a one-time read, use `python3 -I scripts/desk.py --view room --ace CHANNEL_ID`. Room shows up to eight recent human messages, shortened for display. Pulse shows recent speakers, the latest caption and matching claims. A read waits for the replay to complete, then disconnects. To post exactly one approved message, pipe its text to `python3 -I scripts/desk.py --say --ace CHANNEL_ID --confirm-channel CHANNEL_ID`. Only do this after reviewing both text and destination. Check channel history before retrying an uncertain delivery.
+
+In the browser dashboard the bridge connects to the [local gateway](https://ace.githubnext.com/commands/) at 127.0.0.1:4140 using the host token under ACE_HOME (defaults to ~/.local/state/ace). It subscribes to the default chat with watch and reads info for usage. Ace stays optional. Offline status means there is no live coverage. Verify the helper, selected channel, gateway version and access if it persists. The desk attempts reconnection after five seconds.
 
 In Room, Local note stays on this machine. Send to Ace writes the text you enter to the selected channel with say. This does not launch an agent. Other people and future agents in that channel can read it. Review before sending. Send /claim api:save.py and later /release api:save.py for team overlap hints. The same syntax works for contract:EventName. Only the last 250 visible human messages are used. The bridge keeps those messages and the latest caption in memory, discards them on disconnect and rebuilds from the stream. It never shares diffs, journal entries, usage or browser drafts automatically. Ace costs and local entries display separately. Ace channel totals include all chats, so use a dedicated channel per feature for useful estimates.

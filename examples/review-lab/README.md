@@ -3,7 +3,7 @@
 From the root of the repository run the sample in a local browser. This example uses fictional measurements, commits and response fixtures.
 
 ```sh
-python3 plugins/pied-piper/skills/team-desk/scripts/desk.py --demo
+python3 plugins/pied-piper/skills/team-desk/scripts/desk.py --dashboard --demo
 ```
 
 ## 1. Check the cost of a retry

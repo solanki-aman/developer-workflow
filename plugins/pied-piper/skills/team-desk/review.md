@@ -3,9 +3,9 @@
 Run from the Team Desk skill folder with Python 3.10+. All checks run on this machine. The CLI reads trusted Git checkouts and an optional JSON file. It never runs repository code or sends requests from fixtures.
 
 ```sh
-python3 scripts/desk.py --demo
+python3 scripts/desk.py --dashboard --demo
 python3 scripts/desk.py --scan --demo
-python3 scripts/desk.py --feature CAN-203 --repo api ../api origin/main --repo client ../client origin/main --review-config ~/reviews/save.local.json
+python3 scripts/desk.py --view review --feature CAN-203 --repo api ../api origin/main --repo client ../client origin/main --review-config ~/reviews/save.local.json
 ```
 
 ## What gets checked
