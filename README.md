@@ -1,66 +1,82 @@
-<img src="assets/pied-piper.png" width="105" alt="Pied Piper with a laptop">
+<img src="assets/pied-piper.png" width="100" align="right" alt="Pied Piper with a laptop">
 
 # Pied Piper
 
-A developer workflow plugin for planning a feature, challenging a design and reviewing connected pull requests. It uses the model in your coding agent. The local checks and board work offline.
+Plan a feature, challenge a design and review changes across repositories **inside Claude Code, Codex or Cursor**. Pied Piper uses your coding agent’s model. No separate app or dashboard is required.
 
-**[Example PR with screenshots](examples/workspace/)** · **[API review with a failing scenario](examples/conflict/)** · **[Prompts to try](examples/prompts.md)** · **[PR template](plugins/pied-piper/skills/prepare-pr/assets/pull_request_template.md)**
+[Install](#install) · [Claude Code screenshots](plugins/pied-piper/claude/) · [Example PR](examples/workspace/) · [PR template](plugins/pied-piper/skills/prepare-pr/assets/pull_request_template.md) · [More prompts](examples/prompts.md)
 
-## Start in your coding agent · v0.4.0
+## What needs my attention?
 
-Ask **“Use Pied Piper to show Team Pulse for CAN-203. What needs my attention?”** In Claude Code with mods enabled, try **`/piper demo`** for a working example. The browser dashboard is optional.
+Two developers are editing the same save handler. A test fails when both tabs save at once. Team Pulse shows who to talk to and which decision is still open.
 
-| View | Claude Code pane | Ask in Claude Code, Codex or Cursor |
-| --- | --- | --- |
-| Team Pulse | `/piper CAN-203` | Who else is changing my files? What should I check first? |
-| Review | `/piper CAN-203 review` | Compare the API and UI against origin/main. What might break? |
-| Board | `/piper CAN-203 board` | Group recorded work by owner and show pending decisions. |
-| Room | `/piper CAN-203 room ace:CHANNEL_ID` | Show recent human messages from this Ace channel. Draft a reply for me. |
+![Claude Code Team Pulse for CAN-203 showing Maya’s overlapping edit in api:save.py, a failed test and the suggested next step](assets/claude-code/team-pulse.png)
 
-Pulse combines tracked changes with locally recorded events. A named [Ace channel](plugins/pied-piper/skills/team-desk/reference.md) adds shared context. The board stays local. Claude's Room can follow a channel and preview a message before you send it. Codex and Cursor use chat for snapshots. Ace was tested with a simulator.
+*Claude Code · `/piper demo` · Fictional data from the bundled example.*
 
-### Try the sample before installing
+| Your environment | First thing to try after installation |
+| --- | --- |
+| Claude Code with mods enabled | Type `/piper demo`. Switch between Team Pulse, Review, Board and Room in the terminal. |
+| Codex, Cursor or Claude Code chat | Ask **“Use Pied Piper Team Desk to run the demo. Show the failing check, who else is editing the file and what I should do next.”** |
 
-Run these commands with Python 3.10+. No account or API key is needed.
+## Install
+
+Use Python 3.10+ and the CLI for your chosen agent. From a fresh clone, build and verify the local marketplace.
 
 ```sh
 git clone https://github.com/solanki-aman/developer-workflow.git
 cd developer-workflow
-python3 -I plugins/pied-piper/skills/team-desk/scripts/desk.py --demo
-```
-
-```text
-Sample · CAN-203 · Protect edits on retry
-Overlap · Maya · api:save.py
-Question · Aman · Should the editor retry a rejected save?
-Fail · Aman · Two-tab regression
-Aman · Compared two retry strategies against the same workload.
-Ace · Example · sample channel
-Recent speakers · Leo, Maya
-api · 1 tracked path changed
-Next · Coordinate with Maya on api:save.py
-```
-
-Add `--view review` to see how the retry changes latency and affects two callers. [Claude pane guide](plugins/pied-piper/claude/) · [Cross-repo setup](plugins/pied-piper/skills/team-desk/review.md)
-
-## Install the shared plugin
-
-From the clone, build and check the local marketplace. Preview the command for your client, then add `--apply` to that command to install. Keep the marketplace directory in place.
-
-```sh
 python3 pluginctl.py build
 python3 pluginctl.py check
-python3 pluginctl.py install --target claude
-python3 pluginctl.py install --target codex
 ```
 
-For example, run `python3 pluginctl.py install --target codex --apply` and start a fresh session. The installer verifies the build and refuses to overwrite a stale directory. After updates, use a fresh clone or pass the same new `--out` path to build, check and install.
+Run the command for **one** client, then start a new session. Omit `--apply` to preview the installation.
 
-| Client | Entry point | MVP coverage |
+| Client | Install | Verification |
 | --- | --- | --- |
-| Claude Code | `/pied-piper:start-feature` and the other workflows below | Local install tested. Native panes included for clients with mods enabled. |
-| Codex | Ask for Pied Piper by workflow name | Local CLI installation tested |
-| Cursor | Point a team marketplace at this repository and select Pied Piper | [Catalog](.cursor-plugin/marketplace.json) included. Live installation unverified. |
+| Claude Code | `python3 pluginctl.py install --target claude --apply` | Local install and terminal panes tested |
+| Codex | `python3 pluginctl.py install --target codex --apply` | Local CLI install tested |
+| Cursor | Point your team marketplace at this repository and select Pied Piper from the [catalog](.cursor-plugin/marketplace.json). | Live installation unverified |
+
+Keep the marketplace directory in place. For upgrades, use a fresh clone or the same new `--out` path for build, check and install. If you installed the old standalone Review Lens, disable it before loading Pied Piper.
+
+<details>
+<summary>Try the sample from a clone without installing a plugin</summary>
+
+```sh
+python3 -I plugins/pied-piper/skills/team-desk/scripts/desk.py --demo
+python3 -I plugins/pied-piper/skills/team-desk/scripts/desk.py --demo --view review
+```
+
+Both commands print local sample data and exit. No API key or Ace connection is needed. To try the native panes from a clone, run `claude --plugin-dir ./plugins/pied-piper` with mods enabled.
+
+</details>
+
+## Trace a change across repositories
+
+In the sample, retrying a rejected save can overwrite someone else’s edit. Run `/piper demo review` to see the failed check, a jump in p95 latency from 82 to 134 ms, and the callers that depend on the save handler.
+
+![Claude Code Review showing a latency regression, an unexpected response and the paths from the API to the client, agent and UI](assets/claude-code/review-context.png)
+
+For a real review, give your agent the checkouts and comparison bases in chat.
+
+> Use Pied Piper to review CAN-203 across ../api, ../client and ../agent against origin/main in each repo. Trace a stale save from request to response. Which unchanged caller could break? Flag missing evidence and keep the review private.
+
+The native Review pane reads the current checkout. For multiple repos, the agent can pass `--repo ALIAS PATH BASE` once per checkout. Supply a [review profile](plugins/pied-piper/skills/team-desk/review.md) for dependency mappings, measured budgets and response fixtures. Untracked files are excluded. [Try the failing scenario](examples/conflict/).
+
+## Work with a teammate
+
+| Claude Code | In agent chat |
+| --- | --- |
+| `/piper CAN-203` | Show overlapping edits and open questions for CAN-203. |
+| `/piper CAN-203 board` | Group recorded work by owner. Which decisions are waiting on me? |
+| `/piper CAN-203 room ace:CHANNEL_ID` | Read recent human messages in this Ace channel. Draft a reply for my review. |
+| `/lens review` | Trace a request across the linked PRs and find an unchanged caller at risk. |
+| `/debate` | Let me explain my approach first. Then ask me to defend the alternative. |
+
+The board reads local records. [Connecting Ace](plugins/pied-piper/skills/team-desk/reference.md) adds shared conversation and claim information. In Claude Code, choose **Follow** for updates and **Preview** before sending. Codex and Cursor use chat snapshots. The Ace bridge was tested against a local simulator.
+
+[See all eight Claude Code screenshots](plugins/pied-piper/claude/) · [Set up local events and claims](plugins/pied-piper/skills/team-desk/reference.md)
 
 ## Use it during a feature
 
@@ -88,59 +104,10 @@ Bring the ticket text, PR links or local worktrees to the session. The developer
 
 ## Add optional tools
 
-- **Claude Code panes** — From the clone, run `claude --plugin-dir ./plugins/pied-piper` with mods enabled. Try `/lens build`, `/lens review`, `/duck` for silent debugging and `/debate` to challenge a decision. [Pane guide](plugins/pied-piper/claude/)
 - **Development hooks** — [Map actual checkouts](checks/) in a trusted profile. Run `python3 checks/devflow.py --profile /path/to/feature.json review` for a JSON report. Replace `review` with `config claude`, `config cursor` or `config codex` to preview hook settings. Only mapped JSON identifiers are compared. No automatic service discovery or runtime guarantees.
 - **Feature media** — Embed screenshots in the PR. Keep the silent annotated MP4 and editable executive slide in a separate showcase repo under the same feature ID. The MVP drafts the [storyboard and slide brief](plugins/pied-piper/skills/prepare-pr/assets/showcase.md). Recording, slide rendering and publication are separate steps.
 
-<details>
-<summary>Optional browser dashboard, screenshots and walkthroughs</summary>
-
-```sh
-python3 plugins/pied-piper/skills/team-desk/scripts/desk.py --dashboard --demo
-```
-
-**[Review Lab walkthrough and screenshots](examples/review-lab/)** · [Evidence format](plugins/pied-piper/skills/team-desk/review.md)
-
-![Review Lab with two budget overruns, an unexpected response and affected consumers](examples/review-lab/Review.png)
-
-[Walkthrough and runnable benchmark](examples/team-desk/) · [Connect local repos or Ace](plugins/pied-piper/skills/team-desk/reference.md)
-
-![Pied Piper brief showing overlapping work, a failing test and pending decisions](examples/team-desk/brief.png)
-
-| View | What you can do |
-| --- | --- |
-| Brief | See open requests, failed checks, activity captions, the next suggested action and reported model usage. |
-| Arena | Fork a discussion, compare measurements and record the developer's choice. |
-| Review | Inspect Git history, mapped consumers, possible reuse and budget changes as the diff settles. Rate a finding or privately try Roast my PR. |
-| Playground | Replay a two-tab conflict or match an edited request against your local response fixtures. |
-| Coach | Record misses, review recurring issues, propose a rule, choose Silicon Valley mode or save tomorrow’s next step. |
-| Diff | Follow tracked changes across multiple checkouts. |
-| Memory and Replay | Search decisions across features or retrace the evidence for one change. |
-| Room | Write local notes or explicitly send a human message to a connected Ace channel. |
-
-Press **⌘ K** or **Ctrl K** to search commands. The local journal preserves submitted records across restarts. The separate browser Kanban demo below keeps its own data. Team Desk can follow Ace messages, captions, claims and usage. The journal and board remain local. Live Ace compatibility is unverified.
-
-For a real feature, connect trusted checkouts with repeated `--repo ALIAS PATH BASE` arguments. Add `--review-config` for your dependency map, history and measured results. The dashboard refreshes the scan while open. Use `--scan` for a one-time report. The demo intentionally contains three findings. Missing coverage remains visible.
-
-### Take a two-minute tour
-
-Clone the repository and run the demo with Python 3.10 or newer. No API key, packages or live repositories are needed.
-
-```sh
-git clone https://github.com/solanki-aman/developer-workflow.git
-cd developer-workflow
-python3 examples/demo.py
-```
-
-The API emits `canvas_updated`. The UI listens for `canvas_update`. The demo catches the mismatch, repairs a temporary copy and shows how a missing checkout is reported. Then it reproduces a silent retry that overwrites another person's edit despite four passing tests.
-
-Open [ui/index.html](ui/index.html) from your local clone. Choose **Protect edits on retry → Think aloud** and explain the bug. Start a blank handoff for a teammate or open **Debate** to argue the other side. The board stores tasks and preferences in your browser. Opt in to visit counts to personalize your shortcut. Think aloud notes clear on reload. Handoffs are manual Markdown downloads. The board does not sync with Ace.
-
-| Think aloud | Debate |
-| --- | --- |
-| ![Private scratchpad with a worked retry scenario](examples/workspace/screenshots/step2.png) | ![Decision exercise that starts by asking why](examples/workspace/screenshots/debate.png) |
-
-</details>
+- **Browser examples** — The [Team Desk walkthrough](examples/team-desk/) and [Review Lab](examples/review-lab/) show the optional dashboard. Only `--dashboard` starts the local server. The [standalone board demo](ui/index.html) stores its own data in the browser.
 
 ## Verify locally
 

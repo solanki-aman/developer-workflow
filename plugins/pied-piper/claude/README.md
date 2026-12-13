@@ -32,3 +32,55 @@ All prepared prompts require a separate send. Claude can see other material alre
 ## Media
 
 Show screenshots inline in the application PR. Link the silent annotated MP4 and editable single-slide PowerPoint from the separate showcase repository. Use fictional examples when demonstrating private notes.
+
+## Screenshot gallery
+
+These are native Claude Code terminal panes captured with version 2.1.346. The first four use the bundled CAN-203 example. Names, measurements and conversations are fictional. The screenshots show the pane area only. Codex and Cursor present workflow results in chat.
+
+### Team Pulse · `/piper demo`
+
+Find the overlap with Maya before changing the same save handler.
+
+![Team Pulse showing the shared path and the failing two-tab test](../../../assets/claude-code/team-pulse.png)
+
+### Review · `/piper demo review`
+
+Follow the save handler into the client and agent. Check the latency budget and the response fixture.
+
+![Review with sample p95 measurements and downstream consumers](../../../assets/claude-code/review-context.png)
+
+### Board · `/piper demo board`
+
+Check what is in progress, waiting or resolved in the local journal.
+
+![Board with a file claim, two pending items and the decision to keep drafts](../../../assets/claude-code/board.png)
+
+### Room · `/piper demo room`
+
+See who is investigating the retry and who will verify the client. This example never connects to Ace.
+
+![Sample conversation with Maya and Leo about testing the retry](../../../assets/claude-code/room.png)
+
+### Self-review · `/lens build`
+
+Challenge a ticket assumption, find existing code or investigate latency before requesting a review.
+
+![Self-review with Challenge my plan selected and a draft question](../../../assets/claude-code/self-review.png)
+
+### Reviewer · `/lens review`
+
+Preview a question about an unchanged caller. Choose **Add to prompt** to edit it before sending.
+
+![Reviewer asking where the request and response contract could fail](../../../assets/claude-code/reviewer.png)
+
+### Think aloud · `/duck`
+
+Explain what you expected in the private scratchpad. Working notes stay in the pane.
+
+![Quiet debugging scratchpad with a Clear notes button](../../../assets/claude-code/think-aloud.png)
+
+### Debate · `/debate`
+
+Start with who has the problem and why it matters now. Choose when to ask the agent to challenge you.
+
+![Debate exercise asking the developer to make the case for a change](../../../assets/claude-code/debate.png)
