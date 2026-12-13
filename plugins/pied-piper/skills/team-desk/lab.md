@@ -15,10 +15,10 @@ python3 -I "$lab" canvas --handoff examples/handoff/handoff.json \
 
 - Omit the handoff to start empty. Use `--title "Retry flow"` or add an existing local research question and options with `--room KEY` and its optional `--home PATH`. Check imported context for sensitive details before sharing.
 - Add `--components ../ui/src/components` for a filename index of JSX, TSX, Vue and Svelte components. Verify exports and props in code. Only names are indexed. Component suggestions must match that index or the handoff.
-- Select a card to connect the next idea. Clear the draft to write a fresh reply. **Update selected** edits the original. Drag cards to group alternatives. Use the board list to navigate by keyboard.
-- Type a few words, use ↑ or ↓ to highlight, then Enter to add. Click a suggestion to add it directly. Esc dismisses the list. Suggestions never replace your draft automatically.
+- Select a card to connect the next idea. Clear the draft to write a fresh reply. **Update** edits the original. Drag cards to group alternatives. Open **•••** to navigate the board list by keyboard.
+- Press Ctrl or Cmd + Enter to add your own card. For suggestions, open **✦ Ideas** or type a few words, use ↑ or ↓ to highlight, then Enter to add. Click a suggestion to add it directly. Esc dismisses the list. Suggestions never replace your draft automatically.
 - **AI** marks prepared and live proposals, including suggested components. **Library** marks direct name matches. AI cards retain their label after editing, PNG export and reopening the saved JSON. Imported source material is labeled Context. Labels record in-app actions and cannot verify the origin of pasted text or manually modified files.
-- **Save board** downloads editable JSON. Give a teammate that file and have them choose **Open board** in their own canvas. The board carries accepted cards. Each page supplies its own suggestions and component index. Reopening replaces the active board, so save first. There is no live multiplayer sync or automatic upload.
+- **Save board** downloads editable JSON. Give a teammate that file and have them choose **Open** in their own canvas. The board carries accepted cards. Each page supplies its own suggestions and component index. Reopening replaces the active board, so save first. There is no live multiplayer sync or automatic upload.
 
 ## How suggestions work
 

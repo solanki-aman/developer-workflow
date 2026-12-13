@@ -10,223 +10,154 @@
     <title>Pied Piper · Canvas</title>
     <!--styles-->
     <style>
-      header {
-        padding: 13px 22px;
-        background: white;
-        border-bottom: 1px solid #d4dcda;
-        justify-content: space-between;
-      }
-      header > div:first-child {
-        flex: 1;
-        min-width: 220px;
-      }
-      #title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        max-width: 60vw;
+      :root {
+        --ink: #1c1a17;
+        --orange: #ff5122;
+        --line: #dedcd6;
+        --soft: #f3f2ee;
+        --shadow: 0 2px 4px #352b1810, 0 12px 40px #352b1810;
       }
       body {
-        display: flex;
-        flex-direction: column;
-        height: 100dvh;
+        background: #f8f7f2;
+        color: var(--ink);
+        font:
+          15px/1.4 Arial,
+          sans-serif;
       }
       main {
-        display: grid;
-        grid-template-columns: 1fr 325px;
-        flex: 1;
-        min-height: 0;
-      }
-      #paper {
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
         position: relative;
-        min-width: 0;
-        overflow: hidden;
-        background: radial-gradient(#c9d6d3 1px, transparent 1px) 0 0/20px 20px;
+        isolation: isolate;
+        min-height: 580px;
       }
-      #area {
+      main:before {
+        content: "";
         position: absolute;
         inset: 0;
+        z-index: -1;
+        background: radial-gradient(#27201325 0.85px, transparent 1px)
+          center/24px 24px;
+        mask-image: linear-gradient(
+          transparent,
+          #000 20%,
+          #000 78%,
+          transparent
+        );
       }
-      .toolbar {
-        position: absolute;
-        bottom: 14px;
-        left: 14px;
-        border: 1px solid #d8dfdf;
-        background: #fff;
-        padding: 5px;
-        border-radius: 13px;
-        box-shadow: 0 4px 10px #172e3110;
+      header,
+      .group,
+      .tools,
+      .compose,
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
-      .toolbar button {
-        border: none;
+      header {
+        padding: 22px 28px;
+        justify-content: space-between;
+        gap: 14px;
       }
-      aside {
-        padding: 22px 18px;
-        border-left: 1px solid #d3dcda;
+      .group {
+        min-width: 0;
+      }
+      .logo {
+        font: bold 19px Arial;
+        letter-spacing: -1px;
+        white-space: nowrap;
+      }
+      #title {
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: -0.2px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        padding-left: 17px;
+        margin-left: 9px;
+        border-left: 1px solid #bab7af;
+      }
+      button,
+      select,
+      summary {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--ink);
         background: white;
+        font: 600 13px Arial;
+        padding: 11px 15px;
+        white-space: nowrap;
+      }
+      button:hover,
+      summary:hover {
+        background: #eeeae3;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #5934cb;
+        outline-offset: 2px;
+      }
+      .primary,
+      .primary:hover {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .primary:hover {
+        background: #413e38;
+      }
+      .tools {
+        position: relative;
+        flex-shrink: 0;
+      }
+      summary {
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      .panel {
+        position: absolute;
+        right: 0;
+        top: 48px;
+        width: min(335px, 92vw);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+        background: white;
+        border: 1px solid var(--line);
+        max-height: 65dvh;
         overflow: auto;
+        z-index: 5;
       }
-      aside > * {
-        margin-bottom: 12px;
+      .panel > * {
+        margin-bottom: 14px;
       }
-      textarea,
-      #list,
-      #kind {
-        width: 100%;
-      }
-      textarea {
-        resize: vertical;
-        min-height: 88px;
-      }
-      label {
-        font-weight: 600;
-        font-size: 13px;
-        display: block;
-      }
-      #choices button {
-        width: 100%;
+      .panel button {
+        white-space: normal;
         text-align: left;
-        margin-bottom: 6px;
-        font-weight: 450;
         overflow-wrap: anywhere;
       }
-      #choices button.active {
-        border-color: #246abe;
-        background: #edf5ff;
-      }
-      .tag {
-        align-self: flex-start;
-        display: inline-block;
-        border-radius: 5px;
-        padding: 2px 7px;
-        margin-right: 6px;
-        font-weight: bold;
-        font-size: 11px;
-        color: #593da2;
-        background: #eee8ff;
-      }
-      hr {
-        border: none;
-        border-top: 1px solid #dbe2e1;
-        margin: 18px 0;
-      }
-      #message {
-        min-height: 20px;
-        color: #106354;
-        font-size: 13px;
+      #list {
+        width: 100%;
+        margin-top: 6px;
       }
       #outline {
         padding-left: 18px;
-        overflow-wrap: anywhere;
-      }
-      #outline button {
-        font-weight: 400;
-        text-align: left;
-        max-width: 100%;
-        margin-bottom: 5px;
-      }
-      #outline li {
-        margin-bottom: 10px;
-      }
-      #link {
-        max-width: 100%;
-      }
-      @media (max-width: 760px) {
-        body {
-          height: auto;
-        }
-        main {
-          display: block;
-        }
-        #paper {
-          height: 50dvh;
-        }
-        header {
-          padding: 10px;
-        }
-        #title {
-          max-width: 90vw;
-        }
-        aside {
-          border-top: 1px solid #d3dcda;
-        }
-        .toolbar {
-          gap: 0;
-        }
-      }
-      body {
-        background: #151d40
-          radial-gradient(ellipse at 32% 42%, #273e80, transparent 75%);
-        color: #192039;
-        font-family: Arial, sans-serif;
-      }
-      header {
-        background: #101732;
-        color: #fffbed;
-        padding: 15px 26px;
-        border-bottom: 1px solid #ffffff29;
-      }
-      header > div:first-child {
-        display: flex;
-        gap: 16px;
-        align-items: center;
-      }
-      .brand {
-        font: bold 11px monospace;
-        color: #e2ff72;
-        letter-spacing: 2px;
-        margin-bottom: 4px;
-      }
-      h1 {
-        font-size: 20px;
-        letter-spacing: -0.4px;
-      }
-      button,
-      input,
-      textarea,
-      select {
-        border-radius: 8px;
-        border-color: #d7d4c9;
-        background: #fffefa;
-      }
-      button:hover {
-        background: #eeeafa;
-      }
-      header button,
-      .toolbar button {
-        background: transparent;
-        color: #fffbed;
-        border-color: #ffffff42;
-      }
-      header button:hover,
-      .toolbar button:hover {
-        background: #334476;
-      }
-      .primary {
-        background: #1d254a;
-        border-color: #1d254a;
-      }
-      .primary:hover {
-        background: #374885;
-      }
-      header .primary,
-      #add {
-        background: #e3fc79;
-        color: #182036;
-        border: 1px solid #192039;
-        box-shadow: 0 2px #192039;
-      }
-      header .primary:hover,
-      #add:hover {
-        background: #d1f24d;
-      }
-      main {
-        grid-template-columns: 1fr 376px;
-        background: radial-gradient(#bfceff49 0.85px, transparent 1px) 0 0/22px
-          22px;
       }
       #paper {
-        background: none;
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      #area,
+      #empty {
+        position: absolute;
+        inset: 0;
       }
       #area {
         cursor: grab;
@@ -234,293 +165,367 @@
       #area:active {
         cursor: grabbing;
       }
-      .toolbar {
-        left: 24px;
-        bottom: 22px;
-        background: #101732;
-        border: 1px solid #ffffff42;
-        border-radius: 28px;
-        padding: 4px 10px;
-        gap: 2px;
+      #empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        text-align: center;
       }
-      .toolbar small {
-        color: #e3fc79;
-        font: bold 13px monospace;
+      #empty svg {
+        width: min(94%, 630px);
+        height: 55%;
+        max-height: 320px;
+        overflow: visible;
+      }
+      #empty h2 {
+        font:
+          normal clamp(47px, 6.7vw, 102px)/1 Georgia,
+          "Times New Roman",
+          serif;
+        letter-spacing: -0.068em;
+        margin: 4px 0 12px;
+      }
+      #empty i {
+        font-weight: 400;
+      }
+      #start {
+        pointer-events: auto;
+        background: none;
+        color: #57544d;
+        font: 16px Arial;
+        border: none;
+        letter-spacing: -0.3px;
+        padding: 7px 12px;
+      }
+      #start:hover {
+        color: black;
+        text-decoration: underline;
       }
       #stats {
         position: absolute;
-        left: 27px;
-        top: 25px;
-        color: #dbe4ff;
-        letter-spacing: 1.3px;
-        font: bold 11px monospace;
+        top: 10px;
+        left: 30px;
+        font: 11px monospace;
+        letter-spacing: 1px;
+        color: #5b5854;
         pointer-events: none;
       }
-      #stats:before {
-        content: "";
-        display: inline-block;
-        background: #e3fc79;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        margin-right: 9px;
+      .toolbar {
+        position: absolute;
+        right: 28px;
+        top: 0;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 3px;
+      }
+      .toolbar button {
+        border: none;
+        padding: 9px 11px;
+      }
+      #zoom {
+        color: #403e38;
+        font: 12px monospace;
+      }
+      #empty:not([hidden]) ~ .toolbar {
+        display: none;
       }
       aside {
-        margin: 18px 18px 18px 0;
-        background: #fffdf4;
-        border: 0;
-        border-radius: 16px;
-        padding: 22px;
+        width: min(860px, 94%);
+        margin: 0 auto 26px;
+      }
+      .compose {
+        background: white;
+        padding: 12px;
+        gap: 12px;
+        border: 1px solid #d8d5cd;
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+      }
+      .compose:focus-within {
+        border-color: #8d8982;
         box-shadow:
-          0 6px 0 #101732,
-          0 18px 36px #0c12284d;
-        scrollbar-width: thin;
-      }
-      aside h2 {
-        font:
-          bold 24px Georgia,
-          serif;
-        letter-spacing: -0.7px;
-      }
-      aside > .row:has(h2) {
-        justify-content: space-between;
+          0 0 0 3px #2820180a,
+          var(--shadow);
       }
       #kind {
-        width: auto;
-        font: bold 13px Arial;
-        background: #ffdf93;
-        border-color: #dec28b;
-        padding: 6px 9px;
+        background: var(--soft);
+        border: none;
+        cursor: pointer;
+        max-width: 122px;
       }
       #draft {
-        background: repeating-linear-gradient(
-          #fffefa 0 27px,
-          #eae8e1 27px 28px
-        );
-        font: 17px/28px Arial;
-        padding: 3px 12px;
-        min-height: 96px;
+        flex: 1;
+        resize: none;
+        line-height: 24px;
+        font-size: 17px;
+        padding: 10px 0 0;
+        height: 46px;
+        min-width: 0;
+        border: none;
+        outline: none;
       }
       #draft::placeholder {
-        color: #64697b;
+        color: #736f69;
       }
-      #refresh {
-        padding: 4px 9px;
+      #add {
+        background: var(--orange);
+        border: none;
+        padding: 0;
+        width: 46px;
+        height: 46px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+      }
+      #add:hover {
+        background: #ff7540;
+      }
+      #edit:disabled,
+      #new:disabled {
+        display: none;
+      }
+      #ideas {
+        background: transparent;
+        border: 0;
+        padding: 10px;
+        color: #5538aa;
+      }
+      .meta {
+        margin: 10px 3px 0;
+        justify-content: space-between;
         font-size: 12px;
+        color: #5e5c55;
       }
-      #choices button {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        padding: 11px 13px;
-        box-shadow: 0 2px 0 #dedacf;
-        margin-bottom: 9px;
-        line-height: 1.35;
-      }
-      #choices button.active,
-      #choices button:hover {
-        background: #efeaff;
-        border-color: #704cca;
-        box-shadow: 0 2px #704cca;
-      }
-      .tag {
-        font: bold 11px monospace;
-        color: #503190;
-        background: #eee8ff;
-      }
-      .tag:before {
-        content: "✦ ";
-        font-size: 13px;
-      }
-      .tag.library {
-        color: #155349;
-        background: #d2f5de;
-      }
-      .tag.library:before {
-        content: "◇ ";
-      }
-      .muted {
-        color: #53596b;
+      #hint {
+        flex: 1;
       }
       #message:empty {
         display: none;
       }
-      #empty {
-        position: absolute;
-        inset: 0 0 6%;
-        display: grid;
-        place-content: center;
-        justify-items: center;
-        text-align: center;
-        color: #fffdf4;
-        pointer-events: none;
+      #message {
+        font-size: 12px;
+        color: #49453d;
       }
-      #empty svg {
-        width: min(460px, 90%);
-        max-height: 32vh;
+      #results {
+        margin-bottom: 12px;
       }
-      #empty h2 {
-        font:
-          italic clamp(42px, 5vw, 78px)/1.1 Georgia,
-          serif;
-        letter-spacing: -2px;
-        margin-top: -5px;
+      #choices {
+        display: flex;
+        gap: 9px;
+        overflow: auto;
+        scrollbar-width: thin;
+        padding: 3px;
       }
-      #empty p {
-        color: #e2e9ff;
-        font-size: 16px;
-        margin: 15px 18px;
-        max-width: 380px;
+      #choices button {
+        white-space: normal;
+        flex: 1 0 30%;
+        min-width: 190px;
+        text-align: left;
+        display: flex;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+        line-height: 1.3;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+        border-radius: 15px;
+        max-height: 125px;
+        overflow: auto;
       }
-      #empty button {
-        color: #192039;
-        pointer-events: auto;
-        background: #e3fc79;
-        border: 0;
-        border-radius: 32px;
-        padding: 12px 22px;
-        box-shadow: 0 4px #101732;
+      #choices button.active {
+        background: #eee9ff;
+        border-color: #6342c6;
+        box-shadow: 0 0 0 2px #694ad029;
+      }
+      .tag {
+        color: #603ab6;
+        font-weight: bold;
+        font-size: 12px;
+      }
+      .tag:before {
+        content: "✦ ";
+      }
+      .library {
+        color: #156746;
+      }
+      .library:before {
+        content: "◇ ";
+      }
+      #source {
+        font: 12px Arial;
+        color: #59449b;
+      }
+      #switch {
+        font-size: 12px;
+      }
+      #refresh {
+        border: none;
+        background: none;
+        font-size: 12px;
+        padding: 4px;
       }
       @media (max-width: 760px) {
-        aside {
-          margin: 10px;
-        }
         header {
           padding: 12px;
+          flex-wrap: wrap;
+          gap: 9px;
+        }
+        .group {
+          width: 100%;
+        }
+        .tools {
+          width: 100%;
+          justify-content: flex-end;
+        }
+        .tools > button,
+        .tools summary {
+          padding: 9px 12px;
         }
         #title {
-          max-width: 75vw;
-          font-size: 16px;
-        }
-        #empty svg {
-          height: 15dvh;
-        }
-        #empty p {
-          margin: 8px 20px;
+          padding-left: 10px;
+          margin-left: 2px;
           font-size: 14px;
         }
-        #empty h2 {
-          font-size: 32px;
+        #stats {
+          left: 13px;
+          font-size: 10px;
         }
         .toolbar {
-          bottom: 7px;
-          left: 10px;
+          right: 10px;
         }
-        #stats {
-          top: 10px;
-          left: 12px;
+        .toolbar button {
+          padding: 6px 8px;
         }
-        #paper {
-          min-height: 360px;
+        #empty svg {
+          max-height: 200px;
         }
-        header button {
-          padding: 7px 10px;
+        #start {
+          font-size: 14px;
+          white-space: normal;
+        }
+        aside {
+          margin-bottom: 15px;
+        }
+        .compose {
+          padding: 7px;
+          gap: 6px;
+          border-radius: 18px;
+          flex-wrap: wrap;
+        }
+        #draft {
+          order: -1;
+          flex-basis: 100%;
+          padding: 4px 8px;
+        }
+        #add {
+          margin-left: auto;
+          width: 37px;
+          height: 37px;
+          border-radius: 12px;
+        }
+        #kind,
+        #edit,
+        #ideas,
+        #new {
+          font-size: 12px;
+          padding: 9px 6px;
+        }
+        #kind {
+          max-width: 97px;
+        }
+        #choices button {
+          flex-basis: 74%;
+          min-width: 0;
+        }
+        .meta {
+          flex-wrap: wrap;
+        }
+        #hint {
+          font-size: 11px;
         }
       }
     </style>
   </head>
   <body>
-    <header class="row">
-      <div>
-        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-          <rect width="44" height="44" rx="12" fill="#e3fc79" />
-          <path
-            d="M10 18v9m6-15v20m6-16v12m6-19v24m6-16v8"
-            stroke="#131933"
-            stroke-width="4"
-            stroke-linecap="round"
-          />
-        </svg>
-        <div>
-          <p class="brand">Pied Piper / Canvas</p>
+    <main>
+      <header>
+        <div class="group">
+          <svg
+            width="38"
+            height="38"
+            viewBox="0 0 40 40"
+            style="flex: none"
+            aria-hidden="true"
+          >
+            <path
+              d="M5 35V16A11 11 0 0 1 27 16Q27 25 17 25M14 35V17A10 10 0 1 1 24 28"
+              fill="none"
+              stroke="#ff5122"
+              stroke-width="5"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="logo">Pied Piper</span>
           <h1 id="title"></h1>
         </div>
-      </div>
-      <div class="row">
-        <button id="load">Open board</button
-        ><input id="file" type="file" accept=".json" hidden /><button id="png">
-          PNG</button
-        ><button id="save" class="primary">Save board</button>
-      </div>
-    </header>
-    <main>
+        <div class="tools">
+          <button id="load">Open</button
+          ><input hidden id="file" type="file" accept=".json" />
+          <button id="png">Export PNG</button
+          ><button id="save" class="primary">Save board ↓</button>
+          <details id="menu">
+            <summary aria-label="Board controls">•••</summary>
+            <div class="panel">
+              <label>Select a card<select id="list"></select></label>
+              <button id="remove">Delete selected</button>
+              <details>
+                <summary>Board outline</summary>
+                <ol id="outline"></ol>
+              </details>
+              <p class="muted">
+                Save a JSON copy to continue or hand off. Edits stay in memory
+                until saved.
+              </p>
+              <details>
+                <summary>Open-source notices</summary>
+                <pre><!--notices--></pre>
+              </details>
+            </div>
+          </details>
+        </div>
+      </header>
       <section id="paper" aria-label="Brainstorm canvas">
         <div id="area" aria-hidden="true"></div>
         <div id="stats"></div>
         <div id="empty">
-          <svg
-            viewBox="0 0 460 242"
-            aria-hidden="true"
-            fill="none"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <g stroke="#b9cbff" stroke-width="2" stroke-dasharray="4 7">
-              <path d="M5 176C124 209 135 15 57 90S307 226 441 43" />
-              <path d="M72 29Q211 181 375 179Q458 182 390 127" />
+          <svg viewBox="-320 -164 640 328" aria-hidden="true">
+            <g id="coil" fill="none" stroke="#ff5122" stroke-width="1.9"></g>
+            <path
+              d="M-211 -94l5 25 26 6-26 6-5 25-6-25-25-6 25-6Z"
+              fill="#242320"
+            />
+            <g
+              transform="translate(192 63) rotate(16)"
+              stroke="#9770fa"
+              stroke-width="10"
+            >
+              <path d="M-31 0H31M0-31V31M-22-22L22 22M22-22L-22 22" />
             </g>
-            <g stroke="#101732" stroke-width="4">
-              <ellipse cx="230" cy="219" rx="73" ry="6" fill="#101732" />
-              <path
-                d="M205 156Q217 181 188 196M236 156Q236 182 267 182"
-                stroke-width="8"
-              />
-              <path
-                fill="#fffdf4"
-                d="M177 182L200 196L189 216H137Q131 193 169 197ZM257 169L278 175Q286 145 306 159L284 211L248 194Z"
-              />
-              <path
-                d="M138 209H192M298 157L278 207M162 197L164 203M170 196L173 202M274 179L280 183M278 173L284 177"
-              />
-              <g transform="rotate(-10 225 100)">
-                <path
-                  d="M170 94Q138 84 128 125M279 103Q302 140 333 94"
-                  stroke-width="6"
-                />
-                <path
-                  fill="#fffdf4"
-                  d="M116 121Q136 115 142 136Q143 147 132 141Q124 163 111 147Q100 140 116 121ZM318 96Q301 72 315 72L324 80Q320 52 334 57L338 76Q354 74 348 92L337 105Z"
-                />
-                <path
-                  fill="#e3fc79"
-                  d="M198 151Q197 133 180 118C128 65 198 1 253 30Q310 60 263 121Q250 135 251 151Z"
-                />
-                <path
-                  stroke="#fffef1"
-                  stroke-width="7"
-                  d="M181 69Q185 50 205 44"
-                />
-                <path stroke-width="8" d="M214 73V86M242 73V86" />
-                <path d="M202 96Q225 126 253 96" />
-                <path
-                  fill="#c1adff"
-                  d="M197 144H253V164L239 175H211L197 164Z"
-                />
-                <path d="M197 154H253M199 164H250" />
-              </g>
-            </g>
-            <path
-              stroke="#ffbb88"
-              stroke-width="5"
-              d="M142 46L121 33M175 22L171 7M279 24L290 9M294 46L317 38"
-            />
-            <path
-              fill="#cbb3ff"
-              d="M88 122Q88 151 61 153Q88 154 88 182Q91 155 114 153Q91 151 88 122Z"
-            />
-            <path
-              fill="#ffb988"
-              d="M382 39Q382 69 359 69Q382 71 382 97Q384 71 406 69Q384 67 382 39Z"
-            />
+            <circle cx="155" cy="-111" r="9" fill="#242320" />
+            <circle cx="-160" cy="92" r="12" fill="#ff5122" />
           </svg>
-          <h2>What if…?</h2>
-          <p>
-            Start with a question, a wild idea or the one thing that still feels
-            off.
-          </p>
-          <button id="start">Write the first card ↗</button>
+          <h2>Think <i>out loud.</i></h2>
+          <button id="start">
+            Drop a thought below, then follow a thread. ↘
+          </button>
         </div>
-        <div class="toolbar row">
+        <div class="toolbar">
           <button id="minus" aria-label="Zoom out">−</button
           ><small id="zoom"></small
           ><button id="plus" aria-label="Zoom in">+</button
@@ -528,64 +533,69 @@
         </div>
       </section>
       <aside>
-        <div class="row">
-          <h2>New thought</h2>
-          <label
-            ><select id="kind" aria-label="Card type">
-              <option>Idea</option>
-              <option>Question</option>
-              <option>Comment</option>
-              <option>Component</option>
-              <option>Text</option>
-              <option>API</option>
-              <option>Decision</option>
-            </select></label
+        <span
+          id="spoken"
+          role="status"
+          style="
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            clip-path: inset(50%);
+            overflow: hidden;
+          "
+        ></span>
+        <div id="results" hidden>
+          <div class="meta">
+            <span id="source"></span><button id="refresh">Refresh ↻</button>
+          </div>
+          <div id="choices"></div>
+        </div>
+        <div class="compose">
+          <select id="kind" aria-label="Card type">
+            <option>Idea</option>
+            <option>Question</option>
+            <option>Comment</option>
+            <option>Component</option>
+            <option>Text</option>
+            <option>API</option>
+            <option>Decision</option>
+          </select>
+          <textarea
+            id="draft"
+            placeholder="What are you thinking?"
+            aria-label="Draft"
+            maxlength="850"
+            aria-controls="choices"
+          ></textarea>
+          <button id="ideas" aria-controls="results" aria-expanded="false">
+            ✦ Ideas
+          </button>
+          <button id="new" disabled aria-label="Deselect">×</button
+          ><button id="edit" disabled>Update</button>
+          <button
+            id="add"
+            aria-label="Add card"
+            title="Add card (⌘ or Ctrl + Enter)"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 21V4M4 12L12 4L20 12"
+                stroke="#151412"
+                stroke-width="2.4"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="meta">
+          <span id="hint"></span><span id="message" role="status"></span
+          ><label id="switch" hidden
+            ><input type="checkbox" id="live" /> Live AI · Send draft, selected
+            card, recent cards and component names to local model</label
           >
         </div>
-        <textarea
-          aria-label="Draft"
-          id="draft"
-          placeholder="Try a thought…"
-          maxlength="850"
-          aria-controls="choices"
-        ></textarea>
-        <div class="row">
-          <button class="primary" id="add">＋ Add card</button
-          ><button id="edit" disabled>Update selected</button>
-        </div>
-        <p class="muted" id="hint">
-          Select a card to connect new ideas. Drag to move.
-        </p>
-        <hr />
-        <div class="row">
-          <h2>Suggestions</h2>
-          <button id="refresh">↻ Refresh</button>
-        </div>
-        <label id="switch" hidden
-          ><input type="checkbox" id="live" /> Live AI · Send draft, selected
-          card, recent cards and component names to local model</label
-        >
-        <p class="muted" id="source"></p>
-        <div id="choices"></div>
-        <p class="muted">↓ ↑ to browse · Enter to add · Esc to dismiss</p>
-        <div id="message" role="status"></div>
-        <hr />
-        <label>Selected card<select id="list"></select></label>
-        <div class="row">
-          <button id="new">Deselect</button><button id="remove">Delete</button>
-        </div>
-        <details>
-          <summary>Board outline</summary>
-          <ol id="outline"></ol>
-        </details>
-        <p class="muted">
-          Save a JSON copy to continue or hand off. Edits stay in memory until
-          saved.
-        </p>
-        <details>
-          <summary>Open-source notices</summary>
-          <pre><!--notices--></pre>
-        </details>
       </aside>
     </main>
     <!--config--><!--libraries-->
@@ -593,15 +603,47 @@
       const $ = (id) => document.getElementById(id),
         area = $("area"),
         draft = $("draft");
+      for (let i = 0; i < 92; i++) {
+        const t = (2 * Math.PI * i) / 92;
+        const ellipse = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "ellipse",
+        );
+        const x = 91 * Math.cos(t),
+          y = 55 * Math.sin(2 * t + 0.5);
+        ellipse.setAttribute("rx", 53 + 18 * Math.cos(t * 3));
+        ellipse.setAttribute("ry", 78 + 18 * Math.sin(t * 2));
+        ellipse.setAttribute(
+          "transform",
+          `translate(${x} ${y}) rotate(${(i * 360) / 92})`,
+        );
+        $("coil").append(ellipse);
+      }
       const colors = {
-        Idea: "#ffdf87",
-        Question: "#b9dcff",
+        Idea: "#ffcb73",
+        Question: "#c8b5ff",
         Text: "#ffffff",
-        Comment: "#ffb895",
-        API: "#98ecd9",
-        Component: "#d1beff",
-        Decision: "#e3fc79",
+        Comment: "#ffad91",
+        API: "#a5e7d8",
+        Component: "#b6d7ff",
+        Decision: "#dded72",
       };
+      function reveal(show) {
+        if (!show) active = -1;
+        $("results").hidden = !show;
+        $("ideas").setAttribute("aria-expanded", String(show));
+      }
+      $("ideas").onclick = () => {
+        const opening = $("results").hidden;
+        reveal(opening);
+        if (opening) {
+          suggest();
+          draft.focus();
+        }
+      };
+      document.addEventListener("click", (e) => {
+        if (!$("menu").contains(e.target)) $("menu").open = false;
+      });
       const uid = () => crypto.randomUUID(),
         historyStack = [];
       let board = {
@@ -639,7 +681,14 @@
         token = location.hash.slice(1);
       $("switch").hidden = !(token && location.hostname === "127.0.0.1");
       const current = () => board.cards.find((c) => c.id === selected);
-      const announce = (text) => ($("message").textContent = text);
+      let messageTimer;
+      function announce(text) {
+        clearTimeout(messageTimer);
+        $("message").textContent = text;
+        messageTimer = setTimeout(() => {
+          $("message").textContent = "";
+        }, 3000);
+      }
       function snapshot() {
         historyStack.push(structuredClone(board));
         if (historyStack.length > 35) historyStack.shift();
@@ -659,7 +708,11 @@
           (c.edited ? " · edited" : "")
         );
       }
-      $("start").onclick = () => draft.focus();
+      $("start").onclick = () => {
+        draft.focus();
+        reveal(true);
+        suggest();
+      };
       function draw() {
         $("empty").hidden = board.cards.length > 0;
         $("stats").textContent =
@@ -668,9 +721,9 @@
           "   /   " +
           board.cards.filter((c) => c.ai).length +
           " AI";
-        document.querySelector("aside h2").textContent = current()
-          ? "Edit or branch"
-          : "New thought";
+        $("stats").hidden = !board.cards.length;
+        $("new").disabled = !current();
+        $("add").title = current() ? "Add linked card" : "Add card";
         layer.destroyChildren();
         $("title").textContent = board.title;
         $("list").replaceChildren(new Option("None", ""));
@@ -684,22 +737,22 @@
             new Konva.Rect({
               width: W,
               height: H,
-              cornerRadius: [10, 2, 10, 10],
+              cornerRadius: 19,
               fill: colors[c.kind],
-              stroke: selected === c.id ? "#faffce" : "#131932",
+              stroke: selected === c.id ? "#26231f" : "#1c1a171c",
               strokeWidth: selected === c.id ? 4 : 1,
               shadowColor: "#0d1230",
-              shadowOffsetY: 6,
-              shadowOpacity: 0.7,
-              shadowBlur: 2,
+              shadowOffsetY: 8,
+              shadowOpacity: 0.09,
+              shadowBlur: 16,
             }),
           );
           group.add(
             new Konva.Text({
               x: 17,
               y: 16,
-              width: 224,
-              text: badge(c).toUpperCase(),
+              width: 195,
+              text: (c.ai ? "✦ " : "") + badge(c).toUpperCase(),
               fontStyle: "bold",
               fontFamily: "monospace",
               fontSize: 12,
@@ -711,7 +764,7 @@
               x: 17,
               y: 42,
               width: 221,
-              height: 102,
+              height: 103,
               fontFamily: "Arial",
               fontSize: c.text.length < 65 ? 20 : 16,
               fontStyle: c.text.length < 65 ? "bold" : "normal",
@@ -722,15 +775,15 @@
             }),
           );
           group.add(
-            new Konva.Line({
-              points: [W - 23, 0, W - 23, 23, W, 23],
-              closed: true,
-              fill: "#10173235",
-            }),
-            new Konva.Line({
-              points: [W - 23, 0, W, 0, W, 23],
-              closed: true,
-              fill: "#fffefa99",
+            new Konva.Text({
+              x: W - 49,
+              y: 15,
+              width: 31,
+              align: "right",
+              text: String(nodes.size).padStart(2, "0"),
+              fontFamily: "monospace",
+              fontSize: 12,
+              fill: "#282524",
             }),
           );
           group.on("click tap", () => select(c.id));
@@ -759,9 +812,9 @@
         }
         for (const c of board.cards.filter((c) => c.parent)) {
           const arrow = new Konva.Arrow({
-            stroke: "#e3fc79",
+            stroke: "#36342e",
             bezier: true,
-            fill: "#e3fc79",
+            fill: "#36342e",
             strokeWidth: 2.5,
             pointerWidth: 9,
             pointerLength: 10,
@@ -800,14 +853,18 @@
         $("list").value = selected || "";
         $("undo").disabled = !historyStack.length;
         $("edit").disabled = $("remove").disabled = !current();
-        $("hint").textContent = current()
-          ? "New cards link to the selected card. Update replaces its text."
-          : "Select a card to connect new ideas. Drag to move.";
+        $("hint").textContent = !board.cards.length
+          ? "⌘ / Ctrl + Enter to add a card"
+          : current()
+            ? "↑ Add a branch · Update edits this card"
+            : "Select a card to branch · Drag to move";
         layer.draw();
       }
       let aiDraft = false;
       function select(id) {
         selected = id || null;
+        reveal(false);
+        $("menu").open = false;
         draft.value = current()?.text || "";
         aiDraft = !!current()?.ai;
         $("kind").value = current()?.kind || "Idea";
@@ -831,20 +888,29 @@
         $("zoom").textContent = Math.round(k * 100) + "%";
         stage.batchDraw();
       }
+      let manualView = false;
+      stage.on("dragstart", (e) => {
+        if (e.target === stage) manualView = true;
+      });
       function fit() {
+        manualView = false;
         const b = bounds(),
-          k = Math.min(
-            1,
-            (stage.width() - 40) / b.w,
-            (stage.height() - 140) / b.h,
+          k = Math.max(
+            0.01,
+            Math.min(
+              1.12,
+              (stage.width() - 40) / b.w,
+              (stage.height() - 105) / b.h,
+            ),
           );
         scale(
           k,
           (stage.width() - b.w * k) / 2 - b.x * k,
-          (stage.height() - 14 - b.h * k) / 2 - b.y * k,
+          (stage.height() + 40 - b.h * k) / 2 - b.y * k,
         );
       }
       function zoom(f) {
+        manualView = true;
         const x = stage.width() / 2,
           y = stage.height() / 2,
           k = Math.min(3, Math.max(0.025, stage.scaleX() * f)),
@@ -880,6 +946,7 @@
           source: ai ? "AI" : "Author",
         });
         draft.value = "";
+        reveal(false);
         aiDraft = false;
         draw();
         fit();
@@ -890,6 +957,9 @@
         active = -1;
         choices = rows.slice(0, 6);
         $("choices").replaceChildren();
+        if (!choices.length)
+          $("choices").textContent =
+            "No matches. Add your own card or try a shorter phrase.";
         for (const r of choices) {
           const b = document.createElement("button"),
             label = document.createElement("span");
@@ -947,7 +1017,7 @@
             : [...ideas, ...matches];
         display(base);
         $("source").textContent = config.suggestions.length
-          ? "AI · Prepared ideas and component matches"
+          ? "AI ideas & component matches · ↑ ↓ to browse · Enter to add"
           : "Local library · No AI suggestions loaded";
         if (!$("live").checked) return;
         $("source").textContent = "AI · Waiting for a pause…";
@@ -994,18 +1064,29 @@
         }, 650);
       }
       draft.oninput = () => {
+        reveal(!!draft.value.trim());
         if (!draft.value) aiDraft = false;
         suggest();
       };
       $("kind").onchange = $("live").onchange = $("refresh").onclick = suggest;
       draft.onkeydown = (e) => {
         if (e.isComposing) return;
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          $("add").click();
+          return;
+        }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          if ($("results").hidden) suggest();
+          reveal(true);
+        }
         if (e.key === "Escape") {
           request++;
           $("source").textContent = "Suggestions dismissed";
           clearTimeout(timer);
           again = false;
           display([]);
+          reveal(false);
           return;
         }
         if (!choices.length) return;
@@ -1021,9 +1102,22 @@
           [...$("choices").children].forEach((b, i) =>
             b.classList.toggle("active", i === active),
           );
-          announce((choices[active].ai ? "AI · " : "") + choices[active].text);
+          $("spoken").textContent =
+            (choices[active].ai ? "AI · " : "Library · ") +
+            choices[active].kind +
+            " · " +
+            choices[active].text;
+          $("choices").children[active].scrollIntoView({
+            block: "nearest",
+            inline: "nearest",
+          });
         }
-        if (e.key === "Enter" && active >= 0 && !e.shiftKey) {
+        if (
+          !$("results").hidden &&
+          e.key === "Enter" &&
+          active >= 0 &&
+          !e.shiftKey
+        ) {
           e.preventDefault();
           $("choices").children[active].click();
         }
@@ -1158,7 +1252,7 @@
       });
       new ResizeObserver(() => {
         stage.size({ width: area.clientWidth, height: area.clientHeight });
-        fit();
+        if (!manualView) fit();
       }).observe(area);
       draw();
       fit();

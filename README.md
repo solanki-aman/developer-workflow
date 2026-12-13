@@ -88,9 +88,9 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-pi
 
 > Open a canvas for the streaming results flow. Suggest review comments, user-facing text and components from our UI repo.
 
-**Opening the canvas** · Start with a question or choose a suggested prompt. The board stays empty until you add a card or bring in a handoff.
+**Opening the canvas** · Type a question or open **✦ Ideas** for a prompt. The board stays empty until you add a card or bring in a handoff.
 
-![The opening canvas with a running lightbulb, a blank draft and three AI starter prompts](examples/research/canvas-start.png)
+![The opening canvas with an orange line drawing, a Think out loud heading and a floating writing bar](examples/research/canvas-start.png)
 
 **Exploring an idea** · Select a note and add another to branch from it. Here a question about late charts leads to a component choice and a copy experiment.
 
