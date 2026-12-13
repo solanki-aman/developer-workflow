@@ -61,8 +61,66 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     click("Replay")
     expect(page.get_by_text("<img src=x onerror=alert(1)>", exact=True)).to_be_visible()
     assert not page.locator("#history img").count()
+    click("Review")
+    expect(page.get_by_text("3 findings to review")).to_be_visible()
+    click("Roast my PR")
+    expect(
+        page.get_by_text("Your performance budget", exact=False).first
+    ).to_be_visible()
+    click("Rate")
+    field("reason", "A real extra network call")
+    submit()
+    click("Update rating")
+    page.select_option("[name=outcome]", "incorrect")
+    field("reason", "The workload changed")
+    submit()
+    click("Playground")
+    page.select_option("#policy", "retry")
+    click("Replay save")
+    expect(page.locator("#outcome")).to_contain_text("Lost update")
+    click("Replay fixture")
+    expect(page.locator("#fixtureResult")).to_contain_text("200")
+    page.fill("#fixtureRequest", "{}")
+    click("Replay fixture")
+    expect(page.locator("#fixtureResult")).to_contain_text("No fixture matches")
+    click("Coach")
+    click("Report a miss")
+    field("text", "Missed a retry")
+    field("topic", "contract")
+    field("evidence", "Ticket 42")
+    submit()
+    click("Propose a rule")
+    field("text", "Add a retry check")
+    field("reason", "Prevent overwrites")
+    submit()
+    click("Review proposal")
+    page.select_option("[name=outcome]", "approved")
+    field("reason", "Evidence confirmed")
+    submit()
+    expect(page.locator("#content").get_by_text("approved", exact=True)).to_be_visible()
+    click("Enable Silicon Valley mode")
+    submit()
+    click("Save checkpoint")
+    field("text", "Tested the retry")
+    field("nextStep", "Measure stale saves")
+    submit()
+    page.reload()
+    expect(page.get_by_text("Measure stale saves")).to_be_visible()
+    expect(page.get_by_text("Disable Silicon Valley mode")).to_be_visible()
+    click("Brief")
+    expect(page.get_by_text("Measure stale saves")).to_be_visible()
     page.set_viewport_size({"width": 390, "height": 844})
-    for name in ["Brief", "Arena", "Diff", "Memory", "Replay", "Room"]:
+    for name in [
+        "Brief",
+        "Arena",
+        "Diff",
+        "Memory",
+        "Replay",
+        "Room",
+        "Coach",
+        "Playground",
+        "Review",
+    ]:
         page.locator("nav").get_by_text(name, exact=True).click()
         assert page.evaluate("document.body.scrollWidth<=innerWidth"), name
     assert not errors, errors

@@ -2,9 +2,23 @@
 const $ = (id) => document.getElementById(id);
 const esc = (x) =>
   String(x ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-const pages = ["Brief", "Arena", "Diff", "Memory", "Replay", "Room"];
+const pages = [
+  "Brief",
+  "Arena",
+  "Diff",
+  "Review",
+  "Playground",
+  "Coach",
+  "Memory",
+  "Replay",
+  "Room",
+];
 const token = location.hash.slice(1);
 const titles = {
+  miss: "Report a miss",
+  proposal: "Propose a rule",
+  verdict: "Review proposal",
+  checkpoint: "Save checkpoint",
   question: "Ask for a decision",
   review: "Request a review",
   check: "Record a check",
@@ -22,6 +36,10 @@ const titles = {
   say: "Send a human message to Ace",
 };
 const fields = {
+  miss: ["text", "topic", "evidence"],
+  proposal: ["text", "reason"],
+  verdict: ["outcome", "reason"],
+  checkpoint: ["text", "nextStep"],
   question: ["text", "owner"],
   review: ["text", "owner"],
   check: ["text", "status"],
@@ -39,6 +57,9 @@ const fields = {
   say: ["text"],
 };
 const labels = {
+  topic: "Topic (performance, contract, tests or your own)",
+  evidence: "Reviewer evidence or regression reference",
+  nextStep: "Tomorrow’s first step",
   owner: "Assigned to",
   reason: "Why this choice? What would change your mind?",
   workload: "Workload and conditions",
@@ -256,7 +277,7 @@ function brief() {
     '<div class="grid"><div>' +
     box(
       "Needs you",
-      collisions() + list || empty("No open requests."),
+      reviewNudge() + collisions() + list || empty("No open requests."),
       button("Ask a question", "question"),
     ) +
     (state.inbox.some((e) => !state.mine.includes(e.id))
@@ -553,6 +574,9 @@ function render() {
     .join("");
   $("content").innerHTML = {
     Brief: brief,
+    Review: reviewLab,
+    Playground: playground,
+    Coach: coach,
     Arena: arena,
     Diff: diff,
     Memory: () => history(false),
@@ -598,7 +622,12 @@ async function refresh() {
     if (request !== seq) return;
     $("error").textContent = "";
     let next = JSON.stringify(data);
-    if (signature !== next && document.activeElement?.id !== "filter") {
+    if (
+      signature !== next &&
+      !["filter", "fixtureRequest", "version", "policy"].includes(
+        document.activeElement?.id,
+      )
+    ) {
       state = data;
       signature = next;
       render();
@@ -621,7 +650,10 @@ function modal(title, content, submit) {
 }
 function palette(addOnly = false) {
   let commands = Object.keys(fields)
-    .filter((k) => !["answer", "choose", "trial", "note", "say"].includes(k))
+    .filter(
+      (k) =>
+        !["answer", "choose", "trial", "note", "say", "verdict"].includes(k),
+    )
     .map((k) => [titles[k], k, k === "fork" ? active()[0].id : ""]);
   if (!addOnly)
     commands = [
@@ -683,23 +715,25 @@ function edit(kind, id) {
       return (
         "<label>" +
         esc(label) +
-        (k === "status"
-          ? '<select name="status"><option>pending</option><option>pass</option><option>fail</option></select>'
-          : ["text", "reason"].includes(k)
-            ? '<textarea required maxlength="1500" name="' +
-              k +
-              '">' +
-              esc(value) +
-              "</textarea>"
-            : '<input required name="' +
-              k +
-              '" value="' +
-              esc(value) +
-              '" ' +
-              (["p95", "tokens", "cost", "window", "used"].includes(k)
-                ? 'type="number" min="0" step="any"'
-                : "") +
-              ">") +
+        (k === "outcome"
+          ? '<select name="outcome" required><option value="">Choose a verdict</option><option>approved</option><option>declined</option></select>'
+          : k === "status"
+            ? '<select name="status"><option>pending</option><option>pass</option><option>fail</option></select>'
+            : ["text", "reason"].includes(k)
+              ? '<textarea required maxlength="1500" name="' +
+                k +
+                '">' +
+                esc(value) +
+                "</textarea>"
+              : '<input required name="' +
+                k +
+                '" value="' +
+                esc(value) +
+                '" ' +
+                (["p95", "tokens", "cost", "window", "used"].includes(k)
+                  ? 'type="number" min="0" step="any"'
+                  : "") +
+                ">") +
         "</label>"
       );
     })
@@ -735,6 +769,7 @@ function edit(kind, id) {
   };
 }
 function go(name) {
+  if (page !== name) labState.roast = false;
   if (page !== name && $("filter")) $("filter").value = "";
   page = name;
   sessionStorage.setItem("tab", page);
@@ -749,6 +784,7 @@ document.addEventListener("click", (e) => {
     $("modal").close();
     go(act);
   } else if (fields[act]) edit(act, id);
+  else customAction(act, id);
 });
 $("cancel").onclick = () => $("modal").close();
 $("search").onclick = () => state && palette();

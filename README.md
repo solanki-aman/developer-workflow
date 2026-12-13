@@ -6,13 +6,17 @@ A developer workflow plugin for planning a feature, challenging a design and rev
 
 **[Example PR with screenshots](examples/workspace/)** · **[API review with a failing scenario](examples/conflict/)** · **[Prompts to try](examples/prompts.md)** · **[PR template](plugins/pied-piper/skills/prepare-pr/assets/pull_request_template.md)**
 
-## Team Desk · v0.2.0
+## Team Desk · v0.3.0
 
 See who needs a decision, spot overlapping work and compare two approaches before writing the PR. Run the sample from your clone with Python 3.10+. The demo never connects to an external service.
 
 ```sh
 python3 plugins/pied-piper/skills/team-desk/scripts/desk.py --demo
 ```
+
+**[Review Lab walkthrough and screenshots](examples/review-lab/)** · [Evidence format](plugins/pied-piper/skills/team-desk/review.md)
+
+![Review Lab with two budget overruns, an unexpected response and affected consumers](examples/review-lab/Review.png)
 
 [Walkthrough and runnable benchmark](examples/team-desk/) · [Connect local repos or Ace](plugins/pied-piper/skills/team-desk/reference.md)
 
@@ -22,11 +26,16 @@ python3 plugins/pied-piper/skills/team-desk/scripts/desk.py --demo
 | --- | --- |
 | Brief | See open requests, failed checks, activity captions, the next suggested action and reported model usage. |
 | Arena | Fork a discussion, compare measurements and record the developer's choice. |
+| Review | Inspect Git history, mapped consumers, possible reuse and budget changes as the diff settles. Rate a finding or privately try Roast my PR. |
+| Playground | Replay a two-tab conflict or match an edited request against your local response fixtures. |
+| Coach | Record misses, review recurring issues, propose a rule, choose Silicon Valley mode or save tomorrow’s next step. |
 | Diff | Follow tracked changes across multiple checkouts. |
 | Memory and Replay | Search decisions across features or retrace the evidence for one change. |
 | Room | Write local notes or explicitly send a human message to a connected Ace channel. |
 
 Press **⌘ K** or **Ctrl K** to search commands. The local journal preserves submitted records across restarts. The separate browser Kanban demo below keeps its own data. Team Desk can follow Ace messages, captions, claims and usage. The journal and board remain local. Live Ace compatibility is unverified.
+
+For a real feature, connect trusted checkouts with repeated `--repo ALIAS PATH BASE` arguments. Add `--review-config` for your dependency map, history and measured results. The scan runs while Team Desk is open. Use `--scan` for a one-time report. The demo intentionally contains three findings. Missing coverage remains visible.
 
 ## Take a two-minute tour
 

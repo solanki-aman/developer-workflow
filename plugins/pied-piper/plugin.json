@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pied-piper",
-  "version": "0.2.0",
-  "description": "Plan features, coordinate decisions and review pull requests across repositories with a local team desk."
+  "version": "0.3.0",
+  "description": "Plan and review work across repositories with a local team desk, performance checks, a PR playground and personal review feedback."
 }

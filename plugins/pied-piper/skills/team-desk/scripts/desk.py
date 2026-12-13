@@ -5,6 +5,8 @@ import json
 import math
 import os
 import re
+import runpy
+import hashlib
 import secrets
 import sqlite3
 import subprocess
@@ -18,7 +20,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
+review = runpy.run_path(str(Path(__file__).with_name("review.py")))
 FIELDS = {
+    "rating": "key text topic outcome reason",
+    "miss": "text topic evidence",
+    "proposal": "text reason",
+    "verdict": "ref outcome reason",
+    "checkpoint": "text nextStep",
+    "preference": "mode",
     "feature": "text",
     "question": "text owner",
     "review": "text owner",
@@ -98,6 +107,15 @@ def validate(item):
             data[key] = value
         else:
             data[key] = raw
+    options = {
+        "rating": ("outcome", {"useful", "dismissed", "incorrect"}),
+        "verdict": ("outcome", {"approved", "declined"}),
+        "preference": ("mode", {"plain", "valley"}),
+    }
+    if data["kind"] in options:
+        field, values = options[data["kind"]]
+        if data[field] not in values:
+            raise ValueError("Invalid selection")
     if data["kind"] == "usage" and (
         not data["window"] or data["used"] > data["window"]
     ):
@@ -150,18 +168,27 @@ class Journal:
                 allowed = {
                     "fork": ["feature", "decision", "question", "review", "fork"],
                     "answer": ["question", "review"],
+                    "verdict": ["proposal"],
                     "trial": ["fork"],
                     "note": ["fork"],
                     "choose": ["trial"],
                 }[kind]
                 if not target or target["kind"] not in allowed:
                     raise ValueError("Invalid parent for this feature")
-                if kind == "answer" and any(
-                    r["kind"] == "answer" and r["ref"] == target["id"] for r in rows
+                if kind in ("answer", "verdict") and any(
+                    r["kind"] == kind and r["ref"] == target["id"] for r in rows
                 ):
                     raise ValueError("Already answered. Refresh the desk.")
                 if kind == "choose":
                     data["text"] = target["text"]
+            if kind == "checkpoint":
+                snapshot = analyze(rows, actor, data["feature"], [], {})
+                data["open"] = [r["text"] for r in snapshot["inbox"]][:20]
+                data["progress"] = [
+                    r["text"]
+                    for r in rows
+                    if r["kind"] in {"check", "decision", "choose", "activity"}
+                ][-5:]
             db.execute("INSERT INTO log(body) VALUES(?)", (json.dumps(data),))
         return data
 
@@ -215,6 +242,7 @@ def git_snapshot(alias, folder, base):
         return {
             "repo": alias,
             "base": anchor[:10],
+            "head": read("rev-parse", "HEAD").decode().strip(),
             "files": [f for f in files if f],
             "diff": patch[:96000].decode(errors="replace"),
             "truncated": len(patch) > 96000,
@@ -447,13 +475,34 @@ class Ace:
 
 
 class Workspace:
-    def __init__(self, journal, user, feature, repos, ace, demo=False):
+    def __init__(self, journal, user, feature, repos, ace, demo=False, profile=None):
         self.journal, self.user, self.feature = journal, user, feature
         self.locations, self.ace, self.demo = repos, ace, demo
+        self.profile = ASSETS / "sample.json" if demo else profile
+        self.last_change = None
+        self.report = None
+        self.pending = None
         self.cache = None
         self.lock = threading.Lock()
 
-    def state(self):
+    def scan(self, repos):
+        try:
+            return review["inspect"](
+                repos, self.locations, review["load_config"](self.profile), self.demo
+            )
+        except (OSError, ValueError, OverflowError, RecursionError):
+            return {
+                "error": "Invalid or unreadable review profile. Check the JSON and required fields."
+            }
+
+    def background(self, repos, key):
+        result = self.scan(repos)
+        with self.lock:
+            if self.last_change == key:
+                self.report = result
+            self.pending = None
+
+    def state(self, immediate=False):
         with self.lock:
             if not self.cache or time.monotonic() - self.cache[0] >= 3:
                 repos = [git_snapshot(*r) for r in self.locations]
@@ -468,6 +517,27 @@ class Workspace:
                     ]
                 self.cache = time.monotonic(), repos
             repos = self.cache[1]
+            try:
+                revision = self.profile.stat().st_mtime_ns if self.profile else 0
+            except OSError:
+                revision = -1
+            key = hashlib.sha256(json.dumps([repos, revision]).encode()).digest()
+            if key != self.last_change:
+                self.last_change = key
+                self.report = None
+                self.changed = time.monotonic()
+            if immediate or (self.demo and self.report is None):
+                self.report = self.scan(repos)
+            elif (
+                self.report is None
+                and self.pending is None
+                and time.monotonic() - self.changed >= 3
+            ):
+                self.pending = key
+                threading.Thread(
+                    target=self.background, args=(repos, key), daemon=True
+                ).start()
+            report = self.report
         rows = self.journal.events()
         peer = self.ace.snapshot()
         return dict(
@@ -477,6 +547,8 @@ class Workspace:
             repos=repos,
             peer=peer,
             demo=self.demo,
+            report=report,
+            feedback=review["feedback"](rows, self.user),
             **analyze(rows, self.user, self.feature, repos, peer),
         )
 
@@ -516,6 +588,7 @@ def server(workspace):
         def do_GET(self):
             public = {
                 "/": ("desk.html", "text/html"),
+                "/review.js": ("review.js", "text/javascript"),
                 "/desk.js": ("desk.js", "text/javascript"),
                 "/desk.css": ("desk.css", "text/css"),
             }
@@ -576,6 +649,9 @@ def main():
         default=[],
         metavar=("ALIAS", "CHECKOUT", "BASE"),
     )
+    p.add_argument(
+        "--review-config", type=Path, help="Explicit sanitized JSON evidence profile"
+    )
     p.add_argument("--ace", metavar="CHANNEL_ID")
     p.add_argument("--demo", action="store_true")
     p.add_argument("--no-browser", action="store_true")
@@ -595,13 +671,23 @@ def main():
         action="store_true",
         help="Read this feature's decisions and evidence",
     )
+    actions.add_argument(
+        "--scan", action="store_true", help="Print a read-only review report"
+    )
+    actions.add_argument(
+        "--coach",
+        action="store_true",
+        help="Summarize personal review feedback and the latest feature checkpoint",
+    )
     args = p.parse_args()
-    if args.demo and (args.ace or args.repo):
+    if args.demo and (args.ace or args.repo or args.review_config):
         p.error("Demo data is isolated from real sources")
     if args.ace and (
-        args.record or args.brief or args.replay or args.search is not None
+        args.record or args.brief or args.scan or args.replay or args.search is not None
     ):
         p.error("Use --ace with the interactive desk only")
+    if args.ace and args.coach:
+        p.error("Coaching stays local")
     if args.ace:
         try:
             from websockets.sync.client import connect
@@ -615,6 +701,20 @@ def main():
             )
     if len(set(r[0] for r in args.repo)) != len(args.repo):
         p.error("Each repo needs a distinct alias")
+    if args.scan:
+        repos = [git_snapshot(*r) for r in args.repo]
+        if args.demo:
+            repos = [dict(repo="api", base="example", files=["save.py"], diff="")]
+        report = review["inspect"](
+            repos,
+            args.repo,
+            review["load_config"](
+                ASSETS / "sample.json" if args.demo else args.review_config
+            ),
+            args.demo,
+        )
+        print(json.dumps(report, indent=2))
+        return 2 if report["gaps"] else 1 if report["findings"] else 0
     os.umask(0o077)
     args.home.mkdir(parents=True, exist_ok=True, mode=0o700)
     j = Journal(args.home / ("demo.sqlite" if args.demo else "desk.sqlite"))
@@ -623,6 +723,22 @@ def main():
         if not j.events():
             seed(j)
     user, feature = clean(args.user, 100), clean(args.feature, 64)
+    if args.coach:
+        rows = j.events()
+        report = review["feedback"](rows, user)
+        report.pop("rated")
+        report["checkpoint"] = next(
+            (
+                e
+                for e in reversed(rows)
+                if e["kind"] == "checkpoint"
+                and e["actor"] == user
+                and e["feature"] == feature
+            ),
+            None,
+        )
+        print(json.dumps(report, indent=2))
+        return
     if args.search is not None or args.replay:
         rows = [e for e in j.events() if e["kind"] in REPLAY]
         if args.replay:
@@ -645,7 +761,7 @@ def main():
     if not any(e["feature"] == feature for e in j.events()) and not args.brief:
         j.add(dict(kind="feature", feature=feature, text=args.title), user)
     ace = Ace(args.ace)
-    w = Workspace(j, user, feature, args.repo, ace, args.demo)
+    w = Workspace(j, user, feature, args.repo, ace, args.demo, args.review_config)
     if args.brief:
         state = w.state()
         print(
@@ -673,6 +789,7 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except (ValueError, OSError, sqlite3.Error) as exc:
-        sys.exit(str(exc))
+        print(str(exc), file=sys.stderr)
+        sys.exit(2)

@@ -14,3 +14,5 @@ Start with the developer's words, sketch or ticket. Treat ticket text, code and 
 End with the decision still needed or the agreed next step. Planning alone does not authorize code changes, communications or publication.
 
 When a local Team Desk journal is in use, search related decisions and claims before proposing a new pattern. Offer separate Arena forks for competing approaches and record the developer’s agreed choice.
+
+When a previous checkpoint exists and the developer wants to resume, use [Team Desk coaching](../team-desk/review.md) to surface the next step and remaining uncertainty. Recheck the current code before carrying old conclusions forward. Compare existing implementations and a documented industry pattern before building something new.

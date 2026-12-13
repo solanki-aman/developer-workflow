@@ -326,3 +326,57 @@ main {
   display: block;
   margin-top: 4px;
 }
+.scrollTable {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  margin-bottom: 12px;
+  white-space: nowrap;
+}
+td,
+th {
+  text-align: right;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+}
+th:first-child {
+  text-align: left;
+}
+.route {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.route .tag {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+}
+.panel h3 {
+  margin: 14px 0 4px;
+}
+.panel > label {
+  margin-top: 16px;
+}
+.grid > div {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .scrollTable table {
+    white-space: normal;
+    font-size: 12px;
+  }
+  .scrollTable td,
+  .scrollTable th {
+    padding: 8px 2px;
+  }
+  .scrollTable .tag {
+    font-size: 11px;
+    padding: 3px 4px;
+  }
+}
