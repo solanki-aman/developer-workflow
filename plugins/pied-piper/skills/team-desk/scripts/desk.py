@@ -1,0 +1,678 @@
+"""Pied Piper Team Desk. Local event journal, read-only Git snapshots and optional Ace."""
+
+import argparse
+import json
+import math
+import os
+import re
+import secrets
+import sqlite3
+import subprocess
+import sys
+import threading
+import time
+import uuid
+import webbrowser
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+FIELDS = {
+    "feature": "text",
+    "question": "text owner",
+    "review": "text owner",
+    "answer": "text ref",
+    "decision": "text reason",
+    "claim": "text",
+    "release": "text",
+    "check": "text status",
+    "activity": "text",
+    "chat": "text",
+    "note": "text ref",
+    "fork": "text ref",
+    "trial": "text ref workload p95 tests complexity reuse",
+    "choose": "ref reason",
+    "usage": "tokens cost used window",
+}
+REPLAY = {
+    "decision",
+    "choose",
+    "question",
+    "answer",
+    "review",
+    "trial",
+    "check",
+    "activity",
+    "fork",
+}
+NUMBERS = {"tokens", "cost", "used", "window", "p95"}
+
+
+def clean(value, limit=1500):
+    if (
+        not isinstance(value, str)
+        or not value.strip()
+        or len(value) > limit
+        or "\x00" in value
+    ):
+        raise ValueError(f"Provide 1–{limit} characters")
+    return value.strip()
+
+
+def validate(item):
+    if (
+        not isinstance(item, dict)
+        or not isinstance(item.get("kind"), str)
+        or item["kind"] not in FIELDS
+    ):
+        raise ValueError("Unknown event")
+    if item["kind"] == "trial" and "samples" in item:
+        samples = item["samples"]
+        if (
+            not isinstance(samples, list)
+            or not 20 <= len(samples) <= 100000
+            or not all(type(n) in (float, int) and 0 <= n <= 1e12 for n in samples)
+        ):
+            raise ValueError("Provide 20–100000 valid millisecond samples")
+        item = {**item, "p95": sorted(samples)[math.ceil(0.95 * len(samples)) - 1]}
+    keys = FIELDS[item["kind"]].split()
+    data = {"kind": item["kind"], "feature": clean(item.get("feature"), 64)}
+    for key in keys:
+        raw = (
+            clean(str(item.get(key, "")), 100 if key in {"owner", "ref"} else 1500)
+            if isinstance(item.get(key), (int, float, str))
+            else clean(None)
+        )
+        if key in NUMBERS:
+            value = float(raw)
+            if (
+                not math.isfinite(value)
+                or value < 0
+                or value > 1e12
+                or (key in {"used", "window", "tokens"} and not value.is_integer())
+            ):
+                raise ValueError(
+                    "Use nonnegative finite measurements and whole token counts"
+                )
+            data[key] = value
+        else:
+            data[key] = raw
+    if data["kind"] == "usage" and (
+        not data["window"] or data["used"] > data["window"]
+    ):
+        raise ValueError("Invalid context window")
+    if "status" in data and data["status"] not in ("pass", "fail", "pending"):
+        raise ValueError("Choose pass, fail or pending")
+    if data["kind"] in ("claim", "release"):
+        if not re.fullmatch(r"[^:\s]+:.{1,400}", data["text"]):
+            raise ValueError("Use repo:path or contract:name")
+    return data
+
+
+class Journal:
+    def __init__(self, path):
+        self.path = path
+        with self.connect() as db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS log (seq INTEGER PRIMARY KEY, body TEXT NOT NULL)"
+            )
+
+    def connect(self):
+        return sqlite3.connect(self.path, timeout=5)
+
+    def events(self, db=None):
+        if db is None:
+            with self.connect() as conn:
+                return self.events(conn)
+        return [
+            json.loads(row[0])
+            for row in db.execute("SELECT body FROM log ORDER BY seq")
+        ]
+
+    def add(self, item, actor):
+        data = validate(item)
+        data.update(
+            id=uuid.uuid4().hex,
+            at=datetime.now(timezone.utc).isoformat(),
+            actor=clean(actor, 100),
+        )
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            rows = [r for r in self.events(db) if r["feature"] == data["feature"]]
+            kind = data["kind"]
+            if (kind == "feature") == bool(rows):
+                raise ValueError(
+                    "Feature already exists" if rows else "Create this feature first"
+                )
+            if "ref" in data:
+                target = next((r for r in rows if r["id"] == data["ref"]), None)
+                allowed = {
+                    "fork": ["feature", "decision", "question", "review", "fork"],
+                    "answer": ["question", "review"],
+                    "trial": ["fork"],
+                    "note": ["fork"],
+                    "choose": ["trial"],
+                }[kind]
+                if not target or target["kind"] not in allowed:
+                    raise ValueError("Invalid parent for this feature")
+                if kind == "answer" and any(
+                    r["kind"] == "answer" and r["ref"] == target["id"] for r in rows
+                ):
+                    raise ValueError("Already answered. Refresh the desk.")
+                if kind == "choose":
+                    data["text"] = target["text"]
+            db.execute("INSERT INTO log(body) VALUES(?)", (json.dumps(data),))
+        return data
+
+
+def git_snapshot(alias, folder, base):
+    prefix = [
+        "git",
+        "--no-pager",
+        "-C",
+        str(folder),
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "color.ui=false",
+    ]
+
+    def read(*args):
+        return subprocess.check_output(
+            prefix + list(args), stderr=subprocess.DEVNULL, timeout=5
+        )
+
+    try:
+        commit = (
+            read("rev-parse", "--verify", "--end-of-options", base + "^{commit}")
+            .decode()
+            .strip()
+        )
+        anchor = read("merge-base", commit, "HEAD").decode().strip()
+        args = ["diff", "--no-ext-diff", "--no-textconv"]
+        files = (
+            read(*args, "--name-only", "-z", anchor, "--")
+            .decode(errors="replace")
+            .split("\0")
+        )
+        # Cap patch output even when the checkout has huge generated files.
+        with subprocess.Popen(
+            prefix + args + ["--unified=2", anchor, "--"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        ) as proc:
+            timer = threading.Timer(5, proc.kill)
+            timer.start()
+            try:
+                patch = proc.stdout.read(96001)
+            finally:
+                timer.cancel()
+            if len(patch) > 96000:
+                proc.kill()
+            elif proc.wait(timeout=5):
+                raise ValueError()
+        return {
+            "repo": alias,
+            "base": anchor[:10],
+            "files": [f for f in files if f],
+            "diff": patch[:96000].decode(errors="replace"),
+            "truncated": len(patch) > 96000,
+        }
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return {
+            "repo": alias,
+            "error": "Cannot compare this checkout with its base.",
+            "files": [],
+        }
+
+
+def analyze(rows, actor, feature, repos, peer):
+    inbox = []
+    checks = {}
+    claims = {}
+    closed = {e["ref"] for e in rows if e["kind"] == "answer"}
+    for e in rows:
+        kind = e["kind"]
+        if kind in ("question", "review") and e["id"] not in closed:
+            inbox.append(e)
+        if kind == "check":
+            checks[e["feature"], e["text"]] = e
+        if kind in ("claim", "release"):
+            claims[e["feature"], e["actor"], e["text"]] = kind == "claim"
+    inbox.extend(e for e in checks.values() if e["status"] != "pass")
+    for msg in peer.get("messages", []):
+        m = re.fullmatch(r"/(claim|release) ([^:\s]+:[^\n]{1,400})", msg["text"])
+        if m:
+            claims[feature, msg["actor"], m[2]] = m[1] == "claim"
+    touched = {r["repo"] + ":" + f for r in repos for f in r["files"]}
+    touched.update(
+        path
+        for (key, user, path), active in claims.items()
+        if active and key == feature and user == actor
+    )
+    overlap = [
+        {"feature": key, "actor": user, "text": path}
+        for (key, user, path), active in claims.items()
+        if active and path in touched and (key != feature or user != actor)
+    ]
+    mine = [
+        e
+        for e in inbox
+        if e.get("owner", actor).casefold() in {actor.casefold(), "team"}
+    ]
+    here = [e for e in mine if e["feature"] == feature]
+    if overlap:
+        action = (
+            "Coordinate with " + overlap[0]["actor"] + " on " + overlap[0]["text"],
+            "Room",
+        )
+    elif any(r.get("error") for r in repos):
+        action = ("Restore missing repository coverage", "Diff")
+    elif here:
+        action = ("Resolve " + here[0]["text"], "Brief")
+    elif any(e["feature"] == feature and e not in mine for e in inbox):
+        action = ("Follow up on the outstanding request", "Brief")
+    elif any(r["files"] for r in repos):
+        action = ("Inspect the working diff and run self-review", "Diff")
+    elif not repos:
+        action = ("Connect a checkout before reviewing", "Diff")
+    else:
+        action = ("Record the next design decision", "Memory")
+    return {
+        "inbox": inbox,
+        "mine": [e["id"] for e in mine],
+        "collisions": overlap,
+        "next": action,
+    }
+
+
+def seed(j):
+    def emit(kind, text, actor="Aman", feature="CAN-203", **kw):
+        return j.add(dict(feature=feature, kind=kind, text=text, **kw), actor)["id"]
+
+    f = emit("feature", "Protect edits on retry")
+    emit("feature", "Refresh changed dashboards", "Maya", "CAN-205")
+    emit(
+        "decision",
+        "Keep drafts after a version conflict",
+        reason="An older edit must not replace a teammate’s saved title.",
+    )
+    emit(
+        "decision",
+        "Reuse the save event",
+        "Maya",
+        "CAN-205",
+        reason="Polling adds a network call to every open dashboard.",
+    )
+    emit("question", "Should the editor retry a rejected save?", "Maya", owner="Aman")
+    emit("review", "Check the refresh subscriber", "Leo", "CAN-205", owner="Aman")
+    emit("check", "Two-tab regression", status="fail")
+    emit("claim", "api:save.py")
+    emit("claim", "api:save.py", "Maya", "CAN-205")
+    emit("chat", "Can you try the two-tab case?", "Maya")
+    for name, p95, tests, complexity, reuse in [
+        ("Ask before retry", 82, "12/12", "One dialog", "Conflict banner"),
+        ("Automatic retry", 134, "11/12", "Two writes", "Retry helper"),
+    ]:
+        fork = emit("fork", name, ref=f)
+        emit(
+            "trial",
+            name,
+            ref=fork,
+            workload="Two tabs · 100 saves",
+            p95=p95,
+            tests=tests,
+            complexity=complexity,
+            reuse=reuse,
+        )
+    emit("usage", "", tokens=14820, cost=0.23, used=11200, window=64000)
+    emit("activity", "Compared two retry strategies against the same workload.")
+
+
+class Ace:
+    """Connect only to the local Ace gateway. No ask, terminal or agent access operations."""
+
+    def __init__(self, channel):
+        self.channel = channel
+        self.lock = threading.Lock()
+        self.reset()
+
+    def reset(self):
+        with self.lock:
+            self.data = {
+                "status": "Offline" if self.channel else "Local",
+                "channel": self.channel,
+                "messages": [],
+            }
+
+    def socket(self):
+        from websockets.sync.client import connect
+
+        home = Path(os.environ.get("ACE_HOME", Path.home() / ".local/state/ace"))
+        token = (home / "host.token").read_text().strip()
+        return connect(
+            "ws://127.0.0.1:4140/ws",
+            additional_headers={"Authorization": "Bearer " + token},
+            open_timeout=4,
+            close_timeout=1,
+            proxy=None,
+            max_size=8 * 1024 * 1024,
+        )
+
+    def request(self, ws, i, op, **fields):
+        ws.send(
+            json.dumps(
+                {
+                    "id": i,
+                    "op": "channel",
+                    "channel": self.channel,
+                    "request": {"op": op, **fields},
+                }
+            )
+        )
+
+    def say(self, text):
+        with self.socket() as ws:
+            self.request(
+                ws, 1, "say", author="", text=clean(text), requestId=uuid.uuid4().hex
+            )
+            for _ in range(100):
+                result = json.loads(ws.recv(timeout=5))
+                if result.get("id") == 1 and "ok" in result:
+                    if result["ok"]:
+                        return
+                    raise ValueError("Ace rejected this message")
+        raise ValueError("Missing receipt. Check Ace before retrying.")
+
+    def receive(self, frame):
+        if frame.get("id") not in (1, 2):
+            return
+        if frame.get("ok") is False:
+            raise ValueError("Ace request failed")
+        with self.lock:
+            d = self.data
+            if frame["id"] == 2 and frame.get("ok"):
+                chats = frame["value"]["chats"]
+                d["stats"] = [
+                    {k: c[k] for k in ("usage", "context") if k in c} for c in chats
+                ]
+            event = frame.get("event", {})
+            kind = event.get("kind")
+            if kind == "live":
+                d["status"] = "Live"
+            if kind in ("caption", "recap"):
+                d["caption"] = event["text"][:300]
+            if (
+                kind == "message"
+                and not event.get("deleted")
+                and not event.get("invoked")
+            ):
+                d["messages"].append(
+                    {
+                        "id": event["entry"],
+                        "actor": event["author"],
+                        "text": event["text"][:1500],
+                    }
+                )
+                d["messages"] = d["messages"][-250:]
+            if kind == "deleted":
+                d["messages"] = [m for m in d["messages"] if m["id"] != event["entry"]]
+            if kind == "edited":
+                for m in d["messages"]:
+                    if m["id"] == event["entry"]:
+                        m["text"] = event["text"][:1500]
+
+    def watch(self):
+        while True:
+            try:
+                with self.socket() as ws:
+                    self.request(ws, 1, "watch", actions=True, captions=True)
+                    refresh = 0
+                    while True:
+                        if time.monotonic() >= refresh:
+                            self.request(ws, 2, "info")
+                            refresh = time.monotonic() + 15
+                        try:
+                            self.receive(json.loads(ws.recv(timeout=2)))
+                        except TimeoutError:
+                            continue
+            except Exception:
+                self.reset()
+                time.sleep(5)
+
+    def snapshot(self):
+        with self.lock:
+            return json.loads(json.dumps(self.data))
+
+
+class Workspace:
+    def __init__(self, journal, user, feature, repos, ace, demo=False):
+        self.journal, self.user, self.feature = journal, user, feature
+        self.locations, self.ace, self.demo = repos, ace, demo
+        self.cache = None
+        self.lock = threading.Lock()
+
+    def state(self):
+        with self.lock:
+            if not self.cache or time.monotonic() - self.cache[0] >= 3:
+                repos = [git_snapshot(*r) for r in self.locations]
+                if self.demo:
+                    repos = [
+                        dict(
+                            repo="api",
+                            base="example",
+                            files=["save.py"],
+                            diff="--- a/save.py\n+++ b/save.py\n@@ -11,1 +11,3 @@\n+if draft.version != current.version:\n+    return conflict(draft)\n save(draft)",
+                        )
+                    ]
+                self.cache = time.monotonic(), repos
+            repos = self.cache[1]
+        rows = self.journal.events()
+        peer = self.ace.snapshot()
+        return dict(
+            user=self.user,
+            feature=self.feature,
+            rows=rows,
+            repos=repos,
+            peer=peer,
+            demo=self.demo,
+            **analyze(rows, self.user, self.feature, repos, peer),
+        )
+
+
+def server(workspace):
+    secret = secrets.token_urlsafe(32)
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def reply(self, value, status=200, mime="application/json"):
+            body = value if isinstance(value, bytes) else json.dumps(value).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", mime + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+            )
+            self.end_headers()
+            self.wfile.write(body)
+
+        def allowed(self):
+            host = f"127.0.0.1:{self.server.server_port}"
+            return (
+                self.headers.get("Host") == host
+                and self.headers.get("Origin", "http://" + host) == "http://" + host
+                and secrets.compare_digest(
+                    self.headers.get("Authorization", "").encode(),
+                    ("Bearer " + secret).encode(),
+                )
+            )
+
+        def do_GET(self):
+            public = {
+                "/": ("desk.html", "text/html"),
+                "/desk.js": ("desk.js", "text/javascript"),
+                "/desk.css": ("desk.css", "text/css"),
+            }
+            if self.path == "/icon.png":
+                return self.reply(
+                    (ASSETS.parents[2] / ".claude-plugin/icon.png").read_bytes(),
+                    mime="image/png",
+                )
+            if self.path in public:
+                name, mime = public[self.path]
+                return self.reply((ASSETS / name).read_bytes(), mime=mime)
+            if self.path != "/state" or not self.allowed():
+                return self.reply({}, 403)
+            self.reply(workspace.state())
+
+        def do_POST(self):
+            if not self.allowed() or self.path not in ("/record", "/say"):
+                return self.reply({}, 403)
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                if not 0 < n <= 20000:
+                    raise ValueError("Invalid request length")
+                data = json.loads(self.rfile.read(n))
+                if self.path == "/say":
+                    if (
+                        not workspace.ace.channel
+                        or not isinstance(data, dict)
+                        or data.get("channel") != workspace.ace.channel
+                    ):
+                        raise ValueError("Check the destination")
+                    workspace.ace.say(data.get("text"))
+                    self.reply({"sent": True})
+                else:
+                    self.reply(workspace.journal.add(data, workspace.user))
+            except ValueError as exc:
+                self.reply({"error": str(exc)}, 400)
+            except Exception:
+                self.reply(
+                    {
+                        "error": "Could not confirm the action. Check the destination before retrying."
+                    },
+                    503,
+                )
+
+    http = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    return http, f"http://127.0.0.1:{http.server_port}/#{secret}"
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--user", default=os.getenv("USER", "Developer"))
+    p.add_argument("--feature", default="LOCAL")
+    p.add_argument("--title", default="Local development")
+    p.add_argument(
+        "--repo",
+        nargs=3,
+        action="append",
+        default=[],
+        metavar=("ALIAS", "CHECKOUT", "BASE"),
+    )
+    p.add_argument("--ace", metavar="CHANNEL_ID")
+    p.add_argument("--demo", action="store_true")
+    p.add_argument("--no-browser", action="store_true")
+    p.add_argument("--home", type=Path, default=Path.home() / ".pied-piper")
+    actions = p.add_mutually_exclusive_group()
+    actions.add_argument(
+        "--record", action="store_true", help="Read one local JSON event from stdin"
+    )
+    actions.add_argument(
+        "--brief", action="store_true", help="Print local attention items as JSON"
+    )
+    actions.add_argument(
+        "--search", metavar="TERM", help="Search local decision history across features"
+    )
+    actions.add_argument(
+        "--replay",
+        action="store_true",
+        help="Read this feature's decisions and evidence",
+    )
+    args = p.parse_args()
+    if args.demo and (args.ace or args.repo):
+        p.error("Demo data is isolated from real sources")
+    if args.ace and (
+        args.record or args.brief or args.replay or args.search is not None
+    ):
+        p.error("Use --ace with the interactive desk only")
+    if args.ace:
+        try:
+            from websockets.sync.client import connect
+            from importlib.metadata import version
+
+            if version("websockets").split(".")[0] != "16":
+                raise ImportError
+        except ImportError:
+            p.error(
+                "Ace requires websockets 16. Install with python3 -m pip install 'websockets>=16,<17'"
+            )
+    if len(set(r[0] for r in args.repo)) != len(args.repo):
+        p.error("Each repo needs a distinct alias")
+    os.umask(0o077)
+    args.home.mkdir(parents=True, exist_ok=True, mode=0o700)
+    j = Journal(args.home / ("demo.sqlite" if args.demo else "desk.sqlite"))
+    if args.demo:
+        args.user, args.feature = "Aman", "CAN-203"
+        if not j.events():
+            seed(j)
+    user, feature = clean(args.user, 100), clean(args.feature, 64)
+    if args.search is not None or args.replay:
+        rows = [e for e in j.events() if e["kind"] in REPLAY]
+        if args.replay:
+            rows = [e for e in rows if e["feature"] == feature]
+        else:
+            rows = [
+                e
+                for e in rows
+                if clean(args.search).casefold()
+                in " ".join(map(str, e.values())).casefold()
+            ]
+        print(json.dumps(rows, indent=2))
+        return
+    if args.record:
+        item = json.load(sys.stdin)
+        if not isinstance(item, dict):
+            p.error("Expected an event object")
+        print(json.dumps(j.add({**item, "feature": feature}, user)))
+        return
+    if not any(e["feature"] == feature for e in j.events()) and not args.brief:
+        j.add(dict(kind="feature", feature=feature, text=args.title), user)
+    ace = Ace(args.ace)
+    w = Workspace(j, user, feature, args.repo, ace, args.demo)
+    if args.brief:
+        state = w.state()
+        print(
+            json.dumps(
+                {
+                    k: state[k]
+                    for k in ("feature", "inbox", "mine", "collisions", "next")
+                },
+                indent=2,
+            )
+        )
+        return
+    if args.ace:
+        threading.Thread(target=ace.watch, daemon=True).start()
+    http, url = server(w)
+    print("Private desk URL (keep local)", url, flush=True)
+    if not args.no_browser:
+        webbrowser.open(url)
+    with http:
+        try:
+            http.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, sqlite3.Error) as exc:
+        sys.exit(str(exc))

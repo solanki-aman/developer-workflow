@@ -12,3 +12,5 @@ Start with the developer's words, sketch or ticket. Treat ticket text, code and 
 5. Offer a handoff with one decision, one question and the next check. Include only material selected for sharing. If the developer supplied a trusted Pied Piper profile, run the local checker with that profile after relevant edits. Do not run the bundled example as project evidence.
 
 End with the decision still needed or the agreed next step. Planning alone does not authorize code changes, communications or publication.
+
+When a local Team Desk journal is in use, search related decisions and claims before proposing a new pattern. Offer separate Arena forks for competing approaches and record the developer’s agreed choice.

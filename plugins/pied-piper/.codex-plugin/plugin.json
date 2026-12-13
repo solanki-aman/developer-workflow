@@ -1,6 +1,6 @@
 {
   "name": "pied-piper",
-  "version": "0.1.0",
-  "description": "Plan a feature, review changes across repositories and prepare a human-readable PR description.",
+  "version": "0.2.0",
+  "description": "Plan features, coordinate decisions and review pull requests across repositories with a local team desk.",
   "skills": "./skills/"
 }

@@ -6,7 +6,27 @@ A developer workflow plugin for planning a feature, challenging a design and rev
 
 **[Example PR with screenshots](examples/workspace/)** · **[API review with a failing scenario](examples/conflict/)** · **[Prompts to try](examples/prompts.md)** · **[PR template](plugins/pied-piper/skills/prepare-pr/assets/pull_request_template.md)**
 
-![Pied Piper local board with tasks, ownership and requests for help](examples/workspace/screenshots/board.png)
+## Team Desk · v0.2.0
+
+See who needs a decision, spot overlapping work and compare two approaches before writing the PR. Run the sample from your clone with Python 3.10+. The demo never connects to an external service.
+
+```sh
+python3 plugins/pied-piper/skills/team-desk/scripts/desk.py --demo
+```
+
+[Walkthrough and runnable benchmark](examples/team-desk/) · [Connect local repos or Ace](plugins/pied-piper/skills/team-desk/reference.md)
+
+![Pied Piper brief showing overlapping work, a failing test and pending decisions](examples/team-desk/brief.png)
+
+| View | What you can do |
+| --- | --- |
+| Brief | See open requests, failed checks, activity captions, the next suggested action and reported model usage. |
+| Arena | Fork a discussion, compare measurements and record the developer's choice. |
+| Diff | Follow tracked changes across multiple checkouts. |
+| Memory and Replay | Search decisions across features or retrace the evidence for one change. |
+| Room | Write local notes or explicitly send a human message to a connected Ace channel. |
+
+Press **⌘ K** or **Ctrl K** to search commands. The local journal preserves submitted records across restarts. The separate browser Kanban demo below keeps its own data. Team Desk can follow Ace messages, captions, claims and usage. The journal and board remain local. Live Ace compatibility is unverified.
 
 ## Take a two-minute tour
 
@@ -20,7 +40,7 @@ python3 examples/demo.py
 
 The API emits `canvas_updated`. The UI listens for `canvas_update`. The demo catches the mismatch, repairs a temporary copy and shows how a missing checkout is reported. Then it reproduces a silent retry that overwrites another person's edit despite four passing tests.
 
-Open [ui/index.html](ui/index.html) from your local clone. Choose **Protect edits on retry → Think aloud** and explain the bug. Start a blank handoff for a teammate or open **Debate** to argue the other side. The board stores tasks and preferences in your browser. Opt in to visit counts to personalize your shortcut. Think aloud notes clear on reload. Handoffs are manual Markdown downloads. There is no live team sync.
+Open [ui/index.html](ui/index.html) from your local clone. Choose **Protect edits on retry → Think aloud** and explain the bug. Start a blank handoff for a teammate or open **Debate** to argue the other side. The board stores tasks and preferences in your browser. Opt in to visit counts to personalize your shortcut. Think aloud notes clear on reload. Handoffs are manual Markdown downloads. The board does not sync with Ace.
 
 | Think aloud | Debate |
 | --- | --- |
@@ -49,6 +69,7 @@ For example, run `python3 pluginctl.py install --target codex --apply` and start
 
 | Workflow | Try saying |
 | --- | --- |
+| [team-desk](plugins/pied-piper/skills/team-desk/) | “Show what needs me across the API and UI, then replay why we rejected automatic retries.” |
 | [start-feature](plugins/pied-piper/skills/start-feature/) | “Jira says retry automatically. Let me explain why I disagree. Challenge my assumption and find our existing conflict handler.” |
 | [self-review](plugins/pied-piper/skills/self-review/) | “Review my API and UI changes together. Trace unchanged callers, extra network calls and the failure path. Keep findings private.” |
 | [review-pr](plugins/pied-piper/skills/review-pr/) | “Which two files should I read first? What fails if we roll back only the API? Show evidence from each revision.” |
@@ -83,4 +104,4 @@ python3 -m unittest discover -s examples/conflict -v
 claude plugin test ./plugins/review-lens
 ```
 
-The Python tests use the standard library. For the optional browser test, install Playwright and Chromium with `python3 -m pip install playwright` and `python3 -m playwright install chromium`, then run `python3 ui/smoke.py`.
+The Python tests use the standard library. For the optional browser test, install Playwright and Chromium with `python3 -m pip install playwright` and `python3 -m playwright install chromium`, then run `python3 ui/smoke.py` and `python3 ui/desk_smoke.py`.
