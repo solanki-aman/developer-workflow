@@ -88,13 +88,13 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-pi
 
 > Open a canvas for the streaming results flow. Suggest review comments, user-facing text and components from our UI repo.
 
-**Opening the canvas** · Type a question, pick a suggested card or open **✦ Ideas**. The board stays empty until you add a card or bring in a handoff.
+**Opening the canvas** · Pick a card from the deck, drag it where you want it, or click a blank spot and start writing. Press **N** for a new idea.
 
-![The green Pied Piper with a laptop between two AI prompts, above the floating writing bar](examples/research/canvas-start.png)
+![The green Pied Piper with a laptop between two AI prompts, above a fan of seven card types](examples/research/canvas-start.png)
 
 [Watch the opening animation](examples/research/canvas-motion.webp) · The canvas follows your reduced-motion setting.
 
-**Exploring an idea** · Select a note and add another to branch from it. Here a question about late charts leads to a component choice and a copy experiment.
+**Exploring an idea** · Click the **+** on a card to branch from it. Click the card itself to edit it. Here a question about late charts leads to a component choice and a copy experiment.
 
 ![Two paths from a question, with AI labels on suggested copy, an idea and a component](examples/research/canvas-branches.png)
 
@@ -105,7 +105,14 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-pi
 
 </details>
 
-Type in the draft, browse with ↑ and ↓, then press Enter to add one suggestion. AI labels stay on accepted cards through edits and exports. Direct component matches have a Library label. Share editable JSON with a teammate or export a PNG for review.
+Suggestions appear beside the open card. Browse with ↑ and ↓, then press Enter to add one suggestion. AI labels stay on accepted cards through edits and exports. Direct component matches have a Library label. Share editable JSON with a teammate or export a PNG for review.
+
+<details>
+<summary>See suggestions beside an open card</summary>
+
+![A lined card editor with AI and component suggestions](examples/research/canvas-editor.png)
+
+</details>
 
 Try the [canvas guide](plugins/pied-piper/skills/team-desk/lab.md) for offline suggestions and opt-in local generation. Run a [first-action study](examples/research/README.md#test-a-first-action) to compare alternatives with participants.
 

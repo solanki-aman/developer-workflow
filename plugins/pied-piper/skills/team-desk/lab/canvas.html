@@ -229,67 +229,6 @@
       #empty:not([hidden]) ~ .toolbar {
         display: none;
       }
-      aside {
-        width: min(860px, 94%);
-        margin: 0 auto 26px;
-      }
-      .compose {
-        background: white;
-        padding: 12px;
-        gap: 12px;
-        border: 1px solid #d8d5cd;
-        border-radius: 24px;
-        box-shadow: var(--shadow);
-      }
-      .compose:focus-within {
-        border-color: #8d8982;
-        box-shadow:
-          0 0 0 3px #2820180a,
-          var(--shadow);
-      }
-      #kind {
-        background: var(--soft);
-        border: none;
-        cursor: pointer;
-        max-width: 122px;
-      }
-      #draft {
-        flex: 1;
-        resize: none;
-        line-height: 24px;
-        font-size: 17px;
-        padding: 10px 0 0;
-        height: 46px;
-        min-width: 0;
-        border: none;
-        outline: none;
-      }
-      #draft::placeholder {
-        color: #736f69;
-      }
-      #add {
-        background: var(--green);
-        border: none;
-        padding: 0;
-        width: 46px;
-        height: 46px;
-        border-radius: 17px;
-        display: grid;
-        place-items: center;
-      }
-      #add:hover {
-        background: #006b3c;
-      }
-      #edit:disabled,
-      #new:disabled {
-        display: none;
-      }
-      #ideas {
-        background: transparent;
-        border: 0;
-        padding: 10px;
-        color: #5538aa;
-      }
       .meta {
         margin: 10px 3px 0;
         justify-content: space-between;
@@ -399,36 +338,6 @@
         #start {
           font-size: 14px;
           white-space: normal;
-        }
-        aside {
-          margin-bottom: 15px;
-        }
-        .compose {
-          padding: 7px;
-          gap: 6px;
-          border-radius: 18px;
-          flex-wrap: wrap;
-        }
-        #draft {
-          order: -1;
-          flex-basis: 100%;
-          padding: 4px 8px;
-        }
-        #add {
-          margin-left: auto;
-          width: 37px;
-          height: 37px;
-          border-radius: 12px;
-        }
-        #kind,
-        #edit,
-        #ideas,
-        #new {
-          font-size: 12px;
-          padding: 9px 6px;
-        }
-        #kind {
-          max-width: 97px;
         }
         #choices button {
           flex-basis: 74%;
@@ -672,14 +581,337 @@
             transform: translateY(9px);
           }
         }
-        #add svg {
-          transition: transform 0.18s ease-out;
+      }
+      :root {
+        --ink: #112647;
+        --wine: #781e3b;
+        --green: #00694b;
+        --line: #cfd8e1;
+        --soft: #eef3f6;
+      }
+      body,
+      main {
+        background: #fdfefe;
+      }
+      main {
+        overflow: clip;
+        min-height: 510px;
+      }
+      main:before {
+        background: radial-gradient(#142e572b 1px, transparent 1px) center/22px
+          22px;
+        mask-image: linear-gradient(
+          transparent,
+          #000 24%,
+          #000 80%,
+          transparent
+        );
+      }
+      header {
+        background: #fff;
+        border-bottom: 1px solid #dce3ea;
+        padding: 17px 27px;
+        z-index: 4;
+      }
+      .logo {
+        color: var(--ink);
+      }
+      #title {
+        color: #465975;
+      }
+      #save {
+        background: var(--ink);
+      }
+      #save:hover {
+        background: var(--wine);
+      }
+      #empty h2 {
+        color: var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(45px, 6.4vw, 96px);
+      }
+      #empty i {
+        color: var(--wine);
+      }
+      #empty i:after {
+        border-color: var(--wine);
+      }
+      .seed.left {
+        background: var(--ink);
+        color: white;
+      }
+      .seed.right {
+        background: var(--wine);
+        color: white;
+      }
+      .seed b {
+        color: #fff;
+      }
+      #start {
+        color: var(--ink);
+        font-size: 15px;
+      }
+      #area {
+        cursor: crosshair;
+      }
+      #stats {
+        color: #485775;
+        top: 22px;
+      }
+      .toolbar {
+        top: 12px;
+        z-index: 1;
+      }
+      #deck {
+        display: flex;
+        justify-content: center;
+        height: 110px;
+        gap: 0;
+        position: relative;
+        align-items: flex-start;
+      }
+      #deck button {
+        position: relative;
+        display: grid;
+        justify-items: start;
+        align-content: start;
+        gap: 11px;
+        background: var(--paint);
+        color: var(--pen);
+        width: clamp(105px, 10vw, 153px);
+        height: 175px;
+        border-radius: 15px;
+        border: 1px solid #14264a24;
+        transform: translateY(var(--y)) rotate(var(--r));
+        box-shadow: 0 4px 13px #152a4a24;
+        margin: 0 -6px;
+        padding: 14px 16px;
+        font-size: 14px;
+        letter-spacing: -0.25px;
+      }
+      #deck b {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+        font: bold 22px/1 monospace;
+      }
+      #deck b:after {
+        content: "+";
+        font: 16px monospace;
+      }
+      #deck button:hover,
+      #deck button:focus-visible {
+        transform: translateY(-15px) rotate(0deg);
+        z-index: 2;
+        box-shadow: 0 8px 24px #11264742;
+      }
+      #deck button:focus-visible {
+        outline-color: #25866e;
+      }
+      #message {
+        position: absolute;
+        top: 90px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: white;
+        padding: 8px 14px;
+        border-radius: 12px;
+        pointer-events: none;
+        z-index: 3;
+      }
+      #editor {
+        position: absolute;
+        z-index: 3;
+        margin: 0;
+        width: min(302px, 94vw);
+        max-height: 92dvh;
+        overflow: visible;
+      }
+      .sheet {
+        background: white;
+        border: 1px solid #d2dbe6;
+        border-top: 9px solid var(--paint);
+        border-radius: 14px;
+        box-shadow:
+          0 18px 56px #14294c28,
+          0 2px 6px #16346114;
+        padding: 13px;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        justify-content: space-between;
+      }
+      #kind,
+      #new,
+      #ideas,
+      #add,
+      #edit,
+      #branch {
+        padding: 9px 10px;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+      #new {
+        font-size: 20px;
+        border: none;
+        padding: 5px 10px;
+      }
+      #draft {
+        display: block;
+        background: repeating-linear-gradient(white 0 27px, #e2e9ee 27px 28px);
+        font: 18px/28px Arial;
+        resize: none;
+        border: 0;
+        border-radius: 0;
+        outline: none;
+        padding: 0;
+        width: 100%;
+        height: 112px;
+        margin: 12px 0 19px;
+      }
+      #draft:focus-visible {
+        outline: 2px solid #00694b;
+        outline-offset: 4px;
+      }
+      #ideas {
+        border: none;
+        color: var(--wine);
+        background: #f9edf1;
+      }
+      #branch {
+        background: var(--green);
+        color: white;
+      }
+      #add,
+      #edit {
+        color: white;
+        background: var(--ink);
+      }
+      #edit:disabled,
+      #branch:disabled {
+        display: none;
+      }
+      #hint {
+        font-size: 12px;
+        color: #495972;
+        margin: 9px 0 0;
+      }
+      #results {
+        position: absolute;
+        background: white;
+        top: 0;
+        left: calc(100% + 10px);
+        width: 285px;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--line);
+        padding: 10px;
+        max-height: min(360px, 60vh);
+        overflow: auto;
+      }
+      #results.left {
+        left: auto;
+        right: calc(100% + 10px);
+      }
+      #choices {
+        display: grid;
+        gap: 6px;
+      }
+      #choices button {
+        min-width: 0;
+        max-height: 126px;
+        padding: 10px;
+        border-radius: 9px;
+      }
+      #choices button.active {
+        background: #fdf1f4;
+        border-color: var(--wine);
+        box-shadow: none;
+      }
+      #source,
+      .tag {
+        color: var(--wine);
+      }
+      .library {
+        color: var(--green);
+      }
+      #results .meta {
+        margin: 0 3px 6px;
+      }
+      #refresh {
+        padding: 5px;
+      }
+      #switch {
+        display: block;
+        margin-top: 10px;
+        color: var(--ink);
+      }
+      #draftMark {
+        color: var(--wine);
+        font: bold 12px Arial;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #deck button {
+          transition: transform 0.24s cubic-bezier(0.22, 0.88, 0.26, 1.24);
         }
-        #add:hover svg {
-          transform: translateY(-3px);
+        .sheet {
+          animation: lift 0.18s ease-out;
         }
-        #add:active svg {
-          transform: translateY(-7px) scale(0.82);
+      }
+      @media (max-width: 760px) {
+        header {
+          padding: 10px 14px;
+        }
+        #deck {
+          height: 95px;
+          overflow-x: auto;
+          overflow-y: hidden;
+          justify-content: flex-start;
+          padding: 0 12px;
+          scrollbar-width: thin;
+        }
+        #deck button {
+          min-width: 91px;
+          padding: 11px 10px;
+          gap: 8px;
+          margin: 0 -3px;
+          font-size: 12px;
+        }
+        #deck button:hover,
+        #deck button:focus-visible {
+          transform: none;
+        }
+        #editor {
+          max-height: 80dvh;
+          overflow: auto;
+          border-radius: 14px;
+          background: white;
+          box-shadow: 0 12px 46px #14294c35;
+        }
+        #results,
+        #results.left {
+          position: relative;
+          width: 100%;
+          left: auto;
+          right: auto;
+          max-height: 28dvh;
+          border: 0;
+        }
+        #draft {
+          height: 84px;
+        }
+        #message {
+          top: 111px;
+        }
+        #stats {
+          top: 24px;
+        }
+        #start {
+          font-size: 13px;
         }
       }
     </style>
@@ -752,7 +984,7 @@
               <g
                 transform="translate(148 61) rotate(-13)"
                 stroke-width="9"
-                stroke="#8961f7"
+                stroke="#781e3b"
               >
                 <path
                   class="spark"
@@ -768,7 +1000,7 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
               >
-                <path fill="#ffe466" d="M0 0L61 -35L42 20L25 6L13 19L15 1Z" />
+                <path fill="#bbebd6" d="M0 0L61 -35L42 20L25 6L13 19L15 1Z" />
                 <path d="M13 19L21 3L61 -35L15 1M21 3L25 6" />
                 <path
                   stroke-dasharray="4 6"
@@ -780,7 +1012,9 @@
             ><button class="seed right" hidden></button>
           </div>
           <h2>Think <i>out loud.</i></h2>
-          <button id="start">Start with a thought or pick a prompt ↘</button>
+          <button id="start">
+            Pick a card below or click anywhere to begin ↘
+          </button>
         </div>
         <div class="toolbar">
           <button id="minus" aria-label="Zoom out">−</button
@@ -789,69 +1023,53 @@
           ><button id="fit">Fit</button><button id="undo">Undo</button>
         </div>
       </section>
-      <aside>
-        <span
-          id="spoken"
-          role="status"
-          style="
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            clip-path: inset(50%);
-            overflow: hidden;
-          "
-        ></span>
-        <div id="results" hidden>
-          <div class="meta">
-            <span id="source"></span><button id="refresh">Refresh ↻</button>
+      <nav id="deck" aria-label="Pick a card to add"></nav>
+      <span id="message" role="status"></span>
+      <span
+        id="spoken"
+        role="status"
+        style="
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          clip-path: inset(50%);
+          overflow: hidden;
+        "
+      ></span>
+      <aside hidden id="editor" aria-label="Card editor">
+        <div class="sheet">
+          <div class="actions">
+            <select id="kind" aria-label="Card type"></select
+            ><span id="draftMark"></span
+            ><button id="new" aria-label="Close editor">×</button>
           </div>
-          <div id="choices"></div>
-        </div>
-        <div class="compose">
-          <select id="kind" aria-label="Card type">
-            <option>Idea</option>
-            <option>Question</option>
-            <option>Comment</option>
-            <option>Component</option>
-            <option>Text</option>
-            <option>API</option>
-            <option>Decision</option>
-          </select>
           <textarea
             id="draft"
-            placeholder="What are you thinking?"
             aria-label="Draft"
+            placeholder="Write on this card…"
             maxlength="850"
             aria-controls="choices"
           ></textarea>
-          <button id="ideas" aria-controls="results" aria-expanded="false">
-            ✦ Ideas
-          </button>
-          <button id="new" disabled aria-label="Deselect">×</button
-          ><button id="edit" disabled>Update</button>
-          <button
-            id="add"
-            aria-label="Add card"
-            title="Add card (⌘ or Ctrl + Enter)"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 21V4M4 12L12 4L20 12"
-                stroke="#ffffff"
-                stroke-width="2.4"
-                fill="none"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </button>
-        </div>
-        <div class="meta">
-          <span id="hint"></span><span id="message" role="status"></span
-          ><label id="switch" hidden
+          <div class="actions">
+            <button id="ideas" aria-controls="results" aria-expanded="false">
+              ✦ Ideas
+            </button>
+            <button id="branch" disabled>＋ Branch</button>
+            <button id="edit" disabled>Update</button>
+            <button id="add">Place card</button>
+          </div>
+          <p id="hint"></p>
+          <label id="switch" hidden
             ><input type="checkbox" id="live" /> Live AI · Send draft, selected
             card, recent cards and component names to local model</label
           >
+        </div>
+        <div id="results" hidden>
+          <div class="meta">
+            <span id="source"></span
+            ><button id="refresh" aria-label="Refresh suggestions">↻</button>
+          </div>
+          <div id="choices"></div>
         </div>
       </aside>
     </main>
@@ -878,7 +1096,11 @@
           "d",
           `M-20 ${90 + a * 166} C140 ${460 - 215 * a} 235 ${-130 + 295 * a} 398 ${157 + 40 * a} S500 ${241 + 30 * a} 557 198 M733 171 C800 ${222 + 130 * a} 847 ${75 + 104 * a} 941 ${134 + 49 * a} S1153 ${340 - 208 * a} 1300 ${68 + 180 * a}`,
         );
-        line.setAttribute("stroke", `hsl(${155 - a * 30} 58% ${39 + a * 35}%)`);
+        line.setAttribute(
+          "stroke",
+          i < 6 ? "#112647" : i < 11 ? "#00734e" : "#781e3b",
+        );
+        line.setAttribute("opacity", ".68");
         const [left, right] = line.getAttribute("d").split(" M");
         line.setAttribute("d", left);
         line.setAttribute("pathLength", "1");
@@ -905,17 +1127,213 @@
         };
       });
       const colors = {
-        Idea: "#e3ee9e",
-        Question: "#d8caff",
+        Idea: "#00694b",
+        Question: "#781e3b",
+        Comment: "#f6dce4",
         Text: "#ffffff",
-        Comment: "#ffad91",
-        API: "#a5e7d8",
-        Component: "#b6d7ff",
-        Decision: "#a7e8b4",
+        Component: "#112647",
+        API: "#d9e5f7",
+        Decision: "#c2ecd8",
       };
+      const ink = (kind) =>
+        ["Idea", "Question", "Component"].includes(kind) ? "#fff" : "#112647";
+      const marks = ["✳", "?", "◌", "Aa", "◇", "{ }", "✓"];
+      const editor = $("editor");
+      let placement = null,
+        editing = false,
+        anchor = null;
+      for (const [index, kind] of Object.keys(colors).entries()) {
+        $("kind").add(new Option(kind, kind));
+        const button = document.createElement("button"),
+          mark = document.createElement("b");
+        mark.textContent = marks[index];
+        mark.setAttribute("aria-hidden", "true");
+        button.append(mark, document.createTextNode(kind));
+        button.dataset.kind = kind;
+        button.style.cssText =
+          "--paint:" +
+          colors[kind] +
+          ";--pen:" +
+          ink(kind) +
+          ";--r:" +
+          (index - 3) * 3 +
+          "deg;--y:" +
+          (index - 3) ** 2 * 2.3 +
+          "px";
+        button.onclick = () => openNote(kind);
+        button.draggable = true;
+        button.ondragstart = (e) => {
+          e.dataTransfer.setData("application/x-piper-card", kind);
+          e.dataTransfer.effectAllowed = "copy";
+        };
+        $("deck").append(button);
+      }
+      area.ondragover = (e) => {
+        if (e.dataTransfer.types.includes("application/x-piper-card"))
+          e.preventDefault();
+      };
+      area.ondrop = (e) => {
+        const kind = e.dataTransfer.getData("application/x-piper-card");
+        if (!Object.hasOwn(colors, kind)) return;
+        e.preventDefault();
+        const box = area.getBoundingClientRect();
+        openNote(kind, {
+          x: Math.round(
+            (e.clientX - box.left - stage.x()) / stage.scaleX() - W / 2,
+          ),
+          y: Math.round(
+            (e.clientY - box.top - stage.y()) / stage.scaleY() - H / 2,
+          ),
+        });
+      };
+      function freeSpot(placed) {
+        let x = placed?.x ?? (current() ? current().x + 330 : 0),
+          y = placed?.y ?? current()?.y ?? 0;
+        while (
+          board.cards.some(
+            (c) => Math.abs(x - c.x) < W + 12 && Math.abs(y - c.y) < H + 12,
+          )
+        ) {
+          y += 195;
+          if (!current() && !placed && y >= 585) {
+            x += 284;
+            y = 0;
+          }
+        }
+        return { x, y };
+      }
+      function positionNote() {
+        if (editor.hidden) return;
+        const narrow = innerWidth <= 760,
+          width = editor.offsetWidth,
+          pad = 12;
+        const p = anchor || { x: innerWidth / 2, y: innerHeight / 2 };
+        const x = narrow
+          ? (innerWidth - width) / 2
+          : Math.max(pad, Math.min(innerWidth - width - pad, p.x - width / 2));
+        const y = narrow
+          ? innerHeight * 0.14
+          : Math.max(80, Math.min(innerHeight - 400, p.y - 140));
+        editor.style.left = x + "px";
+        editor.style.top = y + "px";
+        const results = $("results");
+        results.style.removeProperty("left");
+        results.style.removeProperty("right");
+        results.style.removeProperty("top");
+        results.style.removeProperty("max-height");
+        if (
+          !narrow &&
+          current() &&
+          !editing &&
+          y <
+            area.getBoundingClientRect().top +
+              stage.y() +
+              (current().y + H) * stage.scaleX() +
+              6
+        ) {
+          const from =
+            area.getBoundingClientRect().left +
+            stage.x() +
+            current().x * stage.scaleX();
+          const to = from + W * stage.scaleX();
+          const options = [x + width + 10, x - 295, from - 310, to + 25];
+          const free = options.find(
+            (a) =>
+              a >= 10 &&
+              a + 295 <= innerWidth &&
+              (a + 285 <= from - 10 || a >= to + 10) &&
+              (a + 285 <= x - 10 || a >= x + width + 10),
+          );
+          if (free !== undefined) {
+            results.style.left = free - x + "px";
+            results.style.right = "auto";
+            return;
+          }
+          if (innerHeight - y - editor.offsetHeight > 145) {
+            results.style.left = "0";
+            results.style.right = "auto";
+            results.style.top = "calc(100% + 8px)";
+            results.style.maxHeight =
+              innerHeight - y - editor.offsetHeight - 18 + "px";
+            return;
+          }
+        }
+        $("results").classList.toggle(
+          "left",
+          x + width + 300 > innerWidth && x >= 300,
+        );
+        if (
+          !narrow &&
+          x + width + 300 > innerWidth &&
+          x < 300 &&
+          !$("results").hidden
+        )
+          editor.style.left = Math.max(pad, innerWidth - width - 310) + "px";
+      }
+      function openNote(
+        kind = "Idea",
+        point = null,
+        parent = null,
+        edit = false,
+      ) {
+        select(parent);
+        editing = edit;
+        placement = point;
+        const c = current();
+        const box = area.getBoundingClientRect();
+        const pos = edit ? c : point || c ? freeSpot(point) : null;
+        anchor = pos
+          ? {
+              x: box.left + stage.x() + (pos.x + W / 2) * stage.scaleX(),
+              y: box.top + stage.y() + (pos.y + H / 2) * stage.scaleY(),
+            }
+          : null;
+        if (!edit) {
+          draft.value = "";
+          aiDraft = false;
+          $("kind").value = kind;
+        }
+        $("empty").hidden = true;
+        $("draftMark").textContent = edit && c.ai ? "✦ AI" : "";
+        $("add").hidden = edit;
+        $("add").textContent = c ? "Link card" : "Place card";
+        $("edit").disabled = $("branch").disabled = !edit;
+        $("hint").textContent = edit
+          ? "Update this card or start a linked idea."
+          : c
+            ? "Linked to " + c.text.slice(0, 39)
+            : "⌘ / Ctrl + Enter to place · Esc to close";
+        editor.hidden = false;
+        editor.style.setProperty("--paint", colors[$("kind").value]);
+        positionNote();
+        suggest();
+        draft.focus({ preventScroll: true });
+      }
+      function editNote(id) {
+        if (id) openNote("Idea", null, id, true);
+        else select(null);
+      }
+      $("branch").onclick = () => openNote("Idea", null, selected);
+      window.addEventListener("resize", positionNote);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !editor.hidden && e.target !== draft)
+          select(null);
+        if (
+          editor.hidden &&
+          !$("menu").open &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          e.key.toLowerCase() === "n"
+        ) {
+          e.preventDefault();
+          openNote();
+        }
+      });
       function reveal(show) {
         if (!show) active = -1;
         $("results").hidden = !show;
+        positionNote();
         $("ideas").setAttribute("aria-expanded", String(show));
       }
       $("ideas").onclick = () => {
@@ -994,7 +1412,7 @@
         );
       }
       $("start").onclick = () => {
-        draft.focus();
+        openNote();
         reveal(true);
         suggest();
       };
@@ -1036,7 +1454,7 @@
           board.cards.filter((c) => c.ai).length +
           " AI";
         $("stats").hidden = !board.cards.length;
-        $("new").disabled = !current();
+
         $("add").title = current() ? "Add linked card" : "Add card";
         layer.destroyChildren();
         $("title").textContent = board.title;
@@ -1051,7 +1469,7 @@
             new Konva.Rect({
               width: W,
               height: H,
-              cornerRadius: 19,
+              cornerRadius: 12,
               fill: colors[c.kind],
               stroke: selected === c.id ? "#26231f" : "#1c1a171c",
               strokeWidth: selected === c.id ? 4 : 1,
@@ -1070,7 +1488,7 @@
               fontStyle: "bold",
               fontFamily: "monospace",
               fontSize: 12,
-              fill: c.ai ? "#48277e" : "#213052",
+              fill: ink(c.kind),
             }),
           );
           group.add(
@@ -1085,7 +1503,7 @@
               lineHeight: 1.25,
               text: c.text,
               ellipsis: true,
-              fill: "#182e32",
+              fill: ink(c.kind),
             }),
           );
           group.add(
@@ -1097,11 +1515,37 @@
               text: String(nodes.size).padStart(2, "0"),
               fontFamily: "monospace",
               fontSize: 12,
-              fill: "#282524",
+              fill: ink(c.kind),
             }),
           );
           group.on("mousedown touchstart", () => finishArrival());
-          group.on("click tap", () => select(c.id));
+          const port = new Konva.Group({ x: W, y: H / 2 });
+          port.add(
+            new Konva.Circle({
+              radius: 13,
+              fill: "#ffffff",
+              stroke: "#112647",
+              strokeWidth: 1.5,
+            }),
+            new Konva.Text({
+              text: "+",
+              x: -10,
+              y: -10,
+              width: 20,
+              fontSize: 19,
+              fontFamily: "Arial",
+              align: "center",
+              fill: "#112647",
+            }),
+          );
+          port.on("click tap", (e) => {
+            e.cancelBubble = true;
+            openNote("Idea", null, c.id);
+          });
+          group.add(port);
+          group.on("mouseenter", () => (area.style.cursor = "pointer"));
+          group.on("mouseleave", () => (area.style.cursor = ""));
+          group.on("click tap", () => editNote(c.id));
           group.on("dragmove", () => edges.forEach((e) => e()));
           group.on("dragend", () => {
             snapshot();
@@ -1116,7 +1560,7 @@
           const li = document.createElement("li"),
             btn = document.createElement("button");
           btn.textContent = badge(c) + " · " + c.text;
-          btn.onclick = () => select(c.id);
+          btn.onclick = () => editNote(c.id);
           li.append(btn);
           if (c.parent)
             li.append(
@@ -1168,16 +1612,15 @@
         $("list").value = selected || "";
         $("undo").disabled = !historyStack.length;
         $("edit").disabled = $("remove").disabled = !current();
-        $("hint").textContent = !board.cards.length
-          ? "⌘ / Ctrl + Enter to add a card"
-          : current()
-            ? "↑ Add a branch · Update edits this card"
-            : "Select a card to branch · Drag to move";
+
         if (nodes.has(arrival)) settle(nodes.get(arrival));
         layer.draw();
       }
       let aiDraft = false;
       function select(id) {
+        editor.hidden = true;
+        placement = null;
+        editing = false;
         selected = id || null;
         reveal(false);
         $("menu").open = false;
@@ -1237,19 +1680,8 @@
         if (board.cards.length >= 100)
           return announce("Save this board and start another at 100 cards.");
         if (!text.trim()) return announce("Write a thought before adding it.");
-        let x = current() ? current().x + 330 : 0,
-          y = current()?.y || 0;
-        while (
-          board.cards.some(
-            (c) => Math.abs(x - c.x) < W + 12 && Math.abs(y - c.y) < H + 12,
-          )
-        ) {
-          y += 195;
-          if (!current() && y >= 585) {
-            x += 284;
-            y = 0;
-          }
-        }
+        const placed = placement;
+        const { x, y } = freeSpot(placed);
         snapshot();
         board.cards.push({
           id: uid(),
@@ -1261,11 +1693,23 @@
           ai,
           source: ai ? "AI" : "Author",
         });
+        editor.hidden = true;
+        placement = null;
+        selected = null;
+        editing = false;
         draft.value = "";
         reveal(false);
         aiDraft = false;
         draw(board.cards.at(-1).id);
-        fit();
+        if (
+          !placed ||
+          (x + W) * stage.scaleX() + stage.x() > stage.width() ||
+          (y + H) * stage.scaleX() + stage.y() > stage.height() ||
+          x * stage.scaleX() + stage.x() < 0 ||
+          y * stage.scaleX() + stage.y() < 0
+        )
+          fit();
+        else manualView = true;
         suggest();
         announce(ai ? "AI suggestion added." : "Card added.");
       }
@@ -1333,9 +1777,9 @@
             : [...ideas, ...matches];
         display(base);
         $("source").textContent = config.suggestions.length
-          ? "AI ideas & component matches · ↑ ↓ to browse · Enter to add"
+          ? "AI ideas · ↑ ↓ to browse · Enter to add"
           : "Local library · No AI suggestions loaded";
-        if (!$("live").checked) return;
+        if (!$("live").checked || editor.hidden) return;
         $("source").textContent = "AI · Waiting for a pause…";
         timer = setTimeout(async () => {
           if (pending) {
@@ -1387,12 +1831,16 @@
         if (!draft.value) aiDraft = false;
         suggest();
       };
-      $("kind").onchange = $("live").onchange = $("refresh").onclick = suggest;
+      $("kind").onchange = () => {
+        editor.style.setProperty("--paint", colors[$("kind").value]);
+        suggest();
+      };
+      $("live").onchange = $("refresh").onclick = suggest;
       draft.onkeydown = (e) => {
         if (e.isComposing) return;
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
-          $("add").click();
+          $(editing ? "edit" : "add").click();
           return;
         }
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -1400,6 +1848,11 @@
           reveal(true);
         }
         if (e.key === "Escape") {
+          e.stopPropagation();
+          if ($("results").hidden) {
+            select(null);
+            return;
+          }
           request++;
           $("source").textContent = "Suggestions dismissed";
           clearTimeout(timer);
@@ -1450,12 +1903,11 @@
             text: draft.value.trim(),
             edited: true,
           });
-          draw();
-          suggest();
+          select(null);
         }
       };
       $("new").onclick = () => select(null);
-      $("list").onchange = (e) => select(e.target.value);
+      $("list").onchange = (e) => editNote(e.target.value);
       $("remove").onclick = () => {
         snapshot();
         board.cards = board.cards.filter((c) => c.id !== selected);
@@ -1473,7 +1925,16 @@
       $("minus").onclick = () => zoom(0.87);
       $("fit").onclick = fit;
       stage.on("click tap", (e) => {
-        if (e.target === stage) select(null);
+        if (e.target !== stage) return;
+        if (!editor.hidden) {
+          select(null);
+          return;
+        }
+        const point = stage.getRelativePointerPosition();
+        openNote("Idea", {
+          x: Math.round(point.x - W / 2),
+          y: Math.round(point.y - H / 2),
+        });
       });
       $("save").onclick = () => {
         const url = URL.createObjectURL(
