@@ -7,7 +7,7 @@
   <a href="examples/workspace/">Read a sample PR</a>
 </p>
 
-[![Five interactive cards on the Pied Piper website. Choose Plan, Explore, Build, Review or Explain.](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
+[![Five illustrated cards above a mountain valley on the Pied Piper website. Choose Plan, Explore, Build, Review or Explain.](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
 
 **Your API change looks safe. An unchanged client still retries a rejected save.** That retry could overwrite a teammate’s work.
 

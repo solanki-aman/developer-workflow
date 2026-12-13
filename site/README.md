@@ -1,6 +1,6 @@
 # Pied Piper on GitHub Pages
 
-The homepage uses the same fonts, color tokens, and generated line art as the canvas. JavaScript and CSS are local. The sample canvas runs offline and uses the same generator as the plugin. The site uses the public demo data and never reads a visitor’s repository. Installation commands only run when a visitor runs them.
+The homepage uses the same fonts, color tokens, and illustrated cards and scenery as the canvas. JavaScript and CSS are local. The sample canvas runs offline and uses the same generator as the plugin. The site uses the public demo data and never reads a visitor’s repository. Installation commands only run when a visitor runs them.
 
 ## Preview from the repository root
 
@@ -17,7 +17,7 @@ The published site is a static snapshot. Publish only the contents of the verifi
 
 ## Design references
 
-These are visual references. The implementation uses original SVG, CSS and JavaScript.
+The canvas and site bundle [beUI confetti](https://beui.dev/r/confetti.json) compiled to browser JavaScript ([MIT notice](../plugins/pied-piper/skills/team-desk/lab/press/beui-MIT.txt)). The latency chart adapts the polygon geometry and animation of [EvilCharts’ isometric bar chart](https://github.com/legions-developer/evilcharts/blob/main/src/registry/blocks/recharts/b-isometric-bar-chart.tsx) to browser SVG ([MIT notice](evilcharts-MIT.txt)). The other references informed original artwork and interactions.
 
 | Reference | Application |
 | --- | --- |

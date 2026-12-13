@@ -3,21 +3,21 @@
 <desc id="desc">Question the ticket. Amend the plan when needed. Build with the team, test connected repositories and return to implementation if evidence is missing. Otherwise draft the PR for human review.</desc>
 <defs>
  <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d4e8de" opacity=".15"/></pattern>
- <marker id="end" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#d6fa70"/></marker>
- <g id="card"><rect width="232" height="140" rx="18"/><rect x="6" y="6" width="220" height="128" fill="none" stroke="#112a28" stroke-opacity=".26" rx="13"/></g>
- <style>text{font-family:Arial,sans-serif;fill:#112a28;font-size:18px}.label{font:700 14px monospace;letter-spacing:1px}.heading{font-size:24px;font-weight:700;letter-spacing:-.6px}.caption{font-size:18px;fill:#f8f7ef}.path{fill:none;stroke:#d6fa70;stroke-width:2.3;marker-end:url(#end)}.loop{stroke-dasharray:6 5;animation:move 8s linear infinite}@keyframes move{to{stroke-dashoffset:-110}}@media(prefers-reduced-motion:reduce){.loop{animation:none}}</style>
+ <marker id="end" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#bcf6a0"/></marker>
+ <g id="card"><rect width="232" height="140" rx="18"/><rect x="6" y="6" width="220" height="128" fill="none" stroke="#284982" stroke-opacity=".26" rx="13"/></g>
+ <style>text{font-family:Arial,sans-serif;fill:#284982;font-size:18px}.label{font:700 14px monospace;letter-spacing:1px}.heading{font-size:24px;font-weight:700;letter-spacing:-.6px}.caption{font-size:18px;fill:#f8f7ef}.path{fill:none;stroke:#bcf6a0;stroke-width:2.3;marker-end:url(#end)}.loop{stroke-dasharray:6 5;animation:move 8s linear infinite}@keyframes move{to{stroke-dashoffset:-110}}@media(prefers-reduced-motion:reduce){.loop{animation:none}}</style>
 </defs>
-<rect width="1120" height="436" rx="26" fill="#112a28"/><rect width="1120" height="436" rx="26" fill="url(#dots)"/>
-<text class="label" x="37" y="45" style="fill:#d6fa70">PIED PIPER / FEATURE WORKFLOW</text>
+<rect width="1120" height="436" rx="26" fill="#284982"/><rect width="1120" height="436" rx="26" fill="url(#dots)"/>
+<text class="label" x="37" y="45" style="fill:#bcf6a0">PIED PIPER / FEATURE WORKFLOW</text>
 <text class="caption" x="1080" text-anchor="end" y="45">You choose the plan and approve the PR.</text>
 <g class="path">
 <path d="M270 188H306"/><path d="M540 188H576"/><path d="M810 188H846"/>
 <path class="loop" d="M154 258V307Q154 327 174 327H404Q424 327 424 307V260"/>
 <path class="loop" d="M694 258V353Q694 374 673 374H450Q424 374 424 350V335"/>
 </g>
-<g transform="translate(38 118)"><use href="#card" fill="#c6b5ff"/><text x="19" y="30" class="label">01 / CHALLENGE</text><text x="19" y="68" class="heading">Read the ticket</text><text x="19" y="98">Is this the right fix</text><text x="19" y="120">for the user?</text></g>
-<g transform="translate(308 118)"><use href="#card" fill="#d6fa70"/><text x="19" y="30" class="label">02 / BUILD</text><text x="19" y="68" class="heading">Try the plan</text><text x="19" y="98">Sketch alternatives.</text><text x="19" y="120">Coordinate edits.</text></g>
-<g transform="translate(578 118)"><use href="#card" fill="#ffa991"/><text x="19" y="30" class="label">03 / CHECK</text><text x="19" y="68" class="heading">Trace the change</text><text x="19" y="98">Do the API and its</text><text x="19" y="120">callers still agree?</text></g>
+<g transform="translate(38 118)"><use href="#card" fill="#c8bfff"/><text x="19" y="30" class="label">01 / CHALLENGE</text><text x="19" y="68" class="heading">Read the ticket</text><text x="19" y="98">Is this the right fix</text><text x="19" y="120">for the user?</text></g>
+<g transform="translate(308 118)"><use href="#card" fill="#bcf6a0"/><text x="19" y="30" class="label">02 / BUILD</text><text x="19" y="68" class="heading">Try the plan</text><text x="19" y="98">Sketch alternatives.</text><text x="19" y="120">Coordinate edits.</text></g>
+<g transform="translate(578 118)"><use href="#card" fill="#ffbba5"/><text x="19" y="30" class="label">03 / CHECK</text><text x="19" y="68" class="heading">Trace the change</text><text x="19" y="98">Do the API and its</text><text x="19" y="120">callers still agree?</text></g>
 <g transform="translate(848 118)"><use href="#card" fill="#fffefa"/><text x="19" y="30" class="label">04 / EXPLAIN</text><text x="19" y="68" class="heading">Draft the PR</text><text x="19" y="98">Show the evidence</text><text x="19" y="120">and remaining risks.</text></g>
 <text x="284" y="96" text-anchor="middle" class="caption">Plan agreed</text><text x="823" y="96" text-anchor="middle" class="caption">Checks pass</text>
 <text x="289" y="306" text-anchor="middle" class="caption">Disagree? Record why.</text>

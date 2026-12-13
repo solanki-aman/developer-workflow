@@ -6,7 +6,7 @@ root=site.parent
 desk=root/'plugins/pied-piper/skills/team-desk'
 out=Path(sys.argv[1])
 out.mkdir(parents=True,exist_ok=False)
-for name in ('site.js','site.css','index.html'):
+for name in ('site.js','site.css','index.html','evilcharts-MIT.txt'):
     shutil.copy(site/name,out/name)
 shutil.copytree(desk/'lab/press',out/'press')
 for name in ('team-pulse','reviewer','review-context','debate'):

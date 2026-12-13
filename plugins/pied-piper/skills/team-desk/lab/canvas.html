@@ -495,55 +495,6 @@
         }
       }
       @media (prefers-reduced-motion: no-preference) {
-        #staff path {
-          stroke-dasharray: 1;
-          animation: unspool 1.1s cubic-bezier(0.25, 0.7, 0.23, 1) var(--beat)
-            backwards;
-        }
-        @keyframes unspool {
-          from {
-            stroke-dashoffset: var(--start, 1);
-          }
-          to {
-            stroke-dashoffset: 0;
-          }
-        }
-        .plane {
-          animation: fly 1.45s cubic-bezier(0.24, 0.55, 0.2, 1) both;
-        }
-        @keyframes fly {
-          0% {
-            opacity: 0;
-            transform: translate(26px, 35px) rotate(-35deg) scale(0.24);
-          }
-          32% {
-            opacity: 1;
-            transform: translate(66px, 1px) rotate(-31deg) scale(0.73);
-          }
-          57% {
-            transform: translate(97px, -57px) rotate(5deg) scale(0.92);
-          }
-          78% {
-            transform: translate(121px, -42px) rotate(20deg) scale(1.02);
-          }
-          100% {
-            transform: translate(114px, -38px) rotate(14deg);
-          }
-        }
-        .spark {
-          transform-box: fill-box;
-          transform-origin: center;
-          animation: spin 0.78s 0.55s cubic-bezier(0.23, 0.88, 0.27, 1.36)
-            backwards;
-        }
-        @keyframes spin {
-          from {
-            transform: scale(0.01) rotate(-115deg);
-          }
-          to {
-            transform: scale(1) rotate(0deg);
-          }
-        }
         .seed {
           animation: float-in 0.58s 0.35s cubic-bezier(0.23, 0.9, 0.26, 1.2)
             backwards;
@@ -931,7 +882,7 @@
         color: var(--ink);
       }
       #deck {
-        height: clamp(108px, 17vh, 150px);
+        height: clamp(125px, 21vh, 185px);
       }
       #deck button.print {
         padding: 16px;
@@ -1031,7 +982,119 @@
           transform: none;
         }
         #deck {
-          height: 105px;
+          height: 147px;
+        }
+      }
+    </style>
+    <style>
+      main:has(#empty:not([hidden])) {
+        background: linear-gradient(#dbf2ff 0%, #f1f9ff 44%, #fffaf2 80%);
+      }
+      main:has(#empty:not([hidden])):before {
+        opacity: 0.28;
+      }
+      header {
+        background: transparent;
+        border-bottom: 0;
+      }
+      .piper {
+        border-radius: 11px;
+      }
+      #vista {
+        width: 100%;
+        height: 100%;
+        inset: 0;
+      }
+      #vista .landscape {
+        width: 100%;
+        height: 100%;
+      }
+      .art {
+        background: transparent;
+        mix-blend-mode: normal;
+        max-height: 405px;
+      }
+      .art .hero {
+        height: 86%;
+        clip-path: circle(44%);
+        mix-blend-mode: multiply;
+      }
+      .sunrise {
+        height: 79%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: linear-gradient(#ffdf88, #fffad6 83%);
+        box-shadow:
+          0 0 0 14px #fff8dc85,
+          0 0 0 28px #fff8dc63;
+      }
+      #empty .seed.left {
+        background: #fff9da;
+        left: 24%;
+        top: 43%;
+        --tilt: -7deg;
+      }
+      #empty .seed.right {
+        background: #f2e7ff;
+        left: 76%;
+        top: 56%;
+        --tilt: 7deg;
+      }
+      #empty .seed {
+        box-shadow:
+          0 6px 0 #b3c3e551,
+          0 19px 25px #3551a51a;
+        border-radius: 19px;
+        padding: 22px;
+        font-weight: 650;
+      }
+      #empty .seed b {
+        color: #44569c;
+      }
+      #empty h2 i {
+        color: var(--forest);
+      }
+      #empty h2 i:after {
+        border-color: #ffad64;
+      }
+      #deck button.print {
+        height: 216px;
+        gap: 4px;
+        color: #213c71;
+      }
+      #deck button.print .etch {
+        top: 30%;
+        width: 72%;
+        right: 14%;
+      }
+      #deck button.print:hover,
+      #deck button.print:focus-visible {
+        transform: translateY(-72px) rotate(0);
+      }
+      #stats,
+      #title,
+      #start {
+        color: #354f7c;
+      }
+      @media (max-width: 900px) {
+        #vista {
+          width: 140%;
+          left: -20%;
+        }
+        .sunrise {
+          max-height: 60vw;
+        }
+        .art .hero {
+          max-height: 65vw;
+        }
+      }
+      @media (max-width: 760px) {
+        #deck button.print:hover,
+        #deck button.print:focus-visible {
+          transform: none;
+        }
+        #deck button.print .etch {
+          top: 28%;
         }
       }
     </style>
@@ -1077,58 +1140,9 @@
         <div id="stats"></div>
         <div id="empty">
           <div class="art">
-            <svg
-              class="music"
-              viewBox="0 0 1280 340"
-              aria-hidden="true"
-              preserveAspectRatio="none"
-            >
-              <g
-                id="staff"
-                stroke-width="1.4"
-                fill="none"
-                stroke-linecap="round"
-              ></g>
-            </svg>
+            <div id="vista" aria-hidden="true"></div>
+            <div class="sunrise"></div>
             <img class="hero" data-piper alt="Pied Piper working on a laptop" />
-            <svg class="accents" viewBox="-230 -162 460 324" aria-hidden="true">
-              <path
-                d="M-142 -106Q-140 -78 -111 -76Q-140 -75 -142 -44Q-145 -75 -174 -76Q-145 -79 -142 -106"
-                fill="#161f18"
-              />
-              <path
-                d="M-103 -125v27m-14-14h27"
-                stroke="#05824a"
-                stroke-linecap="round"
-                stroke-width="5"
-              />
-              <g
-                transform="translate(148 61) rotate(-13)"
-                stroke-width="9"
-                stroke="#781e3b"
-              >
-                <path
-                  class="spark"
-                  d="M0 -29V29M-29 0H29M-21 -21L21 21M-21 21L21 -21"
-                />
-              </g>
-              <g
-                class="plane"
-                transform="translate(114 -38) rotate(14)"
-                fill="none"
-                stroke="#182717"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path fill="#bbebd6" d="M0 0L61 -35L42 20L25 6L13 19L15 1Z" />
-                <path d="M13 19L21 3L61 -35L15 1M21 3L25 6" />
-                <path
-                  stroke-dasharray="4 6"
-                  d="M4 13Q-26 55 -34 14Q-35 -7 -14 7T-39 44"
-                />
-              </g>
-            </svg>
             <button class="seed print left" hidden></button
             ><button class="seed print right" hidden></button>
           </div>
@@ -1207,31 +1221,7 @@
       favicon.rel = "icon";
       favicon.href = logo;
       document.head.append(favicon);
-      for (let i = 0; i < 16; i++) {
-        const line = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "path",
-        );
-        const a = i / 15;
-        line.setAttribute(
-          "d",
-          `M-20 ${90 + a * 166} C140 ${460 - 215 * a} 235 ${-130 + 295 * a} 398 ${157 + 40 * a} S500 ${241 + 30 * a} 557 198 M733 171 C800 ${222 + 130 * a} 847 ${75 + 104 * a} 941 ${134 + 49 * a} S1153 ${340 - 208 * a} 1300 ${68 + 180 * a}`,
-        );
-        line.setAttribute(
-          "stroke",
-          i < 6 ? "#112647" : i < 11 ? "#00734e" : "#781e3b",
-        );
-        line.setAttribute("opacity", ".68");
-        const [left, right] = line.getAttribute("d").split(" M");
-        line.setAttribute("d", left);
-        line.setAttribute("pathLength", "1");
-        line.style.setProperty("--beat", i * 18 + "ms");
-        const other = line.cloneNode(false);
-        other.setAttribute("d", "M" + right);
-
-        $("staff").append(line, other);
-        line.style.setProperty("--start", "-1");
-      }
+      $("vista").append(landscape());
       const starters = config.suggestions.filter((s) => s.text.length <= 76);
       document.querySelectorAll(".seed").forEach((button, index) => {
         const item = starters[index];
@@ -1248,16 +1238,15 @@
         };
       });
       const colors = {
-        Idea: "#d6fa70",
-        Question: "#c6b5ff",
-        Comment: "#ffa991",
-        Text: "#fffefa",
-        Component: "#202f55",
-        API: "#702641",
-        Decision: "#005444",
+        Idea: "#c0f39c",
+        Question: "#c8bfff",
+        Comment: "#ffbba5",
+        Text: "#fffaf2",
+        Component: "#9bdcfa",
+        API: "#ffb8d6",
+        Decision: "#ffe78b",
       };
-      const ink = (k) =>
-        ["Decision", "API", "Component"].includes(k) ? "#fffefa" : "#112a28";
+      const ink = () => "#213c71";
       const editor = $("editor");
       let placement = null,
         editing = false,
@@ -1269,7 +1258,11 @@
         button.className = "print";
         mark.textContent = "0" + (index + 1);
         mark.setAttribute("aria-hidden", "true");
-        button.append(mark, document.createTextNode(kind), engraving(index));
+        button.append(
+          mark,
+          document.createTextNode(kind),
+          engraving([2, 1, 4, 0, 3, 5, 6][index]),
+        );
         button.dataset.kind = kind;
         button.style.cssText =
           "--paint:" +
@@ -1854,6 +1847,13 @@
         reveal(false);
         aiDraft = false;
         draw(board.cards.at(-1).id);
+        if (kind === "Decision")
+          beUI.confetti({
+            origin: $("paper"),
+            count: 44,
+            power: 0.72,
+            colors: ["#007557", "#8e78ee", "#ff8568", "#ffca52"],
+          });
         if (
           !placed ||
           (x + W) * stage.scaleX() + stage.x() > stage.width() ||

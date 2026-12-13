@@ -12,7 +12,7 @@ const cases = [
   ],
   [
     "Explore",
-    "forest",
+    "sky",
     "Give the user a way out.",
     "Compare “Save a copy” with “Reload latest.” Sketch both paths, label AI suggestions and decide which one protects the draft.",
     "Open a Pied Piper canvas. Sketch two recovery flows for a rejected save and identify the existing components we can reuse.",
@@ -39,7 +39,7 @@ const cases = [
   ],
   [
     "Explain",
-    "navy",
+    "sun",
     "Make the decision reviewable.",
     "Give the reviewer a failing example, a request and response, and the order of events. Say what remains untested. You decide when to publish.",
     "Use Pied Piper to draft a private PR for the stale-save fix. Include the sequence diagram, proof that newer edits survive and the rollback risk.",
@@ -56,6 +56,37 @@ function button(parent, label, action) {
   $(parent).append(el);
   return el;
 }
+// Polygon geometry adapted from EvilCharts b-isometric-bar-chart.tsx (evilcharts-MIT.txt).
+function latencyChart() {
+  const DX = 20,
+    DY = 10,
+    DIRECTION = "right";
+  function bar(bx, bh, label, front, side, top, index) {
+    const by = 181 - bh,
+      bw = 84;
+
+    const dx = DIRECTION === "left" ? -DX : DX;
+    const sideX = DIRECTION === "left" ? bx : bx + bw;
+    const topPoints = `${bx},${by} ${bx + bw},${by} ${bx + bw + dx},${by - DY} ${bx + dx},${by - DY}`;
+    const sidePoints = `${sideX},${by} ${sideX + dx},${by - DY} ${sideX + dx},${by + bh - DY} ${sideX},${by + bh}`;
+
+    return `<g stroke="#304980" stroke-width="1.6" stroke-linejoin="round" class="iso" style="animation-delay:${index * 0.08}s">
+ <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${front}"/>
+ <polygon points="${topPoints}" fill="${top}"/><polygon points="${sidePoints}" fill="${side}"/></g>
+ <g text-anchor="middle" fill="#213c71" font-size="18" font-weight="700"><text x="${bx + 52}" y="${by - 20}">${bh} ms</text><text x="${bx + 52}" y="210">${label}</text></g>`;
+  }
+  return `<svg viewBox="0 0 400 225" role="img" aria-label="Before 82 ms. After 134 ms.">
+ <path stroke="#c1cee8" stroke-dasharray="4 5" d="M10 61H390M10 101H390M10 141H390M10 181H390"/>
+ ${bar(58, 82, "Before", "#85dcc1", "#51afaa", "#c1f4da", 0)}${bar(237, 134, "After", "#ffad92", "#d97571", "#ffdab3", 1)}</svg>`;
+}
+const sky = document.querySelector(".screen");
+sky.append(landscape());
+const hero = document.querySelector(".hero");
+hero.onpointermove = (e) => {
+  if (reduced.matches || e.pointerType === "touch") return;
+  sky.style.setProperty("--pan", (e.clientX / innerWidth - 0.5) * 32 + "px");
+};
+hero.onpointerleave = () => sky.style.setProperty("--pan", "0px");
 let current = 0;
 cases.forEach(([label, tone], i) => {
   const pick = button("fan", "", () => {
@@ -69,7 +100,7 @@ cases.forEach(([label, tone], i) => {
     "--paint:var(--" +
     tone +
     ");--pen:" +
-    ([1, 4].includes(i) ? "#fffefa" : "var(--ink)") +
+    "var(--ink)" +
     ";--n:" +
     n +
     ";--d:" +
@@ -119,7 +150,9 @@ function show(i) {
     $("figure").append(shot);
   } else {
     $("figure").innerHTML =
-      '<div class="trace"><span class="key">Demo data · p95 latency</span><h3>Save took 52 ms longer</h3>Before<div class="meter"><i style="--end:45%"></i>82 ms</div>After<div class="meter"><i style="--end:74%"></i>134 ms</div><p>Which call added time to the save path? Check the trace before assigning a cause.</p></div>';
+      '<div class="trace"><span class="key">Demo data · p95 latency</span><h3>Save took 52 ms longer</h3>' +
+      latencyChart() +
+      "<p>Which call added time to the save path? Check the trace before assigning a cause.</p></div>";
   }
   const link = document.createElement("a");
   link.href = [
@@ -158,6 +191,13 @@ async function copy(el) {
   try {
     await navigator.clipboard.writeText(el.textContent);
     $("status").textContent = "Copied ✓";
+    if (!reduced.matches)
+      beUI.confetti({
+        origin: el === $("code") ? $("copyCode") : $("try"),
+        count: 34,
+        power: 0.75,
+        colors: ["#008057", "#ff815d", "#a78ef7", "#ffc148"],
+      });
   } catch {
     const r = document.createRange();
     r.selectNodeContents(el);

@@ -288,7 +288,8 @@ def build(args):
             name = family + ".woff2"
             css = css.replace(name, "data:font/woff2;base64," + base64.b64encode((press / name).read_bytes()).decode("ascii"))
             notice += "\n" + (press / (family + "-OFL.txt")).read_text()
-        source = source.replace("<!--press-->", "<style>" + css + "</style><script>" + (press / "press.js").read_text() + "</script>")
+        notice += "\n" + (press / "beui-MIT.txt").read_text()
+        source = source.replace("<!--press-->", "<style>" + css + "</style><script>" + (press / "press.js").read_text() + (press / "confetti.js").read_text() + "</script>")
         icon = ROOT.parents[1] / ".claude-plugin/icon.png"
         source = source.replace("<!--piper-->", base64.b64encode(icon.read_bytes()).decode("ascii"))
     page = (
