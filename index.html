@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Pied Piper helps developers plan features, trace changes across repositories and explain a pull request in their coding agent."
+    />
+    <meta name="theme-color" content="#f8f7ef" />
+    <title>Pied Piper — One feature. Every repo.</title>
+    <link rel="icon" href="piper.png" />
+    <link rel="stylesheet" href="press/press.css" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="press/press.js"></script>
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="#top"
+        ><img src="piper.png" width="54" height="54" alt="" />Pied Piper</a
+      >
+      <nav>
+        <a href="#story">How it works</a
+        ><a href="canvas.html" target="_blank" rel="noopener">Playground ↗</a
+        ><a href="https://github.com/solanki-aman/developer-workflow"
+          >GitHub ↗</a
+        >
+      </nav>
+      <a class="pill" href="#install">Install <span>↓</span></a>
+    </header>
+    <main id="top">
+      <section class="hero">
+        <div class="screen" aria-hidden="true"></div>
+        <p class="eyebrow">
+          <span class="light"></span> Developer workflow plugin
+        </p>
+        <h1 class="pressTitle">One feature. <i>Every repo.</i></h1>
+        <p class="lead">
+          Plan with your team, catch what breaks across repositories and write a
+          PR people can follow. All inside your coding agent.
+        </p>
+        <div class="buttons">
+          <a class="pill" href="#install">Get Pied Piper <span>↓</span></a
+          ><a
+            class="pill pale"
+            href="canvas.html"
+            target="_blank"
+            rel="noopener"
+            >Try the canvas <span>↗</span></a
+          >
+        </div>
+        <div
+          id="fan"
+          role="group"
+          aria-label="Pick a card to explore a sample workflow"
+        ></div>
+        <div class="legend">Pick a card to explore the workflow</div>
+      </section>
+      <section id="story">
+        <div class="inner">
+          <div class="bar">
+            <p class="eyebrow">
+              Field notes &nbsp; / &nbsp; CAN-203 &nbsp; · &nbsp; Sample
+            </p>
+            <div class="stepper">
+              <button id="prev" aria-label="Previous step">←</button
+              ><span id="count"></span
+              ><button id="next" aria-label="Next step">→</button>
+            </div>
+          </div>
+          <div id="case">
+            <div id="copy" aria-live="polite">
+              <h2 id="caseTitle"></h2>
+              <p id="intro"></p>
+              <blockquote id="prompt"></blockquote>
+              <button class="pill" id="try">Copy prompt</button>
+            </div>
+            <div id="figure"></div>
+          </div>
+          <div id="steps" role="group" aria-label="Feature stages"></div>
+        </div>
+      </section>
+      <section id="install" class="inner">
+        <p class="eyebrow"><span class="light"></span> Installation</p>
+        <h2 class="pressTitle">Choose your <i>workspace.</i></h2>
+        <p>
+          Use the model you already work with. Pick a client to see its setup.
+        </p>
+        <div id="clients" role="group" aria-label="Installation options"></div>
+        <div class="guide">
+          <div>
+            <h3 id="tool"></h3>
+            <p id="instruction"></p>
+            <a id="docs"></a>
+          </div>
+          <div class="snippet">
+            <pre><code id="code"></code></pre>
+            <button id="copyCode" class="pill">Copy commands</button>
+          </div>
+        </div>
+        <p class="note">
+          Review the
+          <a
+            href="https://github.com/solanki-aman/developer-workflow/tree/main/plugins/pied-piper"
+            >plugin source</a
+          >
+          before installing. Local tools use Python 3.10+. The interactive
+          canvas requires a one-time npm setup. Team imports depend on admin
+          access.
+        </p>
+        <details>
+          <summary>What do I ask first?</summary>
+          <p>
+            Open a new session and ask “Use Pied Piper Team Desk to run the
+            sample. Which check failed, who else is editing the file, and what
+            should I do next?” In Claude Code with mods enabled, try
+            <code>/piper demo</code>.
+          </p>
+        </details>
+        <details>
+          <summary>What leaves my machine?</summary>
+          <p>
+            The playground uses sample prompts. Your board stays in this browser
+            tab until you save it. The installed plugin works in your chosen
+            agent, whose own data settings apply. You decide what to share. The
+            local live suggestion bridge and shared channels are optional.
+          </p>
+        </details>
+        <details>
+          <summary>Can I use it without installing a plugin?</summary>
+          <p>
+            Yes.
+            <a href="canvas.html" target="_blank" rel="noopener"
+              >Open a blank canvas</a
+            >
+            or follow the
+            <a href="https://github.com/solanki-aman/developer-workflow#install"
+              >local demo instructions</a
+            >
+            to explore a sample review from a clone.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <a class="logo" href="#top"
+        ><img src="piper.png" width="54" height="54" alt="" />Pied Piper</a
+      ><a href="https://github.com/solanki-aman/developer-workflow#install"
+        >Setup guide</a
+      ><a href="https://github.com/solanki-aman/developer-workflow/issues"
+        >Feedback ↗</a
+      >
+    </footer>
+    <div id="status" role="status"></div>
+  </body>
+</html>

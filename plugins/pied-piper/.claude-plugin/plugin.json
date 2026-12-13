@@ -1,9 +1,0 @@
-{
-  "name": "pied-piper",
-  "version": "0.9.0",
-  "description": "Plan features, see team activity, review related repositories and draft PRs inside your coding agent.",
-  "author": {
-    "name": "Pied Piper"
-  },
-  "hooks": "./claude/hooks.json"
-}
