@@ -1,6 +1,6 @@
 # Start with a task and an API trace
 
-Research owns the question. Engineering verifies which states are possible. Design explores different ways to complete the task. The developer and researcher decide together which outcome the evidence supports.
+Start independently or [read a developer handoff](handoff.md). Research owns the question. Engineering verifies which states are possible. Design explores different ways to complete the task. The developer and researcher decide together which outcome the evidence supports.
 
 ```mermaid
 flowchart TD

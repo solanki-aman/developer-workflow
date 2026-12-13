@@ -84,6 +84,18 @@ The [rollout check](plugins/pied-piper/skills/team-desk/practice.md) compares a 
 python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-piper/skills/team-desk/assets/incidents.json
 ```
 
+## Hand a feature to design
+
+[Read a complete example](examples/handoff/) · [Developer export and designer intake](plugins/pied-piper/skills/team-desk/handoff.md)
+
+| Who | Ask Pied Piper |
+| --- | --- |
+| Developer | “Prepare a design handoff for FIN-204. Trace the UI, API and agent. Include reusable components, response examples, event order and open decisions.” |
+| Designer | “Read this handoff. What can I change, which states does the API support and what should I test with users?” |
+| Researcher | “Attach this handoff to my existing study. Keep my research question.” |
+
+The developer gets a readable `README.md` and portable `handoff.json`. The designer can read the Markdown without an installation or checkout. Room intake is optional. Nothing is shared automatically.
+
 ## Design from API evidence
 
 Ask **“Open a UX research room for CAN-203. Compare inline recovery with a version comparison. Which actions can the API actually support?”**

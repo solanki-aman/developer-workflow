@@ -1,6 +1,6 @@
 """Local, named research sessions. No network or repository writes."""
 
-import argparse, json, os, re, sqlite3, sys
+import argparse, json, os, re, sqlite3, sys, runpy, hashlib
 from pathlib import Path
 
 states = "loading partial success empty conflict denied error cancelled".split()
@@ -53,7 +53,8 @@ def validate(events, schema):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
-        "action", choices=["create", "capture", "option", "observe", "choose", "show"]
+        "action",
+        choices=["create", "attach", "capture", "option", "observe", "choose", "show"],
     )
     p.add_argument("room")
     p.add_argument("--home", type=Path, default=Path.home() / ".pied-piper")
@@ -61,7 +62,24 @@ def main():
     p.add_argument("--text")
     p.add_argument("--option", type=int)
     p.add_argument("--schema", type=Path)
+    p.add_argument(
+        "--handoff",
+        type=Path,
+        help="Optional reviewed handoff.json for create or attach",
+    )
     args = p.parse_args()
+    brief = None
+    if args.action == "attach" and not args.handoff:
+        p.error("Specify --handoff FILE")
+    if args.handoff:
+        if args.action not in ("create", "attach"):
+            p.error("Only create or attach accepts a handoff")
+        helpers = runpy.run_path(str(Path(__file__).with_name("handoff.py")))
+        data = helpers["validate"](helpers["load"](args.handoff))
+        digest = hashlib.sha256(helpers["dump"](data).encode()).hexdigest()[:12]
+        brief = "Developer input · " + digest + "\n" + helpers["render"](data)
+        if not args.text:
+            args.text = data["task"]
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", args.room):
         p.error("Use a short room key")
     if not args.user.strip() or not args.user.isprintable() or len(args.user) > 80:
@@ -80,12 +98,23 @@ def main():
         if bool(rows) == (args.action == "create"):
             p.error("Create a new room or select an existing room")
         options = [text for kind, _, text in rows if kind == "option"]
+        if brief and any(kind == "handoff" and body == brief for kind, _, body in rows):
+            p.error("This handoff is already attached")
+        if args.action == "attach":
+            db.execute(
+                "INSERT INTO entries VALUES (?,?,?,?)",
+                (args.room, "handoff", args.user, brief),
+            )
+            print(args.room, "attached", digest)
+            return
         if args.action == "show":
             print("#", args.room)
             observed = {}
             n = 0
             for kind, user, text in rows:
-                if kind == "capture":
+                if kind == "handoff":
+                    print(text)
+                elif kind == "capture":
                     for event in json.loads(text):
                         observed.setdefault(event["operation"], set()).add(
                             event["state"]
@@ -112,7 +141,7 @@ def main():
                         text,
                     )
             if not observed:
-                print("No API evidence yet.")
+                print("No independent room capture yet.")
             for op, seen in observed.items():
                 print(
                     "Unobserved for",
@@ -152,12 +181,17 @@ def main():
             "INSERT INTO entries VALUES (?,?,?,?)",
             (args.room, args.action, args.user, text),
         )
+        if brief:
+            db.execute(
+                "INSERT INTO entries VALUES (?,?,?,?)",
+                (args.room, "handoff", args.user, brief),
+            )
         print(args.room, args.action, "recorded")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, TypeError, OSError, sqlite3.Error) as e:
+    except (ValueError, TypeError, OSError, sqlite3.Error, RecursionError) as e:
         print("Unable to record research:", e, file=sys.stderr)
         sys.exit(2)
