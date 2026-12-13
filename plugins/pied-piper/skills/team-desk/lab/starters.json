@@ -1,0 +1,8 @@
+[
+  {"kind":"Idea","text":"Sketch the simplest version that works with the existing API."},
+  {"kind":"Question","text":"What would convince us to choose the other approach?"},
+  {"kind":"Comment","text":"Check whether a slow first event changes the order people see."},
+  {"kind":"Text","text":"Still working. You can keep reading the results above."},
+  {"kind":"Question","text":"What should happen if the last step fails?"},
+  {"kind":"Comment","text":"Compare the first visible result with the screen reader announcement."}
+]

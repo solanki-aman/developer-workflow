@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data: blob:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Pied Piper · Canvas</title>
+    <!--styles-->
+    <style>
+      header {
+        padding: 13px 22px;
+        background: white;
+        border-bottom: 1px solid #d4dcda;
+        justify-content: space-between;
+      }
+      header > div:first-child {
+        flex: 1;
+        min-width: 220px;
+      }
+      #title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 60vw;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 325px;
+        flex: 1;
+        min-height: 0;
+      }
+      #paper {
+        position: relative;
+        min-width: 0;
+        overflow: hidden;
+        background: radial-gradient(#c9d6d3 1px, transparent 1px) 0 0/20px 20px;
+      }
+      #area {
+        position: absolute;
+        inset: 0;
+      }
+      .toolbar {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        border: 1px solid #d8dfdf;
+        background: #fff;
+        padding: 5px;
+        border-radius: 13px;
+        box-shadow: 0 4px 10px #172e3110;
+      }
+      .toolbar button {
+        border: none;
+      }
+      aside {
+        padding: 22px 18px;
+        border-left: 1px solid #d3dcda;
+        background: white;
+        overflow: auto;
+      }
+      aside > * {
+        margin-bottom: 12px;
+      }
+      textarea,
+      #list,
+      #kind {
+        width: 100%;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 88px;
+      }
+      label {
+        font-weight: 600;
+        font-size: 13px;
+        display: block;
+      }
+      #choices button {
+        width: 100%;
+        text-align: left;
+        margin-bottom: 6px;
+        font-weight: 450;
+        overflow-wrap: anywhere;
+      }
+      #choices button.active {
+        border-color: #246abe;
+        background: #edf5ff;
+      }
+      .tag {
+        display: inline-block;
+        border-radius: 5px;
+        padding: 2px 7px;
+        margin-right: 6px;
+        font-weight: bold;
+        font-size: 11px;
+        color: #593da2;
+        background: #eee8ff;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid #dbe2e1;
+        margin: 18px 0;
+      }
+      #message {
+        min-height: 20px;
+        color: #106354;
+        font-size: 13px;
+      }
+      #outline {
+        padding-left: 18px;
+        overflow-wrap: anywhere;
+      }
+      #outline button {
+        font-weight: 400;
+        text-align: left;
+        max-width: 100%;
+        margin-bottom: 5px;
+      }
+      #outline li {
+        margin-bottom: 10px;
+      }
+      #link {
+        max-width: 100%;
+      }
+      @media (max-width: 760px) {
+        body {
+          height: auto;
+        }
+        main {
+          display: block;
+        }
+        #paper {
+          height: 50dvh;
+        }
+        header {
+          padding: 10px;
+        }
+        #title {
+          max-width: 90vw;
+        }
+        aside {
+          border-top: 1px solid #d3dcda;
+        }
+        .toolbar {
+          gap: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="row">
+      <div>
+        <p class="brand">Pied Piper / Canvas</p>
+        <h1 id="title"></h1>
+      </div>
+      <div class="row">
+        <button id="load">Open board</button
+        ><input id="file" type="file" accept=".json" hidden /><button id="png">
+          PNG</button
+        ><button id="save" class="primary">Save board</button>
+      </div>
+    </header>
+    <main>
+      <section id="paper" aria-label="Brainstorm canvas">
+        <div id="area" aria-hidden="true"></div>
+        <div class="toolbar row">
+          <button id="minus" aria-label="Zoom out">−</button
+          ><small id="zoom"></small
+          ><button id="plus" aria-label="Zoom in">+</button
+          ><button id="fit">Fit</button><button id="undo">Undo</button>
+        </div>
+      </section>
+      <aside>
+        <h2>Add to the board</h2>
+        <label
+          >Card type<select id="kind">
+            <option>Idea</option>
+            <option>Question</option>
+            <option>Comment</option>
+            <option>Component</option>
+            <option>Text</option>
+            <option>API</option>
+            <option>Decision</option>
+          </select></label
+        >
+        <label
+          >Draft<textarea
+            id="draft"
+            placeholder="What if we…"
+            maxlength="850"
+            aria-controls="choices"
+          ></textarea>
+        </label>
+        <div class="row">
+          <button class="primary" id="add">Add card</button
+          ><button id="edit" disabled>Update selected</button>
+        </div>
+        <p class="muted" id="hint">
+          Select a card to connect new ideas. Drag to move.
+        </p>
+        <hr />
+        <div class="row">
+          <h2>Suggestions</h2>
+          <button id="refresh">Refresh</button>
+        </div>
+        <label id="switch" hidden
+          ><input type="checkbox" id="live" /> Live AI · Send draft, selected
+          card, recent cards and component names to local model</label
+        >
+        <p class="muted" id="source"></p>
+        <div id="choices"></div>
+        <p class="muted">↓ ↑ to browse · Enter to add · Esc to dismiss</p>
+        <div id="message" role="status"></div>
+        <hr />
+        <label>Selected card<select id="list"></select></label>
+        <div class="row">
+          <button id="new">Deselect</button><button id="remove">Delete</button>
+        </div>
+        <details>
+          <summary>Board outline</summary>
+          <ol id="outline"></ol>
+        </details>
+        <p class="muted">
+          Save a JSON copy to continue or hand off. Edits stay in memory until
+          saved.
+        </p>
+        <details>
+          <summary>Open-source notices</summary>
+          <pre><!--notices--></pre>
+        </details>
+      </aside>
+    </main>
+    <!--config--><!--libraries-->
+    <script>
+      const $ = (id) => document.getElementById(id),
+        area = $("area"),
+        draft = $("draft");
+      const colors = {
+        Idea: "#fff1bd",
+        Question: "#d9e9ff",
+        Text: "#ffffff",
+        Comment: "#ffe2cd",
+        API: "#d0f1e7",
+        Component: "#e7e0ff",
+        Decision: "#dafaed",
+      };
+      const uid = () => crypto.randomUUID(),
+        historyStack = [];
+      let board = {
+        version: 1,
+        title: config.title,
+        cards: config.cards.map(([kind, text], i) => ({
+          id: uid(),
+          kind,
+          text,
+          source: "Context",
+          ai: false,
+          x: (i % 3) * 284,
+          y: Math.floor(i / 3) * 200,
+          parent: null,
+        })),
+      };
+      let selected = null,
+        dirty = false,
+        active = -1,
+        choices = [],
+        timer,
+        request = 0,
+        pending = false,
+        again = false;
+      const stage = new Konva.Stage({
+        container: area,
+        draggable: true,
+        width: area.clientWidth,
+        height: area.clientHeight,
+      });
+      const layer = new Konva.Layer();
+      stage.add(layer);
+      const W = 254,
+        H = 160,
+        token = location.hash.slice(1);
+      $("switch").hidden = !(token && location.hostname === "127.0.0.1");
+      const current = () => board.cards.find((c) => c.id === selected);
+      const announce = (text) => ($("message").textContent = text);
+      function snapshot() {
+        historyStack.push(structuredClone(board));
+        if (historyStack.length > 35) historyStack.shift();
+        dirty = true;
+      }
+      function saveURL(url, name) {
+        const a = document.createElement("a");
+        a.download = name;
+        a.href = url;
+        a.click();
+      }
+      function badge(c) {
+        return (
+          (c.ai ? "AI · " : "") +
+          c.kind +
+          (c.source === "Context" ? " · Context" : "") +
+          (c.edited ? " · edited" : "")
+        );
+      }
+      function draw() {
+        layer.destroyChildren();
+        $("title").textContent = board.title;
+        $("list").replaceChildren(new Option("None", ""));
+        $("outline").replaceChildren();
+        const nodes = new Map(),
+          edges = [];
+        for (const c of board.cards) {
+          const group = new Konva.Group({ x: c.x, y: c.y, draggable: true });
+          nodes.set(c.id, group);
+          group.add(
+            new Konva.Rect({
+              width: W,
+              height: H,
+              cornerRadius: 16,
+              fill: colors[c.kind],
+              stroke: selected === c.id ? "#126456" : "#253d421f",
+              strokeWidth: selected === c.id ? 3 : 1,
+              shadowColor: "#17322d",
+              shadowOffsetY: 4,
+              shadowOpacity: 0.09,
+              shadowBlur: 9,
+            }),
+          );
+          group.add(
+            new Konva.Text({
+              x: 17,
+              y: 16,
+              width: 224,
+              text: badge(c).toUpperCase(),
+              fontStyle: "bold",
+              fontFamily: "Arial",
+              fontSize: 12,
+              fill: c.ai ? "#56308e" : "#345350",
+            }),
+          );
+          group.add(
+            new Konva.Text({
+              x: 17,
+              y: 42,
+              width: 221,
+              height: 102,
+              fontFamily: "Arial",
+              fontSize: 16,
+              lineHeight: 1.25,
+              text: c.text,
+              ellipsis: true,
+              fill: "#182e32",
+            }),
+          );
+          group.on("click tap", () => select(c.id));
+          group.on("dragmove", () => edges.forEach((e) => e()));
+          group.on("dragend", () => {
+            snapshot();
+            c.x = Math.round(group.x());
+            c.y = Math.round(group.y());
+            $("undo").disabled = false;
+          });
+          layer.add(group);
+          $("list").add(
+            new Option(badge(c) + " · " + c.text.slice(0, 45), c.id),
+          );
+          const li = document.createElement("li"),
+            btn = document.createElement("button");
+          btn.textContent = badge(c) + " · " + c.text;
+          btn.onclick = () => select(c.id);
+          li.append(btn);
+          if (c.parent)
+            li.append(
+              "Linked from card " +
+                (board.cards.findIndex((n) => n.id === c.parent) + 1),
+            );
+          $("outline").append(li);
+        }
+        for (const c of board.cards.filter((c) => c.parent)) {
+          const arrow = new Konva.Arrow({
+            stroke: "#466763",
+            fill: "#466763",
+            strokeWidth: 2,
+            pointerWidth: 9,
+            pointerLength: 10,
+            listening: false,
+          });
+          layer.add(arrow);
+          arrow.moveToBottom();
+          const align = () => {
+            let a = nodes.get(c.parent),
+              b = nodes.get(c.id),
+              dx = b.x() - a.x(),
+              dy = b.y() - a.y(),
+              t = 0.5 / Math.max(Math.abs(dx) / W, Math.abs(dy) / H, 0.001);
+            arrow.points([
+              a.x() + W / 2,
+              a.y() + H / 2,
+              b.x() + W / 2 - dx * t,
+              b.y() + H / 2 - dy * t,
+            ]);
+          };
+          edges.push(align);
+          align();
+        }
+        $("list").value = selected || "";
+        $("undo").disabled = !historyStack.length;
+        $("edit").disabled = $("remove").disabled = !current();
+        $("hint").textContent = current()
+          ? "New cards link to the selected card. Update replaces its text."
+          : "Select a card to connect new ideas. Drag to move.";
+        layer.draw();
+      }
+      let aiDraft = false;
+      function select(id) {
+        selected = id || null;
+        draft.value = current()?.text || "";
+        aiDraft = !!current()?.ai;
+        $("kind").value = current()?.kind || "Idea";
+        draw();
+        suggest();
+      }
+      function bounds() {
+        const xs = board.cards.map((c) => c.x),
+          ys = board.cards.map((c) => c.y);
+        if (!xs.length) return { x: 0, y: 0, w: W, h: H };
+        return {
+          x: Math.min(...xs),
+          y: Math.min(...ys),
+          w: Math.max(...xs) - Math.min(...xs) + W,
+          h: Math.max(...ys) - Math.min(...ys) + H,
+        };
+      }
+      function scale(k, x, y) {
+        stage.scale({ x: k, y: k });
+        stage.position({ x, y });
+        $("zoom").textContent = Math.round(k * 100) + "%";
+        stage.batchDraw();
+      }
+      function fit() {
+        const b = bounds(),
+          k = Math.min(
+            1,
+            (stage.width() - 40) / b.w,
+            (stage.height() - 96) / b.h,
+          );
+        scale(
+          k,
+          (stage.width() - b.w * k) / 2 - b.x * k,
+          (stage.height() - 54 - b.h * k) / 2 - b.y * k,
+        );
+      }
+      function zoom(f) {
+        const x = stage.width() / 2,
+          y = stage.height() / 2,
+          k = Math.min(3, Math.max(0.025, stage.scaleX() * f)),
+          r = k / stage.scaleX();
+        scale(k, x - (x - stage.x()) * r, y - (y - stage.y()) * r);
+      }
+      function add(kind, text, ai = false) {
+        if (board.cards.length >= 100)
+          return announce("Save this board and start another at 100 cards.");
+        if (!text.trim()) return announce("Write a thought before adding it.");
+        let x = current() ? current().x + 284 : 0,
+          y = current()?.y || 0;
+        while (
+          board.cards.some(
+            (c) => Math.abs(x - c.x) < W + 12 && Math.abs(y - c.y) < H + 12,
+          )
+        ) {
+          y += 195;
+          if (!current() && y >= 585) {
+            x += 284;
+            y = 0;
+          }
+        }
+        snapshot();
+        board.cards.push({
+          id: uid(),
+          parent: selected,
+          x,
+          y,
+          kind,
+          text: text.trim(),
+          ai,
+          source: ai ? "AI" : "Author",
+        });
+        draft.value = "";
+        aiDraft = false;
+        draw();
+        fit();
+        suggest();
+        announce(ai ? "AI suggestion added." : "Card added.");
+      }
+      function display(rows) {
+        active = -1;
+        choices = rows.slice(0, 6);
+        $("choices").replaceChildren();
+        for (const r of choices) {
+          const b = document.createElement("button"),
+            label = document.createElement("span");
+          label.className = "tag";
+          label.textContent = r.ai ? "AI · " + r.kind : "Library · Component";
+          b.append(label, document.createTextNode(r.text));
+          b.onclick = () => add(r.kind, r.text, r.ai);
+          $("choices").append(b);
+        }
+      }
+      function suggest() {
+        const id = ++request;
+        clearTimeout(timer);
+        const query =
+          draft.value === current()?.text
+            ? ""
+            : draft.value.trim().toLowerCase();
+        const words = query.split(/\s+/).filter(Boolean);
+        const library = config.components
+          .filter((n) => words.every((w) => n.toLowerCase().includes(w)))
+          .slice(0, 3)
+          .map((text) => ({ text, kind: "Component", ai: false }));
+        const context = [
+          current()?.text || "",
+          ...board.cards.slice(-4).map((c) => c.text),
+        ]
+          .join(" ")
+          .toLowerCase()
+          .split(/[^a-z0-9]+/)
+          .filter((w) => w.length > 4);
+        const ideas = config.suggestions
+          .filter((r) => !board.cards.some((c) => c.text === r.text))
+          .map((r) => {
+            const haystack = (r.kind + " " + r.text).toLowerCase();
+            const hits = words.filter((w) => haystack.includes(w)).length;
+            return {
+              ...r,
+              ai: true,
+              hits,
+              rank:
+                hits * 10 +
+                context.filter((w) => haystack.includes(w)).length +
+                (r.kind === $("kind").value ? 2 : 0),
+            };
+          })
+          .filter((r) => !words.length || r.hits)
+          .sort((a, b) => b.rank - a.rank)
+          .slice(0, 3);
+        const matches = library.filter(
+          (r) => !ideas.some((i) => i.text === r.text),
+        );
+        const base =
+          $("kind").value === "Component"
+            ? [...matches, ...ideas]
+            : [...ideas, ...matches];
+        display(base);
+        $("source").textContent = config.suggestions.length
+          ? "AI · Prepared ideas and component matches"
+          : "Local library · No AI suggestions loaded";
+        if (!$("live").checked) return;
+        $("source").textContent = "AI · Waiting for a pause…";
+        timer = setTimeout(async () => {
+          if (pending) {
+            again = true;
+            return;
+          }
+          pending = true;
+          $("source").textContent = "AI · Thinking locally…";
+          try {
+            const response = await fetch("/ideas", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Board": token },
+              body: JSON.stringify({
+                kind: $("kind").value,
+                draft: draft.value,
+                selected: current()?.text || "",
+                cards: board.cards
+                  .slice(-8)
+                  .map((c) => [c.kind, c.text.slice(0, 300)]),
+              }),
+            });
+            if (!response.ok) throw Error();
+            const rows = await response.json();
+            if (id === request && active < 0) {
+              display([
+                ...rows.map((r) => ({ ...r, ai: true })),
+                ...base.filter((b) => !rows.some((r) => r.text === b.text)),
+              ]);
+              $("source").textContent = "AI · Local model suggestions";
+            }
+          } catch {
+            if (id === request)
+              $("source").textContent =
+                "AI unavailable · You can keep working.";
+          } finally {
+            pending = false;
+            if (again) {
+              again = false;
+              if (id !== request && $("live").checked) suggest();
+            }
+          }
+        }, 650);
+      }
+      draft.oninput = () => {
+        if (!draft.value) aiDraft = false;
+        suggest();
+      };
+      $("kind").onchange = $("live").onchange = $("refresh").onclick = suggest;
+      draft.onkeydown = (e) => {
+        if (e.isComposing) return;
+        if (e.key === "Escape") {
+          request++;
+          $("source").textContent = "Suggestions dismissed";
+          clearTimeout(timer);
+          again = false;
+          display([]);
+          return;
+        }
+        if (!choices.length) return;
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          active =
+            active < 0
+              ? e.key === "ArrowDown"
+                ? 0
+                : choices.length - 1
+              : (active + (e.key === "ArrowDown" ? 1 : -1) + choices.length) %
+                choices.length;
+          [...$("choices").children].forEach((b, i) =>
+            b.classList.toggle("active", i === active),
+          );
+          announce((choices[active].ai ? "AI · " : "") + choices[active].text);
+        }
+        if (e.key === "Enter" && active >= 0 && !e.shiftKey) {
+          e.preventDefault();
+          $("choices").children[active].click();
+        }
+      };
+      $("add").onclick = () => add($("kind").value, draft.value, aiDraft);
+      $("edit").onclick = () => {
+        if (current() && draft.value.trim()) {
+          snapshot();
+          Object.assign(current(), {
+            kind: $("kind").value,
+            text: draft.value.trim(),
+            edited: true,
+          });
+          draw();
+          suggest();
+        }
+      };
+      $("new").onclick = () => select(null);
+      $("list").onchange = (e) => select(e.target.value);
+      $("remove").onclick = () => {
+        snapshot();
+        board.cards = board.cards.filter((c) => c.id !== selected);
+        for (const c of board.cards) if (c.parent === selected) c.parent = null;
+        select(null);
+      };
+      $("undo").onclick = () => {
+        if (historyStack.length) {
+          board = historyStack.pop();
+          select(null);
+          fit();
+        }
+      };
+      $("plus").onclick = () => zoom(1.15);
+      $("minus").onclick = () => zoom(0.87);
+      $("fit").onclick = fit;
+      stage.on("click tap", (e) => {
+        if (e.target === stage) select(null);
+      });
+      $("save").onclick = () => {
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(board, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        saveURL(url, "pied-piper.board.json");
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        dirty = false;
+        announce("Editable board exported.");
+      };
+      $("png").onclick = () => {
+        const b = bounds(),
+          k = stage.scaleX();
+        saveURL(
+          stage.toDataURL({
+            x: stage.x() + (b.x - 18) * k,
+            y: stage.y() + (b.y - 18) * k,
+            width: (b.w + 36) * k,
+            height: (b.h + 36) * k,
+            pixelRatio: Math.min(2, 3600 / Math.max(b.w, b.h)) / k,
+          }),
+          "brainstorm.png",
+        );
+      };
+      $("load").onclick = () => $("file").click();
+      $("file").onchange = async (e) => {
+        try {
+          const f = e.target.files[0];
+          if (!f || f.size > 500000) throw Error();
+          const obj = JSON.parse(await f.text()),
+            ids = new Set();
+          if (
+            obj.version !== 1 ||
+            typeof obj.title !== "string" ||
+            obj.title.length > 160 ||
+            !Array.isArray(obj.cards) ||
+            obj.cards.length > 100
+          )
+            throw Error();
+          const cards = obj.cards.map(
+            ({ id, parent, x, y, kind, text, ai, source, edited }) => {
+              if (
+                typeof id !== "string" ||
+                !id ||
+                ids.has(id) ||
+                (parent !== null && !ids.has(parent)) ||
+                ![x, y].every(
+                  (n) => Number.isFinite(n) && Math.abs(n) < 50000,
+                ) ||
+                !Object.hasOwn(colors, kind) ||
+                typeof kind !== "string" ||
+                typeof text !== "string" ||
+                text.length > 850 ||
+                typeof ai !== "boolean" ||
+                !["Author", "AI", "Context"].includes(source) ||
+                ai !== (source === "AI")
+              )
+                throw Error();
+              ids.add(id);
+              return {
+                id,
+                parent,
+                x,
+                y,
+                kind,
+                text,
+                ai,
+                source,
+                edited: !!edited,
+              };
+            },
+          );
+          if (dirty && !confirm("Replace unsaved work with this board?"))
+            return;
+          $("live").checked = false;
+          historyStack.length = 0;
+          board = { version: 1, title: obj.title, cards };
+          dirty = false;
+          select(null);
+          fit();
+          announce("Board opened. Live AI is off.");
+        } catch {
+          announce("Could not open this board.");
+        } finally {
+          e.target.value = "";
+        }
+      };
+      window.addEventListener("beforeunload", (e) => {
+        if (dirty) {
+          e.preventDefault();
+          e.returnValue = true;
+        }
+      });
+      new ResizeObserver(() => {
+        stage.size({ width: area.clientWidth, height: area.clientHeight });
+        fit();
+      }).observe(area);
+      draw();
+      fit();
+      suggest();
+    </script>
+  </body>
+</html>

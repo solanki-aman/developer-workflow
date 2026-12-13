@@ -1,9 +1,11 @@
 ---
 name: team-desk
-description: Use Pied Piper for design handoff export and intake, UX research, API traces, incident replay, rollout checks, Team Pulse, the feature board, shared conversations, cross-repo review context, Git history, dependency impact, reuse, performance, coaching and checkpoints.
+description: Use Pied Piper for canvas brainstorming, AI typeahead, first-action studies, design handoff export and intake, UX research, API traces, incident replay, rollout checks, Team Pulse, the feature board, shared conversations, cross-repo review context, Git history, dependency impact, reuse, performance, coaching and checkpoints.
 ---
 
 Apply the [engineering values](values.md). For ordered responses, trace API arrival through delivery, visible reveal and accessible reading order. Require evidence for a slow first block, updates and failure recovery. Flag any overtaking even if the final screen looks correct. Use the ordered-block gate when a trace is available. State missing evidence explicitly.
+
+For canvas brainstorming or participant studies follow the [canvas guide](lab.md). Launch the optional browser only on request. Resolve scripts/lab.py inside this installed skill. For a brainstorm, prepare a private temporary --suggestions JSON file from the agreed problem with alternative ideas, questions, comments, copy and exact known component names. Pass --components for the relevant components folder when available. Keep all generated content in labeled AI suggestions pending human acceptance. Never pass generated proposals off as context, observations or decisions. Only use --model on explicit request. Do not share boards, participant data or start a study without consent.
 
 Stay in the coding agent. Run the bundled [desk script](scripts/desk.py) with Python 3.10+ from the user's trusted workspace. Resolve SCRIPT to its absolute installed path. Keep the user's current working directory. Read the [event reference](reference.md) for fields, local journal and channel setup.
 

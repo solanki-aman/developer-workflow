@@ -1,0 +1,7 @@
+[
+  {"kind":"Comment","text":"What happens if a chart arrives before the explanation but finishes last?"},
+  {"kind":"Component","text":"VarianceChart"},
+  {"kind":"Text","text":"Preliminary figures. We’re still checking the final amount."},
+  {"kind":"Idea","text":"Keep a chart summary in place while rendering the full visualization."},
+  {"kind":"Question","text":"How will keyboard users know that a previous block changed?"}
+]

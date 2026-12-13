@@ -84,6 +84,16 @@ The [rollout check](plugins/pied-piper/skills/team-desk/practice.md) compares a 
 python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-piper/skills/team-desk/assets/incidents.json
 ```
 
+## Brainstorm on a canvas
+
+> Open a canvas for the streaming results flow. Suggest review comments, user-facing text and components from our UI repo.
+
+![Pied Piper showing a connected brainstorm with AI suggestions and an edited AI comment](examples/research/canvas.png)
+
+Type in the draft, browse with ↑ and ↓, then press Enter to add one suggestion. AI labels stay on accepted cards through edits and exports. Direct component matches have a Library label. Share editable JSON with a teammate or export a PNG for review.
+
+Try the [canvas guide](plugins/pied-piper/skills/team-desk/lab.md) for offline suggestions and opt-in local generation. Run a [first-action study](examples/research/README.md#test-a-first-action) to compare alternatives with participants.
+
 ## Hand a feature to design
 
 [Read a complete example](examples/handoff/) · [Developer export and designer intake](plugins/pied-piper/skills/team-desk/handoff.md)

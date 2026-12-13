@@ -1,0 +1,12 @@
+{
+  "name": "pied-piper-research",
+  "version": "0.8.0",
+  "private": true,
+  "dependencies": {
+    "@jspsych/plugin-html-button-response": "2.1.0",
+    "@jspsych/plugin-survey-likert": "2.2.0",
+    "axe-core": "4.14.1",
+    "jspsych": "8.5.0",
+    "konva": "10.14.0"
+  }
+}
