@@ -5,3 +5,4 @@ release/
 .venv/
 .DS_Store
 *.local.json
+release-web/

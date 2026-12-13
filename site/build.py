@@ -1,0 +1,21 @@
+"""Build a static Pages directory from reviewed files and a standalone sample canvas."""
+from pathlib import Path
+import shutil,subprocess,sys,base64
+site=Path(__file__).resolve().parent
+root=site.parent
+desk=root/'plugins/pied-piper/skills/team-desk'
+out=Path(sys.argv[1])
+out.mkdir(parents=True,exist_ok=False)
+for name in ('site.js','site.css','index.html'):
+    shutil.copy(site/name,out/name)
+shutil.copytree(desk/'lab/press',out/'press')
+for name in ('team-pulse','reviewer','review-context','debate'):
+    shutil.copy(root/f'assets/claude-code/{name}.png',out)
+shutil.copy(root/'examples/research/canvas-branches.png',out)
+logo=out/'piper.png'
+shutil.copy(root/'assets/pied-piper.png',logo)
+canvas=out/'canvas.html'
+subprocess.run([sys.executable,'-I',str(desk/'scripts/lab.py'),'canvas','--out',str(canvas)],check=True)
+html=canvas.read_text().replace('data:image/png;base64,'+base64.b64encode(logo.read_bytes()).decode(),'piper.png').replace('img-src data:',"img-src 'self' data:")
+canvas.write_text(html)
+(out/'.nojekyll').touch()

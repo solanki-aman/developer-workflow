@@ -1,25 +1,50 @@
-<img src="assets/pied-piper.png" width="100" align="right" alt="Pied Piper with a laptop">
+<h1 align="center">Pied Piper</h1>
+<p align="center"><strong>One feature. Every repo.</strong></p>
+<p align="center">
+  <a href="https://solanki-aman.github.io/developer-workflow/">Explore the website</a> ·
+  <a href="https://solanki-aman.github.io/developer-workflow/canvas.html">Try the canvas</a> ·
+  <a href="#install">Install</a> ·
+  <a href="examples/workspace/">Read a sample PR</a>
+</p>
 
-# Pied Piper
+[![Five interactive cards on the Pied Piper website. Choose Plan, Explore, Build, Review or Explain.](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
 
-Plan a feature, challenge a design and review changes across repositories **inside Claude Code, Codex or Cursor**. Pied Piper uses your coding agent’s model. No separate app or dashboard is required.
+**Your API change looks safe. An unchanged client still retries a rejected save.** That retry could overwrite a teammate’s work.
 
-[Install](#install) · [Claude Code screenshots](plugins/pied-piper/claude/) · [Example PR](examples/workspace/) · [PR template](plugins/pied-piper/skills/prepare-pr/assets/pull_request_template.md) · [More prompts](examples/prompts.md)
+Pied Piper helps you catch problems like this while you build. Give your coding agent the related checkouts and a goal. It helps you challenge the ticket, trace the change across repos, and draft a pull request that shows reviewers what to verify.
 
-## What needs my attention?
+- **Start with an idea.** Bring a sketch or a ticket. Compare alternatives on the [canvas](https://solanki-aman.github.io/developer-workflow/canvas.html) and record why you chose one.
+- **Work together.** See who’s editing the same files, reuse existing components and catch changes in latency or event order.
+- **Review the whole feature.** Follow contracts into unchanged callers. Give reviewers a sequence diagram, sample requests, screenshots and open risks.
 
-Two developers are editing the same save handler. A test fails when both tabs save at once. Team Pulse shows who to talk to and which decision is still open.
+![Workflow from ticket to review, including the paths for challenging the proposed solution and returning to implementation when evidence is missing](assets/workflow.svg)
 
-![Claude Code Team Pulse for CAN-203 showing Maya’s overlapping edit in api:save.py, a failed test and the suggested next step](assets/claude-code/team-pulse.png)
-
-*Claude Code · `/piper demo` · Fictional data from the bundled example.*
-
-| Your environment | First thing to try after installation |
-| --- | --- |
-| Claude Code with mods enabled | Type `/piper demo`. Switch between Team Pulse, Review, Board and Room in the terminal. |
-| Codex, Cursor or Claude Code chat | Ask **“Use Pied Piper Team Desk to run the demo. Show the failing check, who else is editing the file and what I should do next.”** |
+Pied Piper uses your coding agent’s model. You choose the plan and decide what to publish. The browser canvas is optional.
 
 ## Install
+
+[Choose your workspace on the website](https://solanki-aman.github.io/developer-workflow/#install) or run the commands for your CLI below. Review the [plugin source](plugins/pied-piper/) first. Local scripts require Python 3.10+.
+
+**Claude Code**
+
+```sh
+claude plugin marketplace add https://github.com/solanki-aman/developer-workflow.git &&
+claude plugin install pied-piper@pied-piper-tools
+```
+
+**Codex**
+
+```sh
+codex plugin marketplace add https://github.com/solanki-aman/developer-workflow.git &&
+codex plugin add pied-piper@pied-piper-tools
+```
+
+Start a new session and ask **“Run the Pied Piper demo. Which check failed and who else is working on the fix?”**
+
+**ChatGPT and Cursor** · Workspace admins can import the repository URL through [ChatGPT marketplace import](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github) or [Cursor team marketplaces](https://forum.cursor.com/t/cursor-2-6-team-marketplaces-for-plugins/153484). These paths depend on workspace settings and have not been tested in a managed workspace. Use a local agent for checkout-dependent checks and Claude Code for native terminal panes.
+
+<details>
+<summary>Build a local marketplace from a clone</summary>
 
 Use Python 3.10+ and the CLI for your chosen agent. From a fresh clone, build and verify the local marketplace.
 
@@ -40,6 +65,8 @@ Run the command for **one** client, then start a new session. Omit `--apply` to 
 
 Keep the marketplace directory in place. For upgrades, use a fresh clone or the same new `--out` path for build, check and install. If you installed the old standalone Review Lens, disable it before loading Pied Piper.
 
+</details>
+
 <details>
 <summary>Try the sample from a clone without installing a plugin</summary>
 
@@ -51,6 +78,19 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/desk.py --demo --view rev
 Both commands print local sample data and exit. No API key or gateway connection is needed. To try the native panes from a clone, run `claude --plugin-dir ./plugins/pied-piper` with mods enabled.
 
 </details>
+
+## What needs my attention?
+
+Two developers are editing the same save handler. A test fails when both tabs save at once. Team Pulse shows who to talk to and which decision is still open.
+
+![Claude Code Team Pulse for CAN-203 showing Maya’s overlapping edit in api:save.py, a failed test and the suggested next step](assets/claude-code/team-pulse.png)
+
+*Claude Code · `/piper demo` · Fictional data from the bundled example.*
+
+| Your environment | First thing to try after installation |
+| --- | --- |
+| Claude Code with mods enabled | Type `/piper demo`. Switch between Team Pulse, Review, Board and Room in the terminal. |
+| Codex, Cursor or Claude Code chat | Ask **“Use Pied Piper Team Desk to run the demo. Show the failing check, who else is editing the file and what I should do next.”** |
 
 ## Trace a change across repositories
 
@@ -92,7 +132,7 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-pi
 
 ![The green Pied Piper with a laptop between two AI prompts, above a fan of seven card types](examples/research/canvas-start.png)
 
-[Watch the opening animation](examples/research/canvas-motion.webp) · The canvas follows your reduced-motion setting.
+[Open the playground](https://solanki-aman.github.io/developer-workflow/canvas.html) · [Watch the opening animation](examples/research/canvas-motion.webp) · The canvas follows your reduced-motion setting.
 
 **Exploring an idea** · Click the **+** on a card to branch from it. Click the card itself to edit it. Here a question about late charts leads to a component choice and a copy experiment.
 
@@ -160,18 +200,6 @@ The board reads local records. [Connecting a shared channel](plugins/pied-piper/
 | [review-pr](plugins/pied-piper/skills/review-pr/) | “Which two files should I read first? What fails if we roll back only the API? Show evidence from each revision.” |
 | [prepare-pr](plugins/pied-piper/skills/prepare-pr/) | “Draft a PR with the decision, sequence diagram, sanitized request and responses, screenshots and remaining risk.” |
 
-```mermaid
-flowchart TD
-    T["Idea, diagram or ticket"] --> D{"Developer agrees?"}
-    D -->|Amend| O["Record override and reason"]
-    D -->|Yes| P["Plan and build"]
-    O --> P
-    P --> R["Check related repos"]
-    R --> Q{"Enough evidence?"}
-    Q -->|No| P
-    Q -->|Yes| A["Draft PR and request human review"]
-```
-
 Bring the ticket text, PR links or local worktrees to the session. The developer decides what to change and what to publish. There is no automatic Jira write, PR posting or commit attribution.
 
 ## Add optional tools
@@ -191,3 +219,5 @@ claude plugin test ./plugins/pied-piper
 ```
 
 The workflow tests use Python 3.10+ and Node 20+ for the event observer. For the optional browser test, install Playwright and Chromium with `python3 -m pip install playwright` and `python3 -m playwright install chromium`, then run `python3 ui/smoke.py` and `python3 ui/desk_smoke.py`.
+
+[Website source, design references and preview instructions](site/) · [Shared fonts and card artwork](plugins/pied-piper/skills/team-desk/lab/press/)

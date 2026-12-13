@@ -1,0 +1,55 @@
+"""Exercise the built site over localhost. Set CHROMIUM to select a browser."""
+import functools, http.server, os, pathlib, sys, threading
+from playwright.sync_api import sync_playwright,expect
+
+class Local(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*args):
+        pass
+
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Local,directory=sys.argv[1]))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url='http://127.0.0.1:'+str(server.server_port)
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+    for width,height in [(1400,910),(390,844),(320,715)]:
+        tab=browser.new_page(viewport=dict(width=width,height=height),reduced_motion='reduce',permissions=['clipboard-read','clipboard-write'])
+        errors=[]
+        tab.set_default_timeout(4500)
+        tab.on("pageerror",lambda e:errors.append(str(e)))
+        tab.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
+        tab.goto(url)
+        tab.evaluate('document.fonts.ready')
+        assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        if os.getenv("PP_SCREEN"):
+            tab.screenshot(path=os.environ['PP_SCREEN']+f'/home-{width}.png',full_page=True)
+        if os.getenv('AXE'):
+            tab.add_script_tag(path=os.environ['AXE'])
+            results=tab.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+            assert not results,results
+        for i in range(5):
+            tab.locator('#fan button').nth(i).click()
+            expect(tab.locator('#count')).to_contain_text(f'0{i+1} /')
+            tab.locator('#figure img').evaluate_all("imgs=>Promise.all(imgs.map(img=>img.decode()))")
+        tab.click('#next')
+        tab.click('#prev')
+        for i in range(4):
+            tab.locator('#clients button').nth(i).click()
+            tab.click('#copyCode')
+            assert tab.evaluate('navigator.clipboard.readText()')==tab.inner_text('#code')
+            assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        with tab.expect_popup() as demo:
+            tab.locator('.hero a[href="canvas.html"]').click()
+        board=demo.value
+        board.wait_for_load_state()
+        expect(board.locator('#deck button')).to_have_count(7)
+        assert board.locator(".hero").evaluate('img=>img.naturalWidth>0')
+        board.keyboard.press("n")
+        board.fill("#draft","My decision")
+        board.click("#add")
+        expect(board.locator('#list option').last).to_contain_text("My decision")
+        board.close()
+        assert not errors,errors
+        tab.close()
+        print('Passed',width)
+    browser.close()
+server.shutdown()

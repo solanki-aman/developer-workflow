@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data: blob:; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'"
     />
     <title>Pied Piper · Canvas</title>
     <!--styles-->
@@ -915,6 +915,126 @@
         }
       }
     </style>
+    <!--press-->
+    <style>
+      main,
+      body {
+        background: var(--paper);
+      }
+      header {
+        background: transparent;
+        border-bottom-color: var(--line);
+      }
+      #title,
+      #stats,
+      #start {
+        color: var(--ink);
+      }
+      #deck {
+        height: clamp(108px, 17vh, 150px);
+      }
+      #deck button.print {
+        padding: 16px;
+        border-radius: 16px;
+        gap: 7px;
+        height: 201px;
+        font:
+          700 15px DM,
+          Arial,
+          sans-serif;
+        box-shadow:
+          0 1px 2px #172b2624,
+          0 6px 24px #172b2617;
+      }
+      #deck button.print .etch {
+        position: absolute;
+        width: 85%;
+        top: 38%;
+        right: 2%;
+      }
+      #deck button.print:hover,
+      #deck button.print:focus-visible {
+        transform: translateY(-42px) rotate(0);
+        z-index: 3;
+      }
+      #deck b {
+        font: bold 14px monospace;
+      }
+      #deck b:after {
+        font-size: 19px;
+      }
+      header {
+        background: var(--paper);
+      }
+      #empty h2.pressTitle {
+        color: var(--ink);
+        font-size: clamp(43px, 6.5vw, 105px);
+      }
+      #empty h2 i:after {
+        border-color: var(--forest);
+        border-width: 2px;
+      }
+      #empty .seed {
+        position: absolute;
+        color: var(--ink);
+        font-family: DM, sans-serif;
+        letter-spacing: -0.4px;
+        padding: 19px;
+      }
+      #empty .seed.left {
+        background: var(--lime);
+      }
+      #empty .seed.right {
+        background: var(--grape);
+      }
+      #empty .seed b {
+        color: var(--ink);
+      }
+      #area.dragging {
+        outline: 2px dashed var(--forest);
+        outline-offset: -12px;
+        background: #d6fa7036;
+      }
+      #ghost {
+        pointer-events: none;
+        position: absolute;
+        z-index: 3;
+        width: 184px;
+        height: 112px;
+        display: grid;
+        place-items: center;
+        opacity: 0.9;
+        transform: translate(-50%, -50%) rotate(-5deg);
+        font-weight: 700;
+      }
+      #area.dragging ~ #empty {
+        opacity: 0.25;
+      }
+      #draft {
+        font:
+          550 18px/28px DM,
+          sans-serif;
+      }
+      #editor .sheet {
+        border-top-color: var(--ink);
+      }
+      @media (max-width: 760px) {
+        #deck button.print {
+          font-size: 12px;
+          padding: 12px 9px;
+        }
+        #deck button.print .etch {
+          top: 36%;
+        }
+        #deck button.print:hover,
+        #deck button.print:focus-visible {
+          transform: none;
+        }
+        #deck {
+          height: 105px;
+        }
+      }
+    </style>
   </head>
   <body>
     <main>
@@ -953,6 +1073,7 @@
       </header>
       <section id="paper" aria-label="Brainstorm canvas">
         <div id="area" aria-hidden="true"></div>
+        <div id="ghost" hidden class="print"></div>
         <div id="stats"></div>
         <div id="empty">
           <div class="art">
@@ -1008,10 +1129,10 @@
                 />
               </g>
             </svg>
-            <button class="seed left" hidden></button
-            ><button class="seed right" hidden></button>
+            <button class="seed print left" hidden></button
+            ><button class="seed print right" hidden></button>
           </div>
-          <h2>Think <i>out loud.</i></h2>
+          <h2 class="pressTitle">Think <i>out loud.</i></h2>
           <button id="start">
             Pick a card below or click anywhere to begin ↘
           </button>
@@ -1127,17 +1248,16 @@
         };
       });
       const colors = {
-        Idea: "#00694b",
-        Question: "#781e3b",
-        Comment: "#f6dce4",
-        Text: "#ffffff",
-        Component: "#112647",
-        API: "#d9e5f7",
-        Decision: "#c2ecd8",
+        Idea: "#d6fa70",
+        Question: "#c6b5ff",
+        Comment: "#ffa991",
+        Text: "#fffefa",
+        Component: "#202f55",
+        API: "#702641",
+        Decision: "#005444",
       };
-      const ink = (kind) =>
-        ["Idea", "Question", "Component"].includes(kind) ? "#fff" : "#112647";
-      const marks = ["✳", "?", "◌", "Aa", "◇", "{ }", "✓"];
+      const ink = (k) =>
+        ["Decision", "API", "Component"].includes(k) ? "#fffefa" : "#112a28";
       const editor = $("editor");
       let placement = null,
         editing = false,
@@ -1146,9 +1266,10 @@
         $("kind").add(new Option(kind, kind));
         const button = document.createElement("button"),
           mark = document.createElement("b");
-        mark.textContent = marks[index];
+        button.className = "print";
+        mark.textContent = "0" + (index + 1);
         mark.setAttribute("aria-hidden", "true");
-        button.append(mark, document.createTextNode(kind));
+        button.append(mark, document.createTextNode(kind), engraving(index));
         button.dataset.kind = kind;
         button.style.cssText =
           "--paint:" +
@@ -1162,29 +1283,48 @@
           "px";
         button.onclick = () => openNote(kind);
         button.draggable = true;
+        button.ondragend = clearDrop;
         button.ondragstart = (e) => {
+          $("ghost").textContent = kind;
+          $("ghost").style.cssText =
+            "--pen:" + ink(kind) + ";--paint:" + colors[kind];
+
           e.dataTransfer.setData("application/x-piper-card", kind);
           e.dataTransfer.effectAllowed = "copy";
         };
         $("deck").append(button);
       }
+      function clearDrop() {
+        area.classList.remove("dragging");
+        $("ghost").hidden = true;
+      }
+      function snapDrop(e) {
+        const b = area.getBoundingClientRect(),
+          k = stage.scaleX();
+        const snap = (n) => Math.round(n / 16) * 16;
+        return {
+          x: snap((e.clientX - b.left - stage.x()) / k - W / 2),
+          y: snap((e.clientY - b.top - stage.y()) / k - H / 2),
+        };
+      }
+      area.ondragleave = clearDrop;
       area.ondragover = (e) => {
-        if (e.dataTransfer.types.includes("application/x-piper-card"))
-          e.preventDefault();
+        if (!e.dataTransfer.types.includes("application/x-piper-card")) return;
+        e.preventDefault();
+        const point = snapDrop(e);
+        area.classList.add("dragging");
+        $("ghost").hidden = false;
+        $("ghost").style.left =
+          stage.x() + (point.x + W / 2) * stage.scaleX() + "px";
+        $("ghost").style.top =
+          stage.y() + (point.y + H / 2) * stage.scaleY() + "px";
       };
       area.ondrop = (e) => {
+        clearDrop();
         const kind = e.dataTransfer.getData("application/x-piper-card");
         if (!Object.hasOwn(colors, kind)) return;
         e.preventDefault();
-        const box = area.getBoundingClientRect();
-        openNote(kind, {
-          x: Math.round(
-            (e.clientX - box.left - stage.x()) / stage.scaleX() - W / 2,
-          ),
-          y: Math.round(
-            (e.clientY - box.top - stage.y()) / stage.scaleY() - H / 2,
-          ),
-        });
+        openNote(kind, snapDrop(e));
       };
       function freeSpot(placed) {
         let x = placed?.x ?? (current() ? current().x + 330 : 0),
@@ -1469,7 +1609,7 @@
             new Konva.Rect({
               width: W,
               height: H,
-              cornerRadius: 12,
+              cornerRadius: 17,
               fill: colors[c.kind],
               stroke: selected === c.id ? "#26231f" : "#1c1a171c",
               strokeWidth: selected === c.id ? 4 : 1,
@@ -1477,6 +1617,19 @@
               shadowOffsetY: 8,
               shadowOpacity: 0.09,
               shadowBlur: 16,
+            }),
+          );
+          group.add(
+            new Konva.Rect({
+              x: 6,
+              y: 6,
+              width: W - 12,
+              height: H - 12,
+              cornerRadius: 12,
+              stroke: ink(c.kind),
+              opacity: 0.22,
+              strokeWidth: 1,
+              listening: false,
             }),
           );
           group.add(
@@ -1497,7 +1650,7 @@
               y: 42,
               width: 221,
               height: 103,
-              fontFamily: "Arial",
+              fontFamily: "DM, Arial",
               fontSize: c.text.length < 65 ? 20 : 16,
               fontStyle: c.text.length < 65 ? "bold" : "normal",
               lineHeight: 1.25,
@@ -1533,7 +1686,7 @@
               y: -10,
               width: 20,
               fontSize: 19,
-              fontFamily: "Arial",
+              fontFamily: "DM, Arial",
               align: "center",
               fill: "#112647",
             }),
@@ -2035,6 +2188,7 @@
         stage.size({ width: area.clientWidth, height: area.clientHeight });
         if (!manualView) fit();
       }).observe(area);
+      document.fonts.ready.then(() => layer.batchDraw());
       draw();
       fit();
       suggest();
