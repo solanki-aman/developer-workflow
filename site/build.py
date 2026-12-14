@@ -8,6 +8,7 @@ out=Path(sys.argv[1])
 out.mkdir(parents=True,exist_ok=False)
 for name in ('site.js','site.css','index.html','evilcharts-MIT.txt'):
     shutil.copy(site/name,out/name)
+shutil.copy(root/'assets/islands.webp',out)
 shutil.copytree(desk/'lab/press',out/'press')
 for name in ('team-pulse','reviewer','review-context','debate'):
     shutil.copy(root/f'assets/claude-code/{name}.png',out)

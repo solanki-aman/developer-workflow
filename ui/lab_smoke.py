@@ -123,6 +123,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     tab.fill("#draft", "Check a delayed chart with a screen reader.")
     tab.click("#edit")
     tab.click('[data-kind="Component"]')
+    tab.select_option("#starters select", "ResultCard")
+    expect(tab.locator("#draft")).to_have_value("ResultCard")
     tab.fill("#draft", "result")
     expect(tab.locator("#choices")).to_contain_text("Library · Component")
     tab.locator("#choices button").first.click()

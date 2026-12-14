@@ -7,17 +7,27 @@
   <a href="examples/workspace/">Read a sample PR</a>
 </p>
 
-[![Five illustrated cards above a mountain valley on the Pied Piper website. Choose Plan, Explore, Build, Review or Explain.](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
+Pied Piper works inside **Claude Code, Codex and Cursor**. Bring a ticket, a sketch or a half-formed idea. Challenge the plan, build with teammates and follow the change into repos you didn’t touch.
 
-**Your API change looks safe. An unchanged client still retries a rejected save.** That retry could overwrite a teammate’s work.
+[![Pied Piper’s feature map. A treehouse studio for ideas, an observatory for cross-repo checks and a launchpad for review. Explore the interactive guide.](assets/islands.webp)](https://solanki-aman.github.io/developer-workflow/#features)
 
-Pied Piper helps you catch problems like this while you build. Give your coding agent the related checkouts and a goal. It helps you challenge the ticket, trace the change across repos, and draft a pull request that shows reviewers what to verify.
+| 01 · Shape the idea | 02 · Build together | 03 · Review and ship |
+| --- | --- | --- |
+| [Debate a ticket and override assumptions](#use-it-during-a-feature) | [Spot overlapping edits on Team Pulse](#what-needs-my-attention) | [Trace unchanged callers across repos](#trace-a-change-across-repositories) |
+| [Sketch options with AI-labeled cards](#brainstorm-on-a-canvas) | [Coordinate work on a board or in a room](#work-with-a-teammate) | [Check response order, latency and database calls](#preserve-the-order-people-experience) |
+| [Test a first click against API evidence](#design-from-api-evidence) | [Practice with questions based on your Git history](#learn-from-your-commits) | [Interrogate a PR or challenge your own diff](#use-it-during-a-feature) |
+| [Give design a handoff with real constraints](#hand-a-feature-to-design) | [Find reusable code and challenge duplicate flags](#decide-what-ships-together) | [Draft the PR, demo storyboard and slide brief](#add-optional-tools) |
 
-- **Start with an idea.** Bring a sketch or a ticket. Compare alternatives on the [canvas](https://solanki-aman.github.io/developer-workflow/canvas.html) and record why you chose one.
-- **Work together.** See who’s editing the same files, reuse existing components and catch changes in latency or event order.
-- **Review the whole feature.** Follow contracts into unchanged callers. Give reviewers a sequence diagram, sample requests, screenshots and open risks.
+**Try the two-tab save.** A teammate edits a title while your draft is still open. Does your next save protect their work? [Run the example](examples/conflict/) or [explore the five interactive cards](https://solanki-aman.github.io/developer-workflow/#story).
+
+<details>
+<summary>See the workflow from ticket to pull request</summary>
 
 ![Workflow from ticket to review, including the paths for challenging the proposed solution and returning to implementation when evidence is missing](assets/workflow.svg)
+
+[![Five interactive cards for Plan, Explore, Build, Review and Explain](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
+
+</details>
 
 Pied Piper uses your coding agent’s model. You choose the plan and decide what to publish. The browser canvas is optional.
 
@@ -94,7 +104,9 @@ Two developers are editing the same save handler. A test fails when both tabs sa
 
 ## Trace a change across repositories
 
-In the sample, retrying a rejected save can overwrite someone else’s edit. Run `/piper demo review` to see the failed check, a jump in p95 latency from 82 to 134 ms, and the callers that depend on the save handler.
+Run `/piper demo review`. In the [sample data](plugins/pied-piper/skills/team-desk/assets/sample.json), the server accepts a stale draft with HTTP 200 when it should return 412. An unchanged client could overwrite a teammate’s title.
+
+The same workload of 100 two-tab saves shows **63% higher p95 latency** (82 → 134 ms) and twice the database calls per request (1 → 2). The allowed increase was 5 ms. Investigate the extra call before blaming it for the slowdown. These are fictional measurements.
 
 ![Claude Code Review showing a latency regression, an unexpected response and the paths from the API to the client, agent and UI](assets/claude-code/review-context.png)
 
@@ -145,12 +157,18 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-pi
 
 </details>
 
+![Three open canvas cards showing a question, an API contract and a decision](examples/research/card-editors.webp)
+
+**Try a card**  [Idea](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Idea) · [Question](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Question) · [Comment](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Comment) · [Text](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Text) · [Component](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Component) · [API](https://solanki-aman.github.io/developer-workflow/canvas.html?card=API) · [Decision](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Decision)
+
+Each card opens with its own illustrated stamp. Try **Edge case** on a question, **Request** and **Response** on an API card, or **Tradeoff** on a decision. Insert a component from your linked library, turn text into a checklist, or add an observation to a comment. These shortcuts append lines without replacing your draft.
+
 Suggestions appear beside the open card. Browse with ↑ and ↓, then press Enter to add one suggestion. AI labels stay on accepted cards through edits and exports. Direct component matches have a Library label. Share editable JSON with a teammate or export a PNG for review.
 
 <details>
 <summary>See suggestions beside an open card</summary>
 
-![A lined card editor with AI and component suggestions](examples/research/canvas-editor.png)
+![An illustrated card editor with AI and component suggestions](examples/research/canvas-editor.png)
 
 </details>
 

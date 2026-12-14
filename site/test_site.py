@@ -26,6 +26,12 @@ with sync_playwright() as pw:
             tab.add_script_tag(path=os.environ['AXE'])
             results=tab.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
             assert not results,results
+        for i in range(3):
+            island=tab.locator('.feature-map button').nth(i)
+            island.click()
+            expect(island).to_have_attribute('aria-pressed','true')
+            expect(tab.locator('#stops a')).to_have_count(4)
+        expect(tab.locator('.samples a')).to_have_count(7)
         for i in range(5):
             tab.locator('#fan button').nth(i).click()
             expect(tab.locator('#count')).to_contain_text(f'0{i+1} /')
@@ -43,6 +49,17 @@ with sync_playwright() as pw:
         board.wait_for_load_state()
         expect(board.locator('#deck button')).to_have_count(7)
         assert board.locator(".hero").evaluate('img=>img.naturalWidth>0')
+        for i,kind in enumerate("Idea Question Comment Text Component API Decision".split()):
+            board.goto(url+'/' + tab.locator('.samples a').nth(i).get_attribute("href"))
+            expect(board.locator("#kind")).to_have_value(kind)
+            expect(board.locator("#stamp svg")).to_have_count(1)
+            board.fill("#draft","Keep my note")
+            board.locator("#starters button").last.click()
+            assert board.input_value("#draft").startswith("Keep my note\n")
+            assert board.locator("#editor").evaluate("""el=>el.querySelector(".sheet").scrollWidth<=el.clientWidth &&
+                el.querySelector("#results").getBoundingClientRect().right<=innerWidth &&
+                el.getBoundingClientRect().top>=document.querySelector('header').getBoundingClientRect().bottom""")
+            board.click("#new")
         board.keyboard.press("n")
         board.fill("#draft","My decision")
         board.click("#add")
