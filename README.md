@@ -9,7 +9,7 @@
 
 Pied Piper works inside **Claude Code, Codex and Cursor**. Bring a ticket, a sketch or a half-formed idea. Challenge the plan, build with teammates and follow the change into repos you didn’t touch.
 
-[![Pied Piper’s feature map. A treehouse studio for ideas, an observatory for cross-repo checks and a launchpad for review. Explore the interactive guide.](assets/islands.webp)](https://solanki-aman.github.io/developer-workflow/#features)
+[![Pied Piper traces a save from the API into the client, UI and agent](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
 
 | 01 · Shape the idea | 02 · Build together | 03 · Review and ship |
 | --- | --- | --- |
@@ -24,8 +24,6 @@ Pied Piper works inside **Claude Code, Codex and Cursor**. Bring a ticket, a ske
 <summary>See the workflow from ticket to pull request</summary>
 
 ![Workflow from ticket to review, including the paths for challenging the proposed solution and returning to implementation when evidence is missing](assets/workflow.svg)
-
-[![Five interactive cards for Plan, Explore, Build, Review and Explain](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
 
 </details>
 
@@ -142,9 +140,9 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-pi
 
 **Opening the canvas** · Pick a card from the deck, drag it where you want it, or click a blank spot and start writing. Press **N** for a new idea.
 
-![The green Pied Piper with a laptop between two AI prompts, above a fan of seven card types](examples/research/canvas-start.png)
+![The green Pied Piper with a laptop above two AI suggestions and a toolbar with seven card types](examples/research/canvas-start.png)
 
-[Open the playground](https://solanki-aman.github.io/developer-workflow/canvas.html) · [Watch the opening animation](examples/research/canvas-motion.webp) · The canvas follows your reduced-motion setting.
+[Open the playground](https://solanki-aman.github.io/developer-workflow/canvas.html) · [Watch a card take shape](examples/research/canvas-motion.webp) · The canvas follows your reduced-motion setting.
 
 **Exploring an idea** · Click the **+** on a card to branch from it. Click the card itself to edit it. Here a question about late charts leads to a component choice and a copy experiment.
 
@@ -161,14 +159,14 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-pi
 
 **Try a card**  [Idea](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Idea) · [Question](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Question) · [Comment](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Comment) · [Text](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Text) · [Component](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Component) · [API](https://solanki-aman.github.io/developer-workflow/canvas.html?card=API) · [Decision](https://solanki-aman.github.io/developer-workflow/canvas.html?card=Decision)
 
-Each card opens with its own illustrated stamp. Try **Edge case** on a question, **Request** and **Response** on an API card, or **Tradeoff** on a decision. Insert a component from your linked library, turn text into a checklist, or add an observation to a comment. These shortcuts append lines without replacing your draft.
+Each card opens with shortcuts for its type. Try **Edge case** on a question, **Request** and **Response** on an API card, or **Tradeoff** on a decision. Insert a component from your linked library, turn text into a checklist, or add an observation to a comment. These shortcuts append lines without replacing your draft.
 
 Suggestions appear beside the open card. Browse with ↑ and ↓, then press Enter to add one suggestion. AI labels stay on accepted cards through edits and exports. Direct component matches have a Library label. Share editable JSON with a teammate or export a PNG for review.
 
 <details>
 <summary>See suggestions beside an open card</summary>
 
-![An illustrated card editor with AI and component suggestions](examples/research/canvas-editor.png)
+![A card editor with AI and component suggestions](examples/research/canvas-editor.png)
 
 </details>
 

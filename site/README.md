@@ -1,6 +1,6 @@
 # Pied Piper on GitHub Pages
 
-The homepage uses the same fonts, color tokens, and illustrated cards and scenery as the canvas. JavaScript and CSS are local. The sample canvas runs offline and uses the same generator as the plugin. The site uses the public demo data and never reads a visitor’s repository. Installation commands only run when a visitor runs them.
+The homepage uses the same DM Sans typography, color tokens and line icons as the canvas. JavaScript and CSS are local. The sample canvas runs offline and uses the same generator as the plugin. The site uses the public demo data and never reads a visitor’s repository. Installation commands only run when a visitor runs them.
 
 ## Preview from the repository root
 
@@ -17,21 +17,11 @@ The published site is a static snapshot. Publish only the contents of the verifi
 
 ## Design references
 
-The canvas and site bundle [beUI confetti](https://beui.dev/r/confetti.json) compiled to browser JavaScript ([MIT notice](../plugins/pied-piper/skills/team-desk/lab/press/beui-MIT.txt)). The latency chart adapts the polygon geometry and animation of [EvilCharts’ isometric bar chart](https://github.com/legions-developer/evilcharts/blob/main/src/registry/blocks/recharts/b-isometric-bar-chart.tsx) to browser SVG ([MIT notice](evilcharts-MIT.txt)). The other references informed original artwork and interactions.
+The interactive change map uses a sample save across four repositories. Each file button reveals its own review question or finding.
 
-| Reference | Application |
-| --- | --- |
-| [Kobra](https://kobra.systems/) | Halftone printing, gesture feedback and snapping the placement preview to a grid |
-| [Bencho](https://bencho.dev/) | Working examples visitors can interact with |
-| [Transitions](https://transitions.dev/transitions/) | Staged entrances, motion preferences and short transitions |
-| [HorizonX](https://horizonx.so/) | Print textures and layered surfaces |
-| [beUI](https://beui.dev/) | Card tilt and hover interactions |
-| [BoardUI](https://boardui.com/) | Clear grouping of evidence and actions |
-| [Arc UI](https://uiarc.dev/) | Reusable elements shared by full screens |
-| [affectUI](https://www.affectui.com/) | Visible agent suggestions and explicit user choices |
-| [EvilCharts](https://evilcharts.com/) | Animated and labeled before/after latency values |
+The latency chart adapts the polygon geometry and animation of [EvilCharts’ isometric bar chart](https://github.com/legions-developer/evilcharts/blob/main/src/registry/blocks/recharts/b-isometric-bar-chart.tsx) to browser SVG ([MIT notice](evilcharts-MIT.txt)).
 
-DM Sans and Instrument Serif are bundled under their respective SIL Open Font Licenses in the [shared style directory](../plugins/pied-piper/skills/team-desk/lab/press/). The canvas contains its own notices.
+DM Sans is bundled under the SIL Open Font License in the [shared style directory](../plugins/pied-piper/skills/team-desk/lab/press/). The canvas contains its own notices.
 
 ## Installation references
 

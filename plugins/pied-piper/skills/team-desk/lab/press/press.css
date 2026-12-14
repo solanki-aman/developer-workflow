@@ -4,25 +4,17 @@
   font-weight: 100 900;
   font-display: swap;
 }
-@font-face {
-  font-family: Instrument;
-  src: url("italic.woff2") format("woff2");
-  font-style: italic;
-  font-display: swap;
-}
 :root {
-  --paper: #f8f7ef;
-  --ink: #112a28;
-  --forest: #005444;
-  --lime: #d6fa70;
-  --grape: #c6b5ff;
-  --berry: #702641;
-  --pink: #ffa991;
-  --navy: #202f55;
-  --line: #112a2829;
-  --soft: #efeee5;
+  --ink: #172a3e;
+  --paper: #fff;
+  --forest: #006b50;
+  --berry: #91374f;
+  --line: #dbe2e8;
+  --soft: #f5f8fa;
   --green: var(--forest);
   --wine: var(--berry);
+  --muted: #475d71;
+  --depth: 0 2px 5px #17395d08, 0 12px 28px #17395d0b;
 }
 body {
   margin: 0;
@@ -30,205 +22,35 @@ body {
     16px/1.5 DM,
     Arial,
     sans-serif;
-  background: var(--paper);
   color: var(--ink);
+  background: var(--paper);
 }
 button,
 select,
-input,
 textarea,
+input,
 summary {
   font-family: DM, Arial, sans-serif;
 }
 .logo {
   font:
-    850 22px DM,
+    750 21px DM,
     Arial,
     sans-serif;
-  letter-spacing: -1.4px;
+  letter-spacing: -0.9px;
 }
-.print {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid #112a2821;
-  color: var(--pen);
-  background: var(--paint);
-  border-radius: 18px;
-  box-shadow:
-    0 1px 1px #092b231a,
-    0 7px 11px #092b2317,
-    0 16px 42px #092b230f;
-}
-.print:before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border: 1px solid currentColor;
-  border-radius: 13px;
-  opacity: 0.24;
+.etch {
+  width: 22px;
+  height: 22px;
   pointer-events: none;
-}
-.print:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(currentColor 0.8px, transparent 1px) center/4px
-    4px;
-  opacity: 0.28;
-  mask-image: linear-gradient(140deg, transparent 50%, #000);
-  pointer-events: none;
-  z-index: -1;
-}
-.print .etch {
-  pointer-events: none;
-  width: 100%;
-  height: auto;
-  display: block;
-  color: inherit;
+  flex: none;
 }
 .pressTitle {
-  font:
-    750 clamp(52px, 7.6vw, 130px)/0.99 DM,
-    Arial,
-    sans-serif;
-  letter-spacing: -0.077em;
+  line-height: 1.07;
+  letter-spacing: -0.055em;
+  font-weight: 680;
 }
 .pressTitle i {
-  font:
-    italic 400 1.12em/0.89 Instrument,
-    Georgia,
-    serif;
-  letter-spacing: -0.035em;
+  font-style: normal;
   color: var(--forest);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .print .etch {
-    transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.1, 1);
-  }
-  .print:is(:hover, :focus-visible) .etch {
-    transform: rotate(15deg) scale(1.08);
-  }
-}
-:root {
-  --paper: #fffaf2;
-  --ink: #213c71;
-  --forest: #007557;
-  --lime: #c0f39c;
-  --grape: #c8bfff;
-  --berry: #963958;
-  --pink: #ffbba5;
-  --navy: #3659a9;
-  --line: #284c8e24;
-  --soft: #efeefc;
-  --green: var(--forest);
-  --wine: var(--berry);
-}
-.print {
-  box-shadow:
-    0 2px 0 #ffffffaf inset,
-    0 4px 0 #8499d748,
-    0 18px 40px #33539727;
-  border-color: #263f7920;
-}
-.print:after {
-  opacity: 0.14;
-}
-.print:before {
-  border: 1px dashed;
-  opacity: 0.4;
-}
-.landscape {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: visible;
-}
-.landscape .balloon,
-.landscape .islands,
-.landscape .clouds,
-.etch .swing,
-.etch .bob {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .landscape .balloon {
-    animation: sail 4.8s ease-in-out both;
-  }
-  .landscape .islands {
-    animation: arrive 1s ease-out both;
-  }
-  .landscape .clouds {
-    animation: drift 4.6s ease-out both;
-  }
-  .landscape .flight {
-    animation: flyby 3.4s ease-out both;
-  }
-  .print:is(:hover, :focus-visible) .swing {
-    animation: scan 0.88s ease-in-out;
-  }
-  .print:is(:hover, :focus-visible) .bob {
-    animation: hop 0.8s ease-in-out;
-  }
-  .print:is(:hover, :focus-visible) .etch {
-    transform: rotate(-5deg) scale(1.07);
-  }
-  @keyframes scan {
-    40% {
-      transform: translate(-4px, 4px) rotate(-12deg);
-    }
-    75% {
-      transform: translate(6px, 2px) rotate(7deg);
-    }
-  }
-  @keyframes hop {
-    40% {
-      transform: translateY(-11px);
-    }
-    70% {
-      transform: translateY(4px);
-    }
-  }
-  @keyframes sail {
-    0% {
-      transform: translate(65px, 36px) rotate(9deg);
-      opacity: 0;
-    }
-    30% {
-      opacity: 1;
-    }
-    65% {
-      transform: translate(19px, -16px) rotate(-7deg);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-  @keyframes drift {
-    from {
-      transform: translateX(-40px);
-      opacity: 0.3;
-    }
-  }
-  @keyframes arrive {
-    from {
-      transform: translateY(30px);
-      opacity: 0;
-    }
-  }
-  @keyframes flyby {
-    from {
-      stroke-dashoffset: 210;
-      opacity: 0;
-    }
-    40% {
-      opacity: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
 }

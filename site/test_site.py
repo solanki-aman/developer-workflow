@@ -26,10 +26,15 @@ with sync_playwright() as pw:
             tab.add_script_tag(path=os.environ['AXE'])
             results=tab.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
             assert not results,results
+        for i, term in enumerate(('Stale draft','retry behavior','local draft','unchanged caller')):
+            file_button=tab.locator('.network button').nth(i)
+            file_button.click()
+            expect(file_button).to_have_attribute('aria-pressed','true')
+            expect(tab.locator('#finding')).to_contain_text(term)
         for i in range(3):
-            island=tab.locator('.feature-map button').nth(i)
-            island.click()
-            expect(island).to_have_attribute('aria-pressed','true')
+            category=tab.locator('.feature-map button').nth(i)
+            category.click()
+            expect(category).to_have_attribute('aria-pressed','true')
             expect(tab.locator('#stops a')).to_have_count(4)
         expect(tab.locator('.samples a')).to_have_count(7)
         for i in range(5):

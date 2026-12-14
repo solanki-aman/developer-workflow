@@ -64,11 +64,11 @@
   function face(n) {
     const b = el("span", Array.from(n)[0].toUpperCase(), "face");
     b.style.background = [
-      "#ffcfbc",
-      "#c8bfff",
-      "#b8f1ca",
-      "#ffe39b",
-      "#bfe6ff",
+      "#efe5db",
+      "#e5e3f4",
+      "#d4ede5",
+      "#ede7dc",
+      "#dce9f4",
     ][Array.from(n).reduce((s, c) => s + c.codePointAt(0), 0) % 5];
     b.title = n;
     return b;

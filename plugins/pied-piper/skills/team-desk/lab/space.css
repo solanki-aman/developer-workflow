@@ -1,6 +1,6 @@
 #spacePanel,
 #joinSpace {
-  color: #213c71;
+  color: #172a3e;
   font:
     14px/1.45 DM,
     sans-serif;
@@ -9,7 +9,7 @@
   width: min(400px, 92vw);
   border: 0;
   padding: 27px;
-  border-radius: 27px;
+  border-radius: 9px;
   box-shadow: 0 24px 90px #18305a29;
 }
 #joinSpace::backdrop {
@@ -37,7 +37,7 @@
 }
 #joinForm button {
   padding: 12px;
-  border-radius: 18px;
+  border-radius: 9px;
 }
 #joinError:empty {
   display: none;
@@ -49,8 +49,8 @@
   display: flex;
   flex-direction: column;
   z-index: 20;
-  background: linear-gradient(#e0f2ff, #fffefa 178px, #fffaf4);
-  border-left: 1px solid #dae6f6;
+  background: #fff;
+  border-left: 1px solid #dbe2e8;
   box-shadow: -12px 0 34px #23447709;
 }
 body {
@@ -66,7 +66,7 @@ body.inSpace main {
 }
 .spaceHead {
   padding: 19px 19px 12px;
-  border-bottom: 1px dashed #29487629;
+  border-bottom: 1px solid var(--line);
 }
 .spaceHead strong {
   font-size: 24px;
@@ -74,12 +74,12 @@ body.inSpace main {
 }
 .spark {
   font-size: 26px;
-  color: #008653;
+  color: #006b50;
 }
 #invite {
   margin-left: auto;
   background: white;
-  border-radius: 24px;
+  border-radius: 9px;
   padding: 7px 12px;
 }
 #fold,
@@ -99,7 +99,7 @@ body.inSpace main {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  color: #203b70;
+  color: #172a3e;
   font-size: 13px;
   font-weight: 800;
   flex: none;
@@ -148,20 +148,20 @@ body.inSpace main {
   background: none;
   padding: 4px 0;
   font-size: 12px;
-  color: #7d3154;
+  color: #006b50;
 }
 #thread button:hover {
   text-decoration: underline;
 }
 #thread .ai {
-  background: linear-gradient(130deg, #ddf8e9, #f1f8de);
-  border-radius: 20px 20px 20px 4px;
+  background: #eef7f3;
+  border-radius: 9px;
   padding: 14px;
   margin: 12px -4px;
 }
 #thread .ai img {
   background: white;
-  border-radius: 10px;
+  border-radius: 9px;
 }
 #thread .notice,
 #activity,
@@ -177,9 +177,9 @@ body.inSpace main {
   margin: 0 14px;
   background: white;
   border: 1px solid #ccdbef;
-  border-radius: 20px;
+  border-radius: 9px;
   padding: 12px;
-  box-shadow: 0 4px 0 #d7e4fa8a;
+  box-shadow: 0 4px 0 #17344a08;
 }
 #speak:focus-within {
   border-color: #6085c9;
@@ -200,20 +200,20 @@ body.inSpace main {
   font-size: 13px;
   font-weight: 700;
   border: 0;
-  border-radius: 16px;
+  border-radius: 9px;
   padding: 7px 10px;
-  background: #e0f7ed;
+  background: #e9f6f1;
   color: #006246;
 }
 #refer {
   width: 95px;
-  background: #efecff;
-  color: #354d88;
+  background: #f0f4f7;
+  color: #345168;
 }
 #sendLine {
   margin-left: auto;
   border-radius: 50%;
-  background: #213c71;
+  background: #172a3e;
   color: white;
   font: 22px Arial;
   width: 38px;
@@ -228,7 +228,7 @@ body.inSpace main {
 #recovery {
   background: #fff2c7;
   padding: 6px 12px;
-  border-radius: 12px;
+  border-radius: 9px;
   overflow-wrap: anywhere;
 }
 #quote {
@@ -244,27 +244,13 @@ body.inSpace main {
 #spaceToggle {
   color: #007557;
 }
-.inSpace #deck button {
-  width: min(10vw, 12%);
-  min-width: 100px;
-}
-.inSpace #deck {
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.inSpace .art .seed {
-  display: none;
-}
-.inSpace main .tools {
-  gap: 4px;
-}
 @media (max-width: 1110px) {
   body.inSpace main {
     width: 100%;
   }
   #spacePanel {
     width: min(100%, 410px);
-    box-shadow: -20px 0 80px #213c7138;
+    box-shadow: -20px 0 80px #172a3e38;
   }
 }
 @media (max-width: 500px) {
@@ -274,18 +260,18 @@ body.inSpace main {
 }
 
 #startSpace {
-  color: #213c71;
-  background: linear-gradient(#e0f4ff, #fffaf3);
+  color: #172a3e;
+  background: #fff;
   width: min(436px, 93vw);
   border: 0;
-  border-radius: 24px;
+  border-radius: 9px;
   padding: 28px;
   font:
     15px/1.48 DM,
     sans-serif;
 }
 #startSpace::backdrop {
-  background: #213c7144;
+  background: #172a3e44;
   backdrop-filter: blur(6px);
 }
 #startSpace h2 {
@@ -297,13 +283,13 @@ body.inSpace main {
   margin: 15px 0;
   background: white;
   padding: 15px;
-  border-radius: 14px;
+  border-radius: 9px;
 }
 #startSpace p {
   margin: 10px 0;
 }
 #startSpace a {
-  color: #213c71;
+  color: #172a3e;
   display: inline-block;
   margin: 8px;
 }
@@ -376,4 +362,38 @@ body.inSpace main {
   .spaceHead {
     padding: 14px 16px 6px;
   }
+}
+
+#spacePanel {
+  background: white;
+  box-shadow: none;
+}
+#thread .ai {
+  background: #eff8f4;
+  border: 1px solid #cce6dd;
+}
+#thread p {
+  font-size: 14px;
+}
+#speak {
+  border-color: #c8d4df;
+  box-shadow: 0 2px 6px #1830470a;
+}
+#sendLine {
+  border-radius: 7px;
+  background: var(--forest);
+  width: 34px;
+  height: 34px;
+}
+#startSpace blockquote {
+  background: var(--soft);
+}
+.spaceHead {
+  background: #f8fafb;
+}
+#faces .face {
+  border-color: #f8fafb;
+}
+#spacePanel button:focus-visible {
+  outline: 2px solid var(--forest);
 }
