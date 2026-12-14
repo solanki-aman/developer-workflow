@@ -48,7 +48,7 @@ const cases = [
   ],
 ];
 const pad = (n) => String(n).padStart(2, "0");
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
 function button(parent, label, action) {
   const el = document.createElement("button");
   el.textContent = label;
@@ -58,8 +58,8 @@ function button(parent, label, action) {
 }
 // Polygon geometry adapted from EvilCharts b-isometric-bar-chart.tsx (evilcharts-MIT.txt).
 function latencyChart() {
-  const DX = 20,
-    DY = 10,
+  const DX = 9,
+    DY = 5,
     DIRECTION = "right";
   function bar(bx, bh, label, front, side, top, index) {
     const by = 181 - bh,
@@ -70,23 +70,42 @@ function latencyChart() {
     const topPoints = `${bx},${by} ${bx + bw},${by} ${bx + bw + dx},${by - DY} ${bx + dx},${by - DY}`;
     const sidePoints = `${sideX},${by} ${sideX + dx},${by - DY} ${sideX + dx},${by + bh - DY} ${sideX},${by + bh}`;
 
-    return `<g stroke="#304980" stroke-width="1.6" stroke-linejoin="round" class="iso" style="animation-delay:${index * 0.08}s">
+    return `<g stroke="#455e76" stroke-width="1.6" stroke-linejoin="round" class="iso" style="animation-delay:${index * 0.08}s">
  <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${front}"/>
  <polygon points="${topPoints}" fill="${top}"/><polygon points="${sidePoints}" fill="${side}"/></g>
  <g text-anchor="middle" fill="#213c71" font-size="18" font-weight="700"><text x="${bx + 52}" y="${by - 20}">${bh} ms</text><text x="${bx + 52}" y="210">${label}</text></g>`;
   }
   return `<svg viewBox="0 0 400 225" role="img" aria-label="Before 82 ms. After 134 ms.">
  <path stroke="#c1cee8" stroke-dasharray="4 5" d="M10 61H390M10 101H390M10 141H390M10 181H390"/>
- ${bar(58, 82, "Before", "#85dcc1", "#51afaa", "#c1f4da", 0)}${bar(237, 134, "After", "#ffad92", "#d97571", "#ffdab3", 1)}</svg>`;
+ ${bar(58, 82, "Before", "#8aa6bc", "#59738c", "#c8d6e1", 0)}${bar(237, 134, "After", "#30977f", "#126451", "#74c3b2", 1)}</svg>`;
 }
-const sky = document.querySelector(".screen");
-sky.append(landscape());
-const hero = document.querySelector(".hero");
-hero.onpointermove = (e) => {
-  if (reduced.matches || e.pointerType === "touch") return;
-  sky.style.setProperty("--pan", (e.clientX / innerWidth - 0.5) * 32 + "px");
-};
-hero.onpointerleave = () => sky.style.setProperty("--pan", "0px");
+const findings = [
+  [
+    "Stale draft accepted",
+    "Expected HTTP 412. The API returned 200, risking an overwrite of a newer edit.",
+  ],
+  [
+    "Check retry behavior",
+    "Does the client keep the original version when it retries a rejected save?",
+  ],
+  [
+    "Preserve the local draft",
+    "Verify that the dashboard offers a comparison before replacing the user’s text.",
+  ],
+  [
+    "Inspect the unchanged caller",
+    "Does the agent report the conflict or quietly repeat the write?",
+  ],
+];
+const nodes = [...document.querySelectorAll(".network button")];
+function selectFile(i) {
+  nodes.forEach((node, k) => node.setAttribute("aria-pressed", i === k));
+  $("finding").textContent = findings[i][0];
+  $("reason").textContent = findings[i][1];
+}
+nodes.forEach((node, i) => (node.onclick = () => selectFile(i)));
+selectFile(0);
+$("reviewLink").onclick = () => show(3);
 let current = 0;
 cases.forEach(([label, tone], i) => {
   const pick = button("fan", "", () => {
@@ -94,43 +113,17 @@ cases.forEach(([label, tone], i) => {
     $("story").scrollIntoView();
     $("caseTitle").focus({ preventScroll: true });
   });
-  pick.className = "print";
-  const n = i - 2;
-  pick.style.cssText =
-    "--paint:var(--" +
-    tone +
-    ");--pen:" +
-    "var(--ink)" +
-    ";--n:" +
-    n +
-    ";--d:" +
-    n * n +
-    ";z-index:" +
-    (5 - Math.abs(n));
-  const num = document.createElement("span"),
-    title = document.createElement("strong");
-  num.className = "num";
-  num.textContent = pad(i + 1);
+  const title = document.createElement("strong");
   title.textContent = label;
-  let art = engraving(i);
-  if (i === 2) {
-    art = new Image();
-    art.src = "piper.png";
-    art.alt = "";
-  }
-  pick.append(num, art, title);
-  pick.onpointermove = (e) => {
-    if (reduced.matches || e.pointerType === "touch") return;
-    const box = pick.getBoundingClientRect();
-    pick.style.setProperty(
-      "--rx",
-      (0.5 - (e.clientY - box.top) / box.height) * 16 + "deg",
-    );
-    pick.style.setProperty(
-      "--ry",
-      ((e.clientX - box.left) / box.width - 0.5) * 16 + "deg",
-    );
-  };
+  const sub = document.createElement("span");
+  sub.textContent = [
+    "Challenge assumptions",
+    "Compare designs",
+    "Coordinate edits",
+    "Check dependencies",
+    "Prepare the PR",
+  ][i];
+  pick.append(engraving(7 + i), title, sub);
   button("steps", label, () => show(i));
 });
 $("caseTitle").tabIndex = -1;
@@ -191,13 +184,6 @@ async function copy(el) {
   try {
     await navigator.clipboard.writeText(el.textContent);
     $("status").textContent = "Copied ✓";
-    if (!reduced.matches)
-      beUI.confetti({
-        origin: el === $("code") ? $("copyCode") : $("try"),
-        count: 34,
-        power: 0.75,
-        colors: ["#008057", "#ff815d", "#a78ef7", "#ffc148"],
-      });
   } catch {
     const r = document.createRange();
     r.selectNodeContents(el);
@@ -328,9 +314,9 @@ const guide = [
     ],
   ],
 ];
-const islands = Array.from(document.querySelectorAll("#features button"));
+const stages = Array.from(document.querySelectorAll("#features button"));
 function explore(index) {
-  islands.forEach((button, i) =>
+  stages.forEach((button, i) =>
     button.setAttribute("aria-pressed", i === index),
   );
   $("stops").replaceChildren(
@@ -345,5 +331,5 @@ function explore(index) {
   );
   animate($("stops"));
 }
-islands.forEach((button, i) => (button.onclick = () => explore(i)));
+stages.forEach((button, i) => (button.onclick = () => explore(i)));
 explore(0);
