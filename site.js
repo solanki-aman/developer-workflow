@@ -333,3 +333,25 @@ function explore(index) {
 }
 stages.forEach((button, i) => (button.onclick = () => explore(i)));
 explore(0);
+const motion = matchMedia(
+  "(prefers-reduced-motion: no-preference) and (pointer:fine)",
+);
+const hero = document.querySelector(".hero");
+hero.addEventListener("pointermove", (event) => {
+  if (!motion.matches) return;
+  const rect = hero.getBoundingClientRect();
+  hero.style.setProperty(
+    "--px",
+    ((event.clientX - rect.left) / rect.width - 0.5) * 24 + "px",
+  );
+  hero.style.setProperty(
+    "--py",
+    ((event.clientY - rect.top) / rect.height - 0.5) * 18 + "px",
+  );
+  const card = event.target.closest("#fan button");
+  if (card) {
+    const bounds = card.getBoundingClientRect();
+    card.style.setProperty("--x", event.clientX - bounds.left + "px");
+    card.style.setProperty("--y", event.clientY - bounds.top + "px");
+  }
+});

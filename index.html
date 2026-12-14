@@ -7,42 +7,45 @@
       name="description"
       content="Pied Piper helps developers plan features, trace changes across repositories and explain a pull request in their coding agent."
     />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#04171b" />
     <title>Pied Piper — One feature. Every repo.</title>
     <link rel="icon" href="piper.png" />
-    <link rel="stylesheet" href="press/press.css" />
-    <link rel="stylesheet" href="site.css" />
-    <script defer src="press/press.js"></script>
+    <link rel="stylesheet" href="press/press.css?v=128a47a9ffd8" />
+    <link rel="stylesheet" href="site.css?v=1992b7cd4282" />
+    <script defer src="press/press.js?v=9c37b4daee86"></script>
 
-    <script defer src="site.js"></script>
+    <script defer src="site.js?v=c5389636c2ec"></script>
   </head>
   <body>
-    <header>
-      <a class="logo" href="#top"
-        ><img src="piper.png" width="54" height="54" alt="" />Pied Piper</a
-      >
-      <nav>
-        <a href="canvas.html?space=demo" target="_blank" rel="noopener"
-          >Space ↗</a
-        ><a href="#features">Features</a><a href="#story">How it works</a
-        ><a href="canvas.html" target="_blank" rel="noopener">Playground ↗</a
-        ><a href="https://github.com/solanki-aman/developer-workflow"
-          >GitHub ↗</a
+    <div class="mast">
+      <header>
+        <a class="logo" href="#top"
+          ><img src="piper.png" width="54" height="54" alt="" />Pied Piper</a
         >
-      </nav>
-      <a class="pill" href="#install">Install <span>↓</span></a>
-    </header>
+        <nav>
+          <a href="canvas.html?space=demo" target="_blank" rel="noopener"
+            >Space ↗</a
+          ><a href="#features">Features</a><a href="#story">How it works</a
+          ><a href="canvas.html" target="_blank" rel="noopener">Playground ↗</a
+          ><a href="https://github.com/solanki-aman/developer-workflow"
+            >GitHub ↗</a
+          >
+        </nav>
+        <a class="pill" href="#install">Install <span>↓</span></a>
+      </header>
+    </div>
     <main id="top">
       <section class="hero">
         <div class="overview inner">
           <div class="summary">
             <p class="eyebrow">
-              <span class="light"></span>Developer workflow plugin
+              <span class="light"></span>Pied Piper &nbsp; / &nbsp; Developer
+              workflow
             </p>
             <h1 class="pressTitle">One feature.<br /><i>Every repo.</i></h1>
             <p class="lead">
-              Plan changes with your team, trace their impact across
-              repositories and give reviewers the evidence behind each decision.
+              Plan with your team, trace changes across repositories and bring
+              the evidence into your pull request.
             </p>
             <div class="buttons">
               <a class="pill" href="#install"
@@ -58,41 +61,17 @@
             </div>
             <p class="compat">Works with Claude Code, Codex and Cursor</p>
           </div>
-          <div
-            class="reviewPreview"
-            role="group"
-            aria-label="Interactive review example"
-          >
-            <div class="previewTop">
-              <strong>Change impact</strong
-              ><span>CAN-203 &nbsp; / &nbsp; Sample</span>
-            </div>
-            <div class="network">
-              <svg
-                aria-hidden="true"
-                preserveAspectRatio="none"
-                viewBox="0 0 500 200"
-              >
-                <path
-                  d="M88 100H145Q158 100 158 86V58Q158 45 171 45H420M88 100H145Q158 100 158 114V142Q158 155 171 155H250"
-                />
-              </svg>
-              <button aria-pressed="true"><small>API</small>save.py</button>
-              <button aria-pressed="false">
-                <small>Client</small>editor.ts
-              </button>
-              <button aria-pressed="false">
-                <small>UI</small>dashboard.tsx
-              </button>
-              <button aria-pressed="false"><small>Agent</small>tools.py</button>
-            </div>
-            <div class="detail" aria-live="polite">
-              <strong id="finding"></strong>
-              <p id="reason"></p>
-            </div>
-            <div class="previewFoot">
-              <span>4 repositories</span
-              ><a href="#story" id="reviewLink">View review ↗</a>
+          <div class="cosmos" aria-hidden="true">
+            <div class="disc">
+              <img
+                src="spiral.webp?v=ebeb1d65ccb4"
+                alt=""
+                width="1900"
+                height="1440"
+                fetchpriority="high"
+              />
+              <div class="orbit"><b></b></div>
+              <div class="orbit far"><b></b></div>
             </div>
           </div>
         </div>
@@ -103,6 +82,57 @@
             role="group"
             aria-label="Pick a card to explore a sample workflow"
           ></div>
+        </div>
+      </section>
+      <section class="impact inner" aria-labelledby="impactTitle">
+        <div>
+          <p class="eyebrow">Interactive example</p>
+          <h2 class="pressTitle" id="impactTitle">
+            One save.<br /><i>Four repositories.</i>
+          </h2>
+          <p class="lead">
+            Two teammates edit the same title. The API accepts an outdated
+            version. Follow the change through each file to see where a draft
+            could be lost.
+          </p>
+        </div>
+        <div
+          class="reviewPreview"
+          role="group"
+          aria-label="Interactive review example"
+        >
+          <div class="previewTop">
+            <strong>Change impact</strong
+            ><span>CAN-203 &nbsp; / &nbsp; Sample</span>
+          </div>
+          <div class="network">
+            <svg
+              fill="none"
+              stroke="#74999b"
+              width="500"
+              height="200"
+              style="max-width: 100%"
+              aria-hidden="true"
+              preserveAspectRatio="none"
+              viewBox="0 0 500 200"
+            >
+              <path
+                d="M88 100H145Q158 100 158 86V58Q158 45 171 45H420M88 100H145Q158 100 158 114V142Q158 155 171 155H250"
+              />
+            </svg>
+            <button aria-pressed="true"><small>API</small>save.py</button>
+            <button aria-pressed="false"><small>Client</small>editor.ts</button>
+            <button aria-pressed="false"><small>UI</small>dashboard.tsx</button>
+            <button aria-pressed="false"><small>Agent</small>tools.py</button>
+          </div>
+          <div class="detail" aria-live="polite">
+            <strong id="finding"></strong>
+            <p id="reason"></p>
+          </div>
+          <div class="previewFoot">
+            <span>4 repositories</span
+            ><a href="#story" id="reviewLink">View review ↗</a>
+          </div>
         </div>
       </section>
       <section id="features" class="inner" aria-labelledby="mapTitle">
