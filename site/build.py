@@ -1,12 +1,13 @@
 """Build a static Pages directory from reviewed files and a standalone sample canvas."""
 from pathlib import Path
+import hashlib
 import shutil,subprocess,sys,base64
 site=Path(__file__).resolve().parent
 root=site.parent
 desk=root/'plugins/pied-piper/skills/team-desk'
 out=Path(sys.argv[1])
 out.mkdir(parents=True,exist_ok=False)
-for name in ('site.js','site.css','index.html','evilcharts-MIT.txt'):
+for name in ('site.js','site.css','spiral.webp','index.html','evilcharts-MIT.txt'):
     shutil.copy(site/name,out/name)
 
 shutil.copytree(desk/'lab/press',out/'press',ignore=shutil.ignore_patterns('confetti.js','beui-MIT.txt','italic*'))
@@ -20,3 +21,11 @@ subprocess.run([sys.executable,'-I',str(desk/'scripts/lab.py'),'canvas','--out',
 html=canvas.read_text().replace('data:image/png;base64,'+base64.b64encode(logo.read_bytes()).decode(),'piper.png').replace('img-src data:',"img-src 'self' data:")
 canvas.write_text(html)
 (out/'.nojekyll').touch()
+
+# Keep cached resources in sync with the markup on GitHub Pages.
+index=out/'index.html'
+page=index.read_text()
+for asset in ('press/press.css','press/press.js','site.css','site.js','spiral.webp'):
+    version=hashlib.sha256((out/asset).read_bytes()).hexdigest()[:12]
+    page=page.replace(f'"{asset}"',f'"{asset}?v={version}"')
+index.write_text(page)

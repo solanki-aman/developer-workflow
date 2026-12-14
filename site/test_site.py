@@ -20,6 +20,11 @@ with sync_playwright() as pw:
         tab.goto(url)
         tab.evaluate('document.fonts.ready')
         assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert tab.evaluate("""() => [...document.querySelectorAll('link[rel=stylesheet],script[src]')].every(
+            el=>new URL(el.href||el.src).searchParams.has('v'))""")
+        assert tab.locator('.network svg').get_attribute('fill')=='none'
+        assert tab.locator('.network path').evaluate("el=>getComputedStyle(el).fill=='none'")
+        assert tab.locator('.disc img').evaluate("el=>el.naturalWidth > 0 && !el.getAnimations().length")
         if os.getenv("PP_SCREEN"):
             tab.screenshot(path=os.environ['PP_SCREEN']+f'/home-{width}.png',full_page=True)
         if os.getenv('AXE'):

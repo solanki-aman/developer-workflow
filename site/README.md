@@ -17,6 +17,12 @@ The published site is a static snapshot. Publish only the contents of the verifi
 
 ## Design references
 
+The galaxy is an original seeded particle render. The build ships the compressed still, so the browser only animates the orbits and a slow drift. Reduced motion keeps the scene still. To regenerate it, run the command in [spiral.cjs](spiral.cjs) with Node and ImageMagick.
+
+The [Astra introduction](https://openai.com/index/gpt-6-astra/), [HorizonX backgrounds](https://horizonx.so/shaders), [Kobra motion components](https://kobra.systems/) and [Transitions](https://transitions.dev/) informed the composition, pointer lighting and tab transitions. These interactions use local CSS and JavaScript.
+
+The build versions stylesheet and script URLs by content hash so a new page cannot reuse stale versions of those files. The dependency diagram declares its stroke and fill in SVG as a fallback.
+
 The interactive change map uses a sample save across four repositories. Each file button reveals its own review question or finding.
 
 The latency chart adapts the polygon geometry and animation of [EvilCharts’ isometric bar chart](https://github.com/legions-developer/evilcharts/blob/main/src/registry/blocks/recharts/b-isometric-bar-chart.tsx) to browser SVG ([MIT notice](evilcharts-MIT.txt)).
