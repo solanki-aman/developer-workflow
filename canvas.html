@@ -1908,8 +1908,467 @@ var beUI = (() => {
         }
       }
     </style>
+    <style>#spacePanel,
+#joinSpace {
+  color: #213c71;
+  font:
+    14px/1.45 DM,
+    sans-serif;
+}
+#joinSpace {
+  width: min(400px, 92vw);
+  border: 0;
+  padding: 27px;
+  border-radius: 27px;
+  box-shadow: 0 24px 90px #18305a29;
+}
+#joinSpace::backdrop {
+  background: #264f7c49;
+  backdrop-filter: blur(9px);
+}
+#joinForm {
+  display: grid;
+  gap: 14px;
+}
+#joinForm small {
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #007557;
+}
+#joinForm h2 {
+  font-size: 28px;
+  line-height: 1.12;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+}
+#joinForm input {
+  width: 100%;
+  margin-top: 6px;
+}
+#joinForm button {
+  padding: 12px;
+  border-radius: 18px;
+}
+#joinError:empty {
+  display: none;
+}
+#spacePanel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: var(--rail);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  background: linear-gradient(#e0f2ff, #fffefa 178px, #fffaf4);
+  border-left: 1px solid #dae6f6;
+  box-shadow: -12px 0 34px #23447709;
+}
+body {
+  --rail: clamp(350px, 29vw, 430px);
+}
+body.inSpace main {
+  width: calc(100% - var(--rail));
+}
+.spaceRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.spaceHead {
+  padding: 19px 19px 12px;
+  border-bottom: 1px dashed #29487629;
+}
+.spaceHead strong {
+  font-size: 24px;
+  letter-spacing: -1.2px;
+}
+.spark {
+  font-size: 26px;
+  color: #008653;
+}
+#invite {
+  margin-left: auto;
+  background: white;
+  border-radius: 24px;
+  padding: 7px 12px;
+}
+#fold,
+#quote button {
+  background: none;
+  border: 0;
+  font-size: 22px;
+  padding: 4px;
+}
+#faces {
+  display: flex;
+  margin: 10px 0 4px 6px;
+}
+.face {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #203b70;
+  font-size: 13px;
+  font-weight: 800;
+  flex: none;
+}
+#faces .face {
+  margin-left: -6px;
+  border: 2px solid white;
+}
+#who {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#thread {
+  flex: 1;
+  min-height: 0;
+  padding: 5px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#thread article {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+#thread article > div {
+  min-width: 0;
+  flex: 1;
+}
+#thread p {
+  white-space: pre-wrap;
+  margin: 4px 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+#thread time {
+  font-size: 11px;
+  color: #576987;
+  margin-left: 9px;
+}
+#thread button {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font-size: 12px;
+  color: #7d3154;
+}
+#thread button:hover {
+  text-decoration: underline;
+}
+#thread .ai {
+  background: linear-gradient(130deg, #ddf8e9, #f1f8de);
+  border-radius: 20px 20px 20px 4px;
+  padding: 14px;
+  margin: 12px -4px;
+}
+#thread .ai img {
+  background: white;
+  border-radius: 10px;
+}
+#thread .notice,
+#activity,
+#spaceStatus {
+  font-size: 12px;
+  color: #495d84;
+}
+#activity {
+  padding: 6px 20px;
+  min-height: 29px;
+}
+#speak {
+  margin: 0 14px;
+  background: white;
+  border: 1px solid #ccdbef;
+  border-radius: 20px;
+  padding: 12px;
+  box-shadow: 0 4px 0 #d7e4fa8a;
+}
+#speak:focus-within {
+  border-color: #6085c9;
+}
+#say {
+  width: 100%;
+  resize: none;
+  background: none;
+  border: 0;
+  padding: 4px;
+  outline: none;
+  font:
+    16px/1.35 DM,
+    sans-serif;
+}
+#askPiper,
+#refer {
+  font-size: 13px;
+  font-weight: 700;
+  border: 0;
+  border-radius: 16px;
+  padding: 7px 10px;
+  background: #e0f7ed;
+  color: #006246;
+}
+#refer {
+  width: 95px;
+  background: #efecff;
+  color: #354d88;
+}
+#sendLine {
+  margin-left: auto;
+  border-radius: 50%;
+  background: #213c71;
+  color: white;
+  font: 22px Arial;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+#spaceStatus {
+  padding: 12px 14px calc(13px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+#quote,
+#recovery {
+  background: #fff2c7;
+  padding: 6px 12px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+#quote {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#thread .welcome {
+  margin: 22px 0;
+  color: #506182;
+  font-size: 14px;
+}
+#spaceToggle {
+  color: #007557;
+}
+.inSpace #deck button {
+  width: min(10vw, 12%);
+  min-width: 100px;
+}
+.inSpace #deck {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.inSpace .art .seed {
+  display: none;
+}
+.inSpace main .tools {
+  gap: 4px;
+}
+@media (max-width: 1110px) {
+  body.inSpace main {
+    width: 100%;
+  }
+  #spacePanel {
+    width: min(100%, 410px);
+    box-shadow: -20px 0 80px #213c7138;
+  }
+}
+@media (max-width: 500px) {
+  body:has(#spaceToggle:not([hidden])) #png {
+    display: none;
+  }
+}
+
+#startSpace {
+  color: #213c71;
+  background: linear-gradient(#e0f4ff, #fffaf3);
+  width: min(436px, 93vw);
+  border: 0;
+  border-radius: 24px;
+  padding: 28px;
+  font:
+    15px/1.48 DM,
+    sans-serif;
+}
+#startSpace::backdrop {
+  background: #213c7144;
+  backdrop-filter: blur(6px);
+}
+#startSpace h2 {
+  font-size: 28px;
+  letter-spacing: -1.2px;
+  margin: 12px 0;
+}
+#startSpace blockquote {
+  margin: 15px 0;
+  background: white;
+  padding: 15px;
+  border-radius: 14px;
+}
+#startSpace p {
+  margin: 10px 0;
+}
+#startSpace a {
+  color: #213c71;
+  display: inline-block;
+  margin: 8px;
+}
+#closeSpace {
+  float: right;
+  border-radius: 50%;
+  padding: 6px 11px;
+}
+@media (max-width: 1110px) {
+  .inSpace main {
+    pointer-events: none;
+  }
+}
+@media (max-width: 520px) {
+  body:has(#spaceToggle:not([hidden])) .tools {
+    gap: 4px;
+  }
+  body:has(#spaceToggle:not([hidden])) .tools > button {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+}
+
+#featureName {
+  font-size: 19px;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+#invite {
+  white-space: nowrap;
+  font-size: 13px;
+}
+#thread .notice {
+  overflow-wrap: anywhere;
+}
+#thread article {
+  position: relative;
+}
+#thread article:not(.ai) button {
+  color: #415d89;
+}
+@media (max-width: 1110px) {
+  body.inSpace main {
+    visibility: hidden;
+  }
+  body.inSpace #spacePanel {
+    width: 100%;
+  }
+}
+@media (min-width: 761px) and (max-width: 1110px) {
+  body.inSpace main {
+    visibility: visible;
+  }
+  body.inSpace #spacePanel {
+    width: 400px;
+  }
+}
+@media (max-width: 520px) {
+  #spacePanel {
+    height: 100dvh;
+  }
+  #thread article {
+    margin: 12px 0;
+  }
+  .spaceHead {
+    padding: 14px 16px 6px;
+  }
+}
+</style>
   </head>
   <body>
+    <dialog id="startSpace" aria-labelledby="spaceHeading">
+  <button id="closeSpace" aria-label="Close">×</button>
+  <small>PIED PIPER · SPACE</small>
+  <h2 id="spaceHeading">Bring your team in.</h2>
+  <p>
+    Talk with teammates and @piper beside a shared canvas. Your current work
+    stays private until you choose a saved copy to share.
+  </p>
+  <p>Ask your coding agent to host it with the installed plugin.</p>
+  <blockquote id="spacePrompt">
+    Start a Pied Piper space for this feature. Ask which canvas to share, which
+    model to connect and how teammates will reach it. Keep the invite private.
+  </blockquote>
+  <button class="primary" id="copyStart">Copy prompt</button>
+  <a
+    href="https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo"
+    target="_blank"
+    rel="noopener noreferrer"
+    >Try the preview ↗</a
+  >
+</dialog>
+<dialog id="joinSpace" aria-labelledby="joinTitle">
+  <form id="joinForm">
+    <img width="66" data-piper alt="" />
+    <small>PIED PIPER · SPACE</small>
+    <h2 id="joinTitle"></h2>
+    <p id="disclosure"></p>
+    <label
+      >Your display name<input
+        required
+        id="nickname"
+        maxlength="32"
+        autocomplete="given-name"
+        placeholder="Your name"
+    /></label>
+    <button class="primary">Join space ↗</button>
+    <p id="joinError" role="alert"></p>
+  </form>
+</dialog>
+<aside id="spacePanel" aria-label="Feature space" hidden>
+  <div class="spaceHead">
+    <div class="spaceRow">
+      <span class="spark">✦</span><strong id="featureName">Space</strong
+      ><button id="invite">Invite +</button
+      ><button id="fold" aria-label="Hide conversation">×</button>
+    </div>
+    <div class="spaceRow"><span id="faces"></span><span id="who"></span></div>
+  </div>
+  <div id="thread" role="log" aria-label="Shared discussion" tabindex="0"></div>
+  <div id="recovery" hidden role="alert">
+    An edit conflicted. Your unsynced canvas is available here.<button
+      id="backup"
+    >
+      Save my copy</button
+    ><button id="dismissConflict">Dismiss</button>
+  </div>
+  <div id="activity" role="status"></div>
+  <form id="speak">
+    <div id="quote" hidden>
+      <span></span
+      ><button type="button" aria-label="Remove card reference">×</button>
+    </div>
+    <textarea
+      id="say"
+      rows="2"
+      maxlength="1200"
+      aria-label="Message everyone"
+      placeholder="Tell the team what you think…"
+    ></textarea>
+    <div class="spaceRow">
+      <button type="button" id="askPiper">@piper</button
+      ><select id="refer" aria-label="Discuss a card">
+        <option value="">+ Card</option></select
+      ><button id="sendLine" aria-label="Send to space">↑</button>
+    </div>
+  </form>
+  <small id="spaceStatus" role="status"></small>
+</aside>
+
     <main>
       <header>
         <div class="group">
@@ -1919,22 +2378,21 @@ var beUI = (() => {
           <h1 id="title"></h1>
         </div>
         <div class="tools">
-          <button id="load">Open</button
+          <button id="spaceToggle" hidden>Space</button><button id="load">Open</button
           ><input hidden id="file" type="file" accept=".json" />
           <button id="png">Export PNG</button
-          ><button id="save" class="primary">Save board ↓</button>
+          ><button id="save" class="primary">Save canvas ↓</button>
           <details id="menu">
-            <summary aria-label="Board controls">•••</summary>
+            <summary aria-label="Canvas controls">•••</summary>
             <div class="panel">
               <label>Select a card<select id="list"></select></label>
               <button id="remove">Delete selected</button>
               <details>
-                <summary>Board outline</summary>
+                <summary>Canvas outline</summary>
                 <ol id="outline"></ol>
               </details>
               <p class="muted">
-                Save a JSON copy to continue or hand off. Edits stay in memory
-                until saved.
+                Save a JSON copy to keep the canvas. Conversation is excluded.
               </p>
               <details>
                 <summary>Open-source notices</summary>
@@ -2535,6 +2993,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       }
       function positionNote() {
         if (editor.hidden) return;
+        const innerWidth = document.querySelector("main").clientWidth;
         const narrow = innerWidth <= 760 || innerHeight <= 480,
           width = editor.offsetWidth,
           pad = 12;
@@ -2659,6 +3118,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       $("branch").onclick = () => openNote("Idea", null, selected);
       window.addEventListener("resize", positionNote);
       document.addEventListener("keydown", (e) => {
+        if (e.target.closest("#spacePanel, #joinSpace, #startSpace") || (innerWidth <= 1110 && document.body.classList.contains("inSpace"))) return;
         if (e.key === "Escape" && !editor.hidden && e.target !== draft)
           select(null);
         if (
@@ -2725,7 +3185,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       const W = 254,
         H = 160,
         token = location.hash.slice(1);
-      $("switch").hidden = !(token && location.hostname === "127.0.0.1");
+      $("switch").hidden = !(!config.space && token && location.hostname === "127.0.0.1");
       const current = () => board.cards.find((c) => c.id === selected);
       let messageTimer;
       function announce(text) {
@@ -2735,7 +3195,13 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           $("message").textContent = "";
         }, 3000);
       }
+      let spaceChange = null;
       function snapshot() {
+        if (spaceChange) {
+          const prior = structuredClone(board.cards);
+          queueMicrotask(() => spaceChange(prior, structuredClone(board.cards)));
+          return;
+        }
         historyStack.push(structuredClone(board));
         if (historyStack.length > 35) historyStack.shift();
         dirty = true;
@@ -3034,7 +3500,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       }
       function add(kind, text, ai = false) {
         if (board.cards.length >= 100)
-          return announce("Save this board and start another at 100 cards.");
+          return announce("Save this canvas and start another at 100 cards.");
         if (!text.trim()) return announce("Write a thought before adding it.");
         const placed = placement;
         const { x, y } = freeSpot(placed);
@@ -3310,7 +3776,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         saveURL(url, "pied-piper.board.json");
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         dirty = false;
-        announce("Editable board exported.");
+        announce("Editable canvas exported.");
       };
       $("png").onclick = () => {
         finishArrival();
@@ -3375,7 +3841,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
               };
             },
           );
-          if (dirty && !confirm("Replace unsaved work with this board?"))
+          if (dirty && !confirm("Replace unsaved work with this canvas?"))
             return;
           $("live").checked = false;
           historyStack.length = 0;
@@ -3383,9 +3849,9 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           dirty = false;
           select(null);
           fit();
-          announce("Board opened. Live AI is off.");
+          announce("Canvas opened. Live AI is off.");
         } catch {
-          announce("Could not open this board.");
+          announce("Could not open this canvas.");
         } finally {
           e.target.value = "";
         }
@@ -3407,6 +3873,468 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       const initialKind = new URLSearchParams(location.search).get("card");
       if (!board.cards.length && Object.hasOwn(colors, initialKind))
         openNote(initialKind);
+      (() => {
+  const demo =
+    !config.space &&
+    new URLSearchParams(location.search).get("space") === "demo";
+  if (!demo && !config.space) {
+    $("spaceToggle").hidden = false;
+    $("spaceToggle").textContent = "Start a space";
+    $("spaceToggle").onclick = () => $("startSpace").showModal();
+    $("closeSpace").onclick = () => $("startSpace").close();
+    $("copyStart").onclick = async () => {
+      const text = $("spacePrompt").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copyStart").textContent = "Copied ✓";
+      } catch {
+        prompt("Copy this into your coding agent", text);
+      }
+    };
+    return;
+  }
+  const panel = $("spacePanel"),
+    thread = $("thread"),
+    say = $("say"),
+    join = $("joinSpace");
+  $("featureName").textContent = demo ? "Two-tab saves" : config.title;
+  const sid = uid(),
+    key = location.hash.slice(1);
+  const enabled = demo || config.space !== "People only";
+  const agent = demo
+    ? "Scripted preview"
+    : enabled
+      ? config.space + " · @piper to ask"
+      : "People only";
+  let name = "You",
+    revision = -1,
+    messages = [],
+    queue = [],
+    working = false,
+    timerId,
+    typingUntil = 0,
+    backup,
+    cardRef = "",
+    unread = 0;
+  function el(tag, text, cls = "") {
+    const e = document.createElement(tag);
+    e.textContent = text;
+    e.className = cls;
+    return e;
+  }
+  function status(text) {
+    $("spaceStatus").textContent = text;
+  }
+  function toggle(open) {
+    panel.hidden = !open;
+    document.body.classList.toggle("inSpace", open);
+    if (open) {
+      unread = 0;
+      thread.scrollTop = thread.scrollHeight;
+    }
+    $("spaceToggle").textContent = unread ? "Space · " + unread : "Space";
+    $("spaceToggle").setAttribute("aria-expanded", String(open));
+    positionNote();
+  }
+  function face(n) {
+    const b = el("span", Array.from(n)[0].toUpperCase(), "face");
+    b.style.background = [
+      "#ffcfbc",
+      "#c8bfff",
+      "#b8f1ca",
+      "#ffe39b",
+      "#bfe6ff",
+    ][Array.from(n).reduce((s, c) => s + c.codePointAt(0), 0) % 5];
+    b.title = n;
+    return b;
+  }
+  function people(state) {
+    const names = state.people.map((p) => p.name);
+    $("faces").replaceChildren(...names.slice(0, 5).map(face));
+    $("who").textContent = names.join(", ");
+    $("who").title = names.join(", ");
+    const typing = state.people
+      .filter((p) => p.typing && !p.me)
+      .map((p) => p.name);
+    $("activity").textContent = [
+      state.busy ? "Piper is thinking…" : "",
+      typing.length ? typing.join(", ") + " typing…" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  function showMessages(rows) {
+    const end =
+      thread.scrollHeight - thread.scrollTop - thread.clientHeight < 55;
+    if (panel.hidden && rows.length && messages.length) {
+      unread++;
+      $("spaceToggle").textContent = "Space · " + unread;
+    }
+    messages = rows;
+    const content = [];
+    if (!rows.length)
+      content.push(
+        el(
+          "p",
+          "Start with a question, share a card or tell everyone what you’re working on.",
+          "welcome",
+        ),
+      );
+    for (const row of rows) {
+      const item = el("article", "", row.role);
+      if (row.role === "notice") {
+        item.textContent = row.text;
+        content.push(item);
+        continue;
+      }
+      const ai = row.role === "ai";
+      if (ai) {
+        const img = new Image(32, 32);
+        img.src = logo;
+        img.alt = "";
+        item.append(img);
+      } else item.append(face(row.name));
+      const body = el("div", "");
+      const from = rows.find((r) => r.id === row.request);
+      body.append(
+        el("strong", ai ? "Piper · AI" : row.name),
+        el(
+          "time",
+          new Date(row.time).toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+          }),
+        ),
+      );
+      if (from)
+        body.append(
+          el(
+            "div",
+            "↳ " + from.name + " · " + from.text.slice(0, 45),
+            "notice",
+          ),
+        );
+      body.append(el("p", row.text));
+      const pin = el(
+        "button",
+        row.text.length > 850 ? "Edit excerpt for canvas" : "+ Pin to canvas",
+      );
+      pin.onclick = () => {
+        if (!editor.hidden) {
+          status("Finish your open card first.");
+          return;
+        }
+        if (innerWidth <= 1110) toggle(false);
+        if (row.text.length > 850) {
+          openNote("Comment");
+          draft.value = row.text.slice(0, 850);
+          aiDraft = ai;
+          $("draftMark").textContent = ai ? "✦ AI" : "";
+          announce("Review this excerpt before placing it.");
+          return;
+        }
+        add(ai ? "Idea" : "Comment", row.text, ai);
+      };
+      body.append(pin);
+      item.append(body);
+      content.push(item);
+    }
+    thread.replaceChildren(...content);
+    if (end || rows.at(-1)?.name === name)
+      thread.scrollTop = thread.scrollHeight;
+  }
+  function cardOptions() {
+    $("refer").replaceChildren(new Option("+ Card", ""));
+    for (const c of board.cards)
+      $("refer").add(new Option(c.kind + " · " + c.text.slice(0, 40), c.id));
+    $("refer").disabled = !board.cards.length;
+  }
+  function diff(before, after) {
+    const a = new Map(before.map((c) => [c.id, c])),
+      b = new Map(after.map((c) => [c.id, c]));
+    return [...new Set([...a.keys(), ...b.keys()])]
+      .filter((id) => JSON.stringify(a.get(id)) !== JSON.stringify(b.get(id)))
+      .map((id) => ({
+        id,
+        before: a.get(id) || null,
+        after: b.get(id) || null,
+      }));
+  }
+  function applyCards(cards) {
+    board.cards = cards;
+    historyStack.length = 0;
+    select(null);
+    cardOptions();
+    if (!manualView) fit();
+  }
+  function preserve() {
+    backup = structuredClone(board);
+    $("recovery").hidden = false;
+    toggle(true);
+  }
+  $("backup").onclick = () => {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(backup)], { type: "application/json" }),
+    );
+    saveURL(url, "unsynced.canvas.json");
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+  $("dismissConflict").onclick = () => {
+    $("recovery").hidden = true;
+    backup = null;
+  };
+  function next(delay = 0) {
+    clearTimeout(timerId);
+    timerId = setTimeout(sync, delay);
+  }
+  async function sync() {
+    if (working || demo) return;
+    working = true;
+    let wait = 850;
+    const action = queue[0];
+    const payload = {
+      sid,
+      name,
+      revision,
+      last: messages.at(-1)?.id,
+      typing: Date.now() < typingUntil,
+      ...action,
+    };
+    try {
+      const r = await fetch("/sync", {
+        method: "POST",
+        headers: { "X-Space": key, "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(6500),
+      });
+      if (!r.ok) throw Error(String(r.status));
+      const state = await r.json();
+      if (action) queue.shift();
+      if (join.open) {
+        join.close();
+        toggle(true);
+        showMessages([]);
+      }
+      if (state.messages) showMessages(state.messages);
+      people(state);
+      if (state.conflict) {
+        preserve();
+        queue = queue.filter((e) => !e.changes);
+      }
+      const deferred =
+        !editor.hidden || Konva.isDragging() || queue.some((e) => e.changes);
+      if (state.cards && !deferred) {
+        applyCards(state.cards);
+        revision = state.revision;
+      }
+      if (action?.message) {
+        say.value = "";
+        say.disabled = false;
+        $("sendLine").disabled = false;
+        clearRef();
+        say.focus();
+      }
+      status(
+        state.cards && deferred
+          ? "Canvas updates waiting for your edit"
+          : agent,
+      );
+      if (queue.length) wait = 0;
+    } catch (err) {
+      if (join.open) {
+        $("joinError").textContent =
+          "Couldn’t join. Check the link and display name.";
+        return;
+      }
+      if (action?.message) {
+        queue.shift();
+        say.disabled = false;
+        $("sendLine").disabled = false;
+        status("Delivery uncertain. Check the discussion before retrying.");
+      } else if (err.message === "400" && action?.changes) {
+        preserve();
+        queue = queue.filter((e) => !e.changes);
+        revision = -1;
+        status("Change rejected. Save your copy.");
+      } else status("Reconnecting… Keep this tab open.");
+      wait = 2500;
+    } finally {
+      working = false;
+    }
+    next(wait);
+  }
+  function enqueue(action) {
+    queue.push(action);
+    next();
+  }
+  function clearRef() {
+    cardRef = "";
+    $("quote").hidden = true;
+  }
+  $("quote").querySelector("button").onclick = clearRef;
+  $("refer").onchange = () => {
+    const c = board.cards.find((c) => c.id === $("refer").value);
+    if (!c) return;
+    cardRef = (c.ai ? "AI · " : "") + c.kind + " — " + c.text.slice(0, 180);
+    $("quote").querySelector("span").textContent = cardRef;
+    $("quote").hidden = false;
+    $("refer").value = "";
+    say.focus();
+  };
+  $("askPiper").disabled = !enabled;
+  $("askPiper").onclick = () => {
+    if (!say.value.toLowerCase().includes("@piper"))
+      say.value = "@piper " + say.value;
+    say.focus();
+  };
+  say.oninput = () => {
+    typingUntil = say.value ? Date.now() + 3200 : 0;
+  };
+  say.onkeydown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      $("speak").requestSubmit();
+    }
+  };
+  $("speak").onsubmit = (e) => {
+    e.preventDefault();
+    if (say.disabled) return;
+    const message = (cardRef ? "↳ " + cardRef + "\n" : "") + say.value.trim();
+    if (!message.trim()) return;
+    if (message.length > 1200) {
+      status("Shorten your message to 1,200 characters.");
+      return;
+    }
+    typingUntil = 0;
+    if (demo) {
+      showMessages([
+        ...messages,
+        { name, role: "human", text: message, time: Date.now(), id: uid() },
+      ]);
+      say.value = "";
+      clearRef();
+      if (message.toLowerCase().includes("@piper"))
+        status("Preview only · Start a hosted space for live AI.");
+    } else {
+      say.disabled = true;
+      $("sendLine").disabled = true;
+      enqueue({ message: say.value.trim() || "Thoughts?", reference: cardRef });
+    }
+  };
+  $("spaceToggle").hidden = false;
+  $("spaceToggle").onclick = () => toggle(panel.hidden);
+  $("fold").onclick = () => toggle(false);
+  $("invite").onclick = async () => {
+    if (demo) {
+      window.open(
+        "https://github.com/solanki-aman/developer-workflow#start-a-space",
+        "_blank",
+        "noopener",
+      );
+      return;
+    }
+    if (
+      !confirm(
+        "Anyone with the link can read and edit this space" +
+          (enabled ? " and use the host’s AI model" : "") +
+          ". Share only with trusted teammates.",
+      )
+    )
+      return;
+    try {
+      await navigator.clipboard.writeText(location.href);
+      $("invite").textContent = "Copied ✓";
+      setTimeout(() => ($("invite").textContent = "Invite +"), 2500);
+    } catch {
+      prompt("Copy the private link", location.href);
+    }
+  };
+  if (demo) {
+    $("invite").textContent = "Host a space ↗";
+    board.title = "Two-tab saves";
+    board.cards = [
+      ["Question", "What if two people edit the same title?"],
+      ["API", "PATCH /title\nIf-Match: 7\n412 if stale"],
+      ["Decision", "Keep the draft. Let the author compare both versions."],
+    ].map(([kind, text], i) => ({
+      id: "example" + i,
+      parent: i ? "example0" : null,
+      kind,
+      text,
+      source: "Context",
+      ai: false,
+      x: i ? 310 : 0,
+      y: i ? (i - 1) * 208 : 104,
+    }));
+    draw();
+    cardOptions();
+    toggle(true);
+    fit();
+    people({ people: [{ name: "Maya" }, { name: "Leo" }, { name: "You" }] });
+    showMessages(
+      [
+        [
+          "Maya",
+          "What if I save my title while Leo is still editing his copy?",
+        ],
+        [
+          "Leo",
+          "I can keep the draft in the UI. @piper what should the API return?",
+        ],
+        [
+          "Piper",
+          "Return 412 if the version is stale. Keep Leo’s text locally and offer a comparison before he retries.",
+        ],
+        ["Maya", "I’ll take the API. Leo, can you test the two-tab flow?"],
+      ].map(([name, text], i) => ({
+        name,
+        text,
+        role: i === 2 ? "ai" : "human",
+        time: Date.now() - (4 - i) * 60000,
+        id: String(i),
+        request: i === 2 ? "1" : null,
+      })),
+    );
+    status("Scripted preview · Only this tab · No live AI");
+  } else {
+    $("load").hidden = true;
+    $("undo").hidden = true;
+    $("joinTitle").textContent = config.title;
+    $("disclosure").textContent =
+      "Everyone here sees the conversation and canvas. " +
+      (enabled
+        ? "Mention @piper to share the last 12 messages and 12 most recently added cards with the host’s " +
+          config.space +
+          " model."
+        : "The host hasn’t enabled AI.") +
+      " Display names are unverified.";
+    if (location.hostname === "127.0.0.1")
+      $("invite").textContent = "Local link";
+    $("joinForm").onsubmit = (e) => {
+      e.preventDefault();
+      name = $("nickname").value.trim();
+      if (!name || ["piper", "space"].includes(name.toLowerCase())) {
+        $("joinError").textContent = "Choose a different display name.";
+        return;
+      }
+      sync();
+    };
+    join.oncancel = (e) => e.preventDefault();
+    join.showModal();
+    spaceChange = (before, after) => {
+      cardOptions();
+      const changes = diff(before, after);
+      if (changes.length) enqueue({ changes });
+    };
+    window.addEventListener("beforeunload", (e) => {
+      if (queue.length) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    });
+  }
+})();
+
     </script>
   </body>
 </html>

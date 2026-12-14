@@ -929,3 +929,27 @@ blockquote {
 .samples a:nth-of-type(7) {
   background: #ffe78b;
 }
+.spaceInvite {
+  margin: 22px auto;
+  padding: 26px;
+  text-align: left;
+  background: linear-gradient(110deg, #e6e5ff, #ddf7ed);
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  justify-content: space-between;
+}
+.spaceInvite strong {
+  font-size: 24px;
+  letter-spacing: -0.9px;
+}
+.spaceInvite .pill {
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  .spaceInvite {
+    flex-direction: column;
+    text-align: center;
+  }
+}
