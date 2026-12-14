@@ -1,0 +1,379 @@
+#spacePanel,
+#joinSpace {
+  color: #213c71;
+  font:
+    14px/1.45 DM,
+    sans-serif;
+}
+#joinSpace {
+  width: min(400px, 92vw);
+  border: 0;
+  padding: 27px;
+  border-radius: 27px;
+  box-shadow: 0 24px 90px #18305a29;
+}
+#joinSpace::backdrop {
+  background: #264f7c49;
+  backdrop-filter: blur(9px);
+}
+#joinForm {
+  display: grid;
+  gap: 14px;
+}
+#joinForm small {
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #007557;
+}
+#joinForm h2 {
+  font-size: 28px;
+  line-height: 1.12;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+}
+#joinForm input {
+  width: 100%;
+  margin-top: 6px;
+}
+#joinForm button {
+  padding: 12px;
+  border-radius: 18px;
+}
+#joinError:empty {
+  display: none;
+}
+#spacePanel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: var(--rail);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  background: linear-gradient(#e0f2ff, #fffefa 178px, #fffaf4);
+  border-left: 1px solid #dae6f6;
+  box-shadow: -12px 0 34px #23447709;
+}
+body {
+  --rail: clamp(350px, 29vw, 430px);
+}
+body.inSpace main {
+  width: calc(100% - var(--rail));
+}
+.spaceRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.spaceHead {
+  padding: 19px 19px 12px;
+  border-bottom: 1px dashed #29487629;
+}
+.spaceHead strong {
+  font-size: 24px;
+  letter-spacing: -1.2px;
+}
+.spark {
+  font-size: 26px;
+  color: #008653;
+}
+#invite {
+  margin-left: auto;
+  background: white;
+  border-radius: 24px;
+  padding: 7px 12px;
+}
+#fold,
+#quote button {
+  background: none;
+  border: 0;
+  font-size: 22px;
+  padding: 4px;
+}
+#faces {
+  display: flex;
+  margin: 10px 0 4px 6px;
+}
+.face {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #203b70;
+  font-size: 13px;
+  font-weight: 800;
+  flex: none;
+}
+#faces .face {
+  margin-left: -6px;
+  border: 2px solid white;
+}
+#who {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#thread {
+  flex: 1;
+  min-height: 0;
+  padding: 5px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#thread article {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+#thread article > div {
+  min-width: 0;
+  flex: 1;
+}
+#thread p {
+  white-space: pre-wrap;
+  margin: 4px 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+#thread time {
+  font-size: 11px;
+  color: #576987;
+  margin-left: 9px;
+}
+#thread button {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font-size: 12px;
+  color: #7d3154;
+}
+#thread button:hover {
+  text-decoration: underline;
+}
+#thread .ai {
+  background: linear-gradient(130deg, #ddf8e9, #f1f8de);
+  border-radius: 20px 20px 20px 4px;
+  padding: 14px;
+  margin: 12px -4px;
+}
+#thread .ai img {
+  background: white;
+  border-radius: 10px;
+}
+#thread .notice,
+#activity,
+#spaceStatus {
+  font-size: 12px;
+  color: #495d84;
+}
+#activity {
+  padding: 6px 20px;
+  min-height: 29px;
+}
+#speak {
+  margin: 0 14px;
+  background: white;
+  border: 1px solid #ccdbef;
+  border-radius: 20px;
+  padding: 12px;
+  box-shadow: 0 4px 0 #d7e4fa8a;
+}
+#speak:focus-within {
+  border-color: #6085c9;
+}
+#say {
+  width: 100%;
+  resize: none;
+  background: none;
+  border: 0;
+  padding: 4px;
+  outline: none;
+  font:
+    16px/1.35 DM,
+    sans-serif;
+}
+#askPiper,
+#refer {
+  font-size: 13px;
+  font-weight: 700;
+  border: 0;
+  border-radius: 16px;
+  padding: 7px 10px;
+  background: #e0f7ed;
+  color: #006246;
+}
+#refer {
+  width: 95px;
+  background: #efecff;
+  color: #354d88;
+}
+#sendLine {
+  margin-left: auto;
+  border-radius: 50%;
+  background: #213c71;
+  color: white;
+  font: 22px Arial;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+#spaceStatus {
+  padding: 12px 14px calc(13px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+#quote,
+#recovery {
+  background: #fff2c7;
+  padding: 6px 12px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+#quote {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#thread .welcome {
+  margin: 22px 0;
+  color: #506182;
+  font-size: 14px;
+}
+#spaceToggle {
+  color: #007557;
+}
+.inSpace #deck button {
+  width: min(10vw, 12%);
+  min-width: 100px;
+}
+.inSpace #deck {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.inSpace .art .seed {
+  display: none;
+}
+.inSpace main .tools {
+  gap: 4px;
+}
+@media (max-width: 1110px) {
+  body.inSpace main {
+    width: 100%;
+  }
+  #spacePanel {
+    width: min(100%, 410px);
+    box-shadow: -20px 0 80px #213c7138;
+  }
+}
+@media (max-width: 500px) {
+  body:has(#spaceToggle:not([hidden])) #png {
+    display: none;
+  }
+}
+
+#startSpace {
+  color: #213c71;
+  background: linear-gradient(#e0f4ff, #fffaf3);
+  width: min(436px, 93vw);
+  border: 0;
+  border-radius: 24px;
+  padding: 28px;
+  font:
+    15px/1.48 DM,
+    sans-serif;
+}
+#startSpace::backdrop {
+  background: #213c7144;
+  backdrop-filter: blur(6px);
+}
+#startSpace h2 {
+  font-size: 28px;
+  letter-spacing: -1.2px;
+  margin: 12px 0;
+}
+#startSpace blockquote {
+  margin: 15px 0;
+  background: white;
+  padding: 15px;
+  border-radius: 14px;
+}
+#startSpace p {
+  margin: 10px 0;
+}
+#startSpace a {
+  color: #213c71;
+  display: inline-block;
+  margin: 8px;
+}
+#closeSpace {
+  float: right;
+  border-radius: 50%;
+  padding: 6px 11px;
+}
+@media (max-width: 1110px) {
+  .inSpace main {
+    pointer-events: none;
+  }
+}
+@media (max-width: 520px) {
+  body:has(#spaceToggle:not([hidden])) .tools {
+    gap: 4px;
+  }
+  body:has(#spaceToggle:not([hidden])) .tools > button {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+}
+
+#featureName {
+  font-size: 19px;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+#invite {
+  white-space: nowrap;
+  font-size: 13px;
+}
+#thread .notice {
+  overflow-wrap: anywhere;
+}
+#thread article {
+  position: relative;
+}
+#thread article:not(.ai) button {
+  color: #415d89;
+}
+@media (max-width: 1110px) {
+  body.inSpace main {
+    visibility: hidden;
+  }
+  body.inSpace #spacePanel {
+    width: 100%;
+  }
+}
+@media (min-width: 761px) and (max-width: 1110px) {
+  body.inSpace main {
+    visibility: visible;
+  }
+  body.inSpace #spacePanel {
+    width: 400px;
+  }
+}
+@media (max-width: 520px) {
+  #spacePanel {
+    height: 100dvh;
+  }
+  #thread article {
+    margin: 12px 0;
+  }
+  .spaceHead {
+    padding: 14px 16px 6px;
+  }
+}

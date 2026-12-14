@@ -19,7 +19,7 @@ python3 -I "$lab" canvas --handoff examples/handoff/handoff.json \
 - Each editor has three shortcuts. Try **Edge case** on a question, **Risk** on a comment, **Benefit** on an idea, **Task** on text, **Response** on an API card or **Tradeoff** on a decision. Component cards can insert a name from the supplied library. Shortcuts append to your draft. Change types using the arrow next to the card name.
 - Press Ctrl or Cmd + Enter to place a new card or save an edit. For suggestions, open **✦ Ideas** or type a few words, use ↑ or ↓ to highlight, then Enter to add. Click a suggestion to add it directly. Esc dismisses the list. Press Esc again to close the editor and discard any unsaved draft. Suggestions never replace your draft automatically.
 - **AI** marks prepared and live proposals, including suggested components. **Library** marks direct name matches. AI cards retain their label after editing, PNG export and reopening the saved JSON. Imported source material is labeled Context. Labels record in-app actions and cannot verify the origin of pasted text or manually modified files.
-- **Save board** downloads editable JSON. Give a teammate that file and have them choose **Open** in their own canvas. The board carries accepted cards. Each page supplies its own suggestions and component index. Reopening replaces the active board, so save first. There is no live multiplayer sync or automatic upload.
+- **Save canvas** downloads editable JSON. Give a teammate that file and have them choose **Open** in their own canvas. The board carries accepted cards. Each page supplies its own suggestions and component index. Reopening replaces the active board, so save first. Solo canvases have no live sync or automatic upload.
 
 ## How suggestions work
 
@@ -42,3 +42,30 @@ Append `--audit` when building either page to run axe-core with Python Playwrigh
 ## Open source
 
 The [lockfile](lab/package-lock.json) pins the optional tools. Generated pages include license notices for [Konva](https://github.com/konvajs/konva) or [jsPsych and its plugins](https://github.com/jspsych/jsPsych) and bundled dependencies. [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0) runs only in the local audit browser.
+
+## Start a space
+
+A space pairs a shared conversation with one editable canvas. Use **Start a space** on a solo canvas for a prompt to give the installed plugin. It never uploads your open work. Save a JSON copy if you want to bring those cards. [Preview a scripted example](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo).
+
+Run setup as above. From the repository root, launch a new space in a terminal you can leave running.
+
+```sh
+lab=plugins/pied-piper/skills/team-desk/scripts/lab.py
+python3 -I "$lab" canvas --space --title "Two-tab saves" --open
+```
+
+- This starts on the host device only. Open the printed private URL in two browser profiles to try it. Use different display names. Anyone with the URL and network access can view, edit or remove cards and invoke any enabled model. Names are unverified. Never post the URL in source, logs or a public chat.
+- Add `--from-canvas /path/to/saved.json` to seed from a reviewed export. You can instead supply a handoff. All participants can access supplied material including suggestions and component names.
+- Add `--model MODEL_NAME` for a local Ollama model already running on the host or `--claude` for Claude Code with an API key configured on the host. Claude mode uses bare print mode with built-in tools disabled and does not use a personal subscription login. The host pays for calls. Without either flag the space is people only.
+- For another machine, route a dedicated private HTTPS origin to the loopback port. For example, if your team already uses [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve), run `tailscale serve localhost:8765` in another terminal on a host with a free Serve endpoint. Use the exact HTTPS origin it reports, without a trailing slash. Keep access restricted to trusted teammates. Never use a public tunnel.
+
+```sh
+python3 -I "$lab" canvas --space --title "Two-tab saves" --port 8765 \
+  --origin https://YOUR-PRIVATE-HOST --model YOUR_LOCAL_MODEL --open
+```
+
+Click **Invite** and share the private link with the intended teammate. The guest needs a browser and access to the same private network. Stop the proxy and server when finished. The proxy must retain the browser Origin and accept POST requests to /enter and /sync.
+
+Type normally to speak to everyone. Use **+ Card** to quote a card. Mention `@piper` to send the feature title, last 12 shared messages and last 12 added cards to the configured model. This can include past messages from other people. Unsent drafts stay in the browser. AI replies appear in the conversation with an AI label. Pin a reply to make an AI card. Piper can advise and ask questions. It has no checkout, shell or autonomous editing access here.
+
+The host keeps up to 100 messages and 100 cards in memory. Tabs poll about once a second. Presence expires after 20 seconds without a heartbeat. The canvas refresh waits for your open edit or drag to finish. Independent card changes merge. On a conflicting edit save your local copy before reapplying it. Shared undo and replacing the whole canvas are disabled. Export your canvas before stopping. Messages are excluded from the export. The model provider may have its own retention rules.

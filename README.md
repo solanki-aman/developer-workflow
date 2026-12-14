@@ -14,7 +14,7 @@ Pied Piper works inside **Claude Code, Codex and Cursor**. Bring a ticket, a ske
 | 01 · Shape the idea | 02 · Build together | 03 · Review and ship |
 | --- | --- | --- |
 | [Debate a ticket and override assumptions](#use-it-during-a-feature) | [Spot overlapping edits on Team Pulse](#what-needs-my-attention) | [Trace unchanged callers across repos](#trace-a-change-across-repositories) |
-| [Sketch options with AI-labeled cards](#brainstorm-on-a-canvas) | [Coordinate work on a board or in a room](#work-with-a-teammate) | [Check response order, latency and database calls](#preserve-the-order-people-experience) |
+| [Sketch options with AI-labeled cards](#brainstorm-on-a-canvas) | [Talk with teammates and @piper in a space](#start-a-space) | [Check response order, latency and database calls](#preserve-the-order-people-experience) |
 | [Test a first click against API evidence](#design-from-api-evidence) | [Practice with questions based on your Git history](#learn-from-your-commits) | [Interrogate a PR or challenge your own diff](#use-it-during-a-feature) |
 | [Give design a handoff with real constraints](#hand-a-feature-to-design) | [Find reusable code and challenge duplicate flags](#decide-what-ships-together) | [Draft the PR, demo storyboard and slide brief](#add-optional-tools) |
 
@@ -191,6 +191,18 @@ The developer gets a readable `README.md` and portable `handoff.json`. The desig
 Ask **“Open a UX research room for CAN-203. Compare inline recovery with a version comparison. Which actions can the API actually support?”**
 
 The [runnable research example](examples/research/) captures only approved response shapes and state metadata. A rejected save reports a version number. Comparing drafts also needs a way to retrieve saved content. The [design guide](plugins/pied-piper/skills/team-desk/design.md) shows how to explore both options and record a human decision. Rooms are local. The application hook stays off until explicitly enabled.
+
+## Start a space
+
+[![Maya and Leo discuss a stale save with Piper beside their shared canvas](assets/space.webp)](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo)
+
+> “Start a Pied Piper space for the retry feature. I want to work with Leo and ask Piper to challenge our design.”
+
+Talk directly to teammates. Mention **@piper** when you want the AI to join in. Pin an answer to the canvas, quote a card in the conversation or edit different cards together. Drafts stay private until you send a message or place a card.
+
+[Try the scripted preview](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Host a live space](plugins/pied-piper/skills/team-desk/lab.md#start-a-space)
+
+The host runs the space. Teammates on other devices need a private HTTPS route and the invitation link. Choose Ollama or Claude Code with API credentials for live AI. The host shares recent conversation and cards with that model when someone mentions Piper. Save the canvas before closing the host. Conversation history is temporary.
 
 ## Work with a teammate
 

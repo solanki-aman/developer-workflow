@@ -290,9 +290,9 @@ const guide = [
       "what-needs-my-attention",
     ],
     [
-      "Coordinate a handoff",
-      "Find an owner on the board. Compare approaches in a room and record the choice.",
-      "work-with-a-teammate",
+      "Start a space",
+      "Bring teammates and Piper into one conversation. Turn a reply into a canvas card.",
+      "start-a-space",
     ],
     [
       "Practice the hard part",

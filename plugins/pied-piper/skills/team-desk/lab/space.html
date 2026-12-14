@@ -1,0 +1,78 @@
+<dialog id="startSpace" aria-labelledby="spaceHeading">
+  <button id="closeSpace" aria-label="Close">×</button>
+  <small>PIED PIPER · SPACE</small>
+  <h2 id="spaceHeading">Bring your team in.</h2>
+  <p>
+    Talk with teammates and @piper beside a shared canvas. Your current work
+    stays private until you choose a saved copy to share.
+  </p>
+  <p>Ask your coding agent to host it with the installed plugin.</p>
+  <blockquote id="spacePrompt">
+    Start a Pied Piper space for this feature. Ask which canvas to share, which
+    model to connect and how teammates will reach it. Keep the invite private.
+  </blockquote>
+  <button class="primary" id="copyStart">Copy prompt</button>
+  <a
+    href="https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo"
+    target="_blank"
+    rel="noopener noreferrer"
+    >Try the preview ↗</a
+  >
+</dialog>
+<dialog id="joinSpace" aria-labelledby="joinTitle">
+  <form id="joinForm">
+    <img width="66" data-piper alt="" />
+    <small>PIED PIPER · SPACE</small>
+    <h2 id="joinTitle"></h2>
+    <p id="disclosure"></p>
+    <label
+      >Your display name<input
+        required
+        id="nickname"
+        maxlength="32"
+        autocomplete="given-name"
+        placeholder="Your name"
+    /></label>
+    <button class="primary">Join space ↗</button>
+    <p id="joinError" role="alert"></p>
+  </form>
+</dialog>
+<aside id="spacePanel" aria-label="Feature space" hidden>
+  <div class="spaceHead">
+    <div class="spaceRow">
+      <span class="spark">✦</span><strong id="featureName">Space</strong
+      ><button id="invite">Invite +</button
+      ><button id="fold" aria-label="Hide conversation">×</button>
+    </div>
+    <div class="spaceRow"><span id="faces"></span><span id="who"></span></div>
+  </div>
+  <div id="thread" role="log" aria-label="Shared discussion" tabindex="0"></div>
+  <div id="recovery" hidden role="alert">
+    An edit conflicted. Your unsynced canvas is available here.<button
+      id="backup"
+    >
+      Save my copy</button
+    ><button id="dismissConflict">Dismiss</button>
+  </div>
+  <div id="activity" role="status"></div>
+  <form id="speak">
+    <div id="quote" hidden>
+      <span></span
+      ><button type="button" aria-label="Remove card reference">×</button>
+    </div>
+    <textarea
+      id="say"
+      rows="2"
+      maxlength="1200"
+      aria-label="Message everyone"
+      placeholder="Tell the team what you think…"
+    ></textarea>
+    <div class="spaceRow">
+      <button type="button" id="askPiper">@piper</button
+      ><select id="refer" aria-label="Discuss a card">
+        <option value="">+ Card</option></select
+      ><button id="sendLine" aria-label="Send to space">↑</button>
+    </div>
+  </form>
+  <small id="spaceStatus" role="status"></small>
+</aside>

@@ -1,11 +1,13 @@
 ---
 name: team-desk
-description: Use Pied Piper for canvas brainstorming, AI typeahead, first-action studies, design handoff export and intake, UX research, API traces, incident replay, rollout checks, Team Pulse, the feature board, shared conversations, cross-repo review context, Git history, dependency impact, reuse, performance, adaptive coaching from my commits, quizzes and checkpoints.
+description: Use Pied Piper for shared feature spaces, canvas brainstorming, AI typeahead, first-action studies, design handoff export and intake, UX research, API traces, incident replay, rollout checks, Team Pulse, the feature board, shared conversations, cross-repo review context, Git history, dependency impact, reuse, performance, adaptive coaching from my commits, quizzes and checkpoints.
 ---
 
 For private developer coaching, learning from commits or a request to quiz the developer, follow [Git coaching](coaching.md). Use it alongside existing feedback and checkpoint history.
 
 Apply the [engineering values](values.md). For ordered responses, trace API arrival through delivery, visible reveal and accessible reading order. Require evidence for a slow first block, updates and failure recovery. Flag any overtaking even if the final screen looks correct. Use the ordered-block gate when a trace is available. State missing evidence explicitly.
+
+For “start a space” or mixed teammate and AI conversations, use [Space](lab.md#start-a-space). Run the installed lab.py canvas --space with a feature title. Confirm which context can be shared, model choice and how participants will connect. Default to loopback and people only when those choices are unspecified. Never share a link, start a network proxy or enable model access without permission. The public preview is scripted.
 
 For canvas brainstorming or participant studies follow the [canvas guide](lab.md). Launch the optional browser only on request. Resolve scripts/lab.py inside this installed skill. For a brainstorm, prepare a private temporary --suggestions JSON file from the agreed problem with alternative ideas, questions, comments, copy and exact known component names. Pass --components for the relevant components folder when available. Keep all generated content in labeled AI suggestions pending human acceptance. Never pass generated proposals off as context, observations or decisions. Only use --model on explicit request. Do not share boards, participant data or start a study without consent.
 

@@ -1354,8 +1354,10 @@
         }
       }
     </style>
+    <style><!--space-css--></style>
   </head>
   <body>
+    <!--space-html-->
     <main>
       <header>
         <div class="group">
@@ -1365,22 +1367,21 @@
           <h1 id="title"></h1>
         </div>
         <div class="tools">
-          <button id="load">Open</button
+          <button id="spaceToggle" hidden>Space</button><button id="load">Open</button
           ><input hidden id="file" type="file" accept=".json" />
           <button id="png">Export PNG</button
-          ><button id="save" class="primary">Save board ↓</button>
+          ><button id="save" class="primary">Save canvas ↓</button>
           <details id="menu">
-            <summary aria-label="Board controls">•••</summary>
+            <summary aria-label="Canvas controls">•••</summary>
             <div class="panel">
               <label>Select a card<select id="list"></select></label>
               <button id="remove">Delete selected</button>
               <details>
-                <summary>Board outline</summary>
+                <summary>Canvas outline</summary>
                 <ol id="outline"></ol>
               </details>
               <p class="muted">
-                Save a JSON copy to continue or hand off. Edits stay in memory
-                until saved.
+                Save a JSON copy to keep the canvas. Conversation is excluded.
               </p>
               <details>
                 <summary>Open-source notices</summary>
@@ -1696,6 +1697,7 @@
       }
       function positionNote() {
         if (editor.hidden) return;
+        const innerWidth = document.querySelector("main").clientWidth;
         const narrow = innerWidth <= 760 || innerHeight <= 480,
           width = editor.offsetWidth,
           pad = 12;
@@ -1820,6 +1822,7 @@
       $("branch").onclick = () => openNote("Idea", null, selected);
       window.addEventListener("resize", positionNote);
       document.addEventListener("keydown", (e) => {
+        if (e.target.closest("#spacePanel, #joinSpace, #startSpace") || (innerWidth <= 1110 && document.body.classList.contains("inSpace"))) return;
         if (e.key === "Escape" && !editor.hidden && e.target !== draft)
           select(null);
         if (
@@ -1886,7 +1889,7 @@
       const W = 254,
         H = 160,
         token = location.hash.slice(1);
-      $("switch").hidden = !(token && location.hostname === "127.0.0.1");
+      $("switch").hidden = !(!config.space && token && location.hostname === "127.0.0.1");
       const current = () => board.cards.find((c) => c.id === selected);
       let messageTimer;
       function announce(text) {
@@ -1896,7 +1899,13 @@
           $("message").textContent = "";
         }, 3000);
       }
+      let spaceChange = null;
       function snapshot() {
+        if (spaceChange) {
+          const prior = structuredClone(board.cards);
+          queueMicrotask(() => spaceChange(prior, structuredClone(board.cards)));
+          return;
+        }
         historyStack.push(structuredClone(board));
         if (historyStack.length > 35) historyStack.shift();
         dirty = true;
@@ -2195,7 +2204,7 @@
       }
       function add(kind, text, ai = false) {
         if (board.cards.length >= 100)
-          return announce("Save this board and start another at 100 cards.");
+          return announce("Save this canvas and start another at 100 cards.");
         if (!text.trim()) return announce("Write a thought before adding it.");
         const placed = placement;
         const { x, y } = freeSpot(placed);
@@ -2471,7 +2480,7 @@
         saveURL(url, "pied-piper.board.json");
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         dirty = false;
-        announce("Editable board exported.");
+        announce("Editable canvas exported.");
       };
       $("png").onclick = () => {
         finishArrival();
@@ -2536,7 +2545,7 @@
               };
             },
           );
-          if (dirty && !confirm("Replace unsaved work with this board?"))
+          if (dirty && !confirm("Replace unsaved work with this canvas?"))
             return;
           $("live").checked = false;
           historyStack.length = 0;
@@ -2544,9 +2553,9 @@
           dirty = false;
           select(null);
           fit();
-          announce("Board opened. Live AI is off.");
+          announce("Canvas opened. Live AI is off.");
         } catch {
-          announce("Could not open this board.");
+          announce("Could not open this canvas.");
         } finally {
           e.target.value = "";
         }
@@ -2568,6 +2577,7 @@
       const initialKind = new URLSearchParams(location.search).get("card");
       if (!board.cards.length && Object.hasOwn(colors, initialKind))
         openNote(initialKind);
+      <!--space-js-->
     </script>
   </body>
 </html>

@@ -275,13 +275,29 @@ def build(args):
         }
     else:
         data = seed(args)
+        require(args.model != "claude-cli", "Choose --space --claude explicitly for Claude")
+        if args.from_canvas:
+            require(args.space and not (args.room or args.handoff), "Use --from-canvas in a space without other seeds")
+            saved = load(args.from_canvas)
+            require(saved["version"] == 1 and isinstance(saved["title"], str), "Expected a saved canvas")
+            data["title"] = saved["title"][:160]
+            data["saved"] = saved["cards"]
+        if args.space:
+            require(not args.out and not args.audit, "Spaces run in memory. Omit --out and --audit.")
+            require(not (args.claude and args.model), "Choose one model")
+            data["space"] = "Claude" if args.claude else ("Ollama" if args.model else "People only")
+        else:
+            require(args.out and not (args.origin or args.claude or args.port), "Supply --out for solo mode. Hosting options require --space.")
     libs, notice = libraries(args.action)
-    config = json.dumps(data, ensure_ascii=True).replace("<", "\\u003c")
+    public_data = {k:v for k,v in data.items() if k != "saved"}
+    config = json.dumps(public_data, ensure_ascii=True).replace("<", "\\u003c")
     source = (LAB / (args.action + ".html")).read_text()
     for lib in libs:
         require("</script" not in lib.lower(), "Unexpected script delimiter")
     scripts = "\n".join("<script>" + s + "\n</script>" for s in libs)
     if args.action == "canvas":
+        for name in ("html", "js", "css"):
+            source = source.replace("<!--space-" + name + "-->", (LAB / ("space." + name)).read_text())
         press = LAB / "press"
         css = (press / "press.css").read_text()
         for family in ("sans", "italic"):
@@ -300,6 +316,10 @@ def build(args):
         .replace("<!--notices-->", html.escape(notice))
         .replace("<!--config-->", "<script>const config=" + config + "</script>")
     )
+    if args.action == "canvas" and args.space:
+        require(0 <= args.port <= 65535, "Invalid port")
+        return runpy.run_path(str(ROOT / "scripts/space.py"))["serve"](
+            page, data, "claude-cli" if args.claude else args.model, args)
     with args.out.open("x", encoding="utf8") as f:
         f.write(page)
     print(args.out)
@@ -324,6 +344,11 @@ def main():
             p.add_argument("--room")
             p.add_argument("--home", type=Path, default=Path.home() / ".pied-piper")
         if action == "canvas":
+            p.add_argument("--from-canvas", type=Path, help="Start a space from saved canvas JSON")
+            p.add_argument("--space", action="store_true", help="Host an invite-only shared canvas")
+            p.add_argument("--claude", action="store_true", help="Let everyone invoke Claude Code in bare print mode")
+            p.add_argument("--origin", help="Private HTTPS reverse proxy origin")
+            p.add_argument("--port", type=int, default=0)
             p.add_argument("--components", type=Path)
             p.add_argument("--suggestions", type=Path)
             p.add_argument("--model", help="Optional locally served model via Ollama")
@@ -332,7 +357,7 @@ def main():
         if action == "results":
             p.add_argument("files", nargs="+", type=Path)
         else:
-            p.add_argument("--out", type=Path, required=True)
+            p.add_argument("--out", type=Path, required=action != "canvas")
             p.add_argument("--open", action="store_true")
             p.add_argument("--audit", action="store_true")
     args = parser.parse_args()
