@@ -31,9 +31,9 @@ const cases = [
   [
     "Review",
     "pink",
-    "The diff stops at the API. The risk travels.",
-    "Follow the rejected save into the client, agent and UI. An unchanged caller could still retry. Check latency alongside correctness before approving the fix.",
-    "Run the Pied Piper review demo. Trace the changed save contract across repos and compare p95 latency before and after.",
+    "One save could erase a teammate’s edit.",
+    "Two tabs edited the same title. The server accepted a stale draft with HTTP 200 instead of rejecting it with 412. Follow the save into the unchanged client to see where a retry could overwrite the newer title.",
+    "Run the Pied Piper review demo. Which test proves the newer title survives? Trace the extra database call and check the latency budget.",
     null,
     null,
   ],
@@ -150,9 +150,9 @@ function show(i) {
     $("figure").append(shot);
   } else {
     $("figure").innerHTML =
-      '<div class="trace"><span class="key">Demo data · p95 latency</span><h3>Save took 52 ms longer</h3>' +
+      '<div class="trace"><span class="key">Demo · 100 two-tab saves</span><h3>p95 latency rose 63%</h3>' +
       latencyChart() +
-      "<p>Which call added time to the save path? Check the trace before assigning a cause.</p></div>";
+      "<p><strong>52 ms slower · 5 ms allowed</strong><br>Database calls doubled from one to two per save. Check the trace to see how much time the extra call added.</p></div>";
   }
   const link = document.createElement("a");
   link.href = [
@@ -259,3 +259,91 @@ function setup(i) {
 setups.forEach(([name], i) => button("clients", name, () => setup(i)));
 setup(0);
 $("copyCode").onclick = () => copy($("code"));
+
+const guide = [
+  [
+    [
+      "Challenge a ticket",
+      "Talk through your idea, reverse the argument and record where you disagree with Jira.",
+      "use-it-during-a-feature",
+    ],
+    [
+      "Sketch a few paths",
+      "Branch ideas on the canvas. Choose which labeled AI suggestions to keep.",
+      "canvas",
+    ],
+    [
+      "Test the first click",
+      "Run a first-action study and compare what participants do with what you expected.",
+      "design-from-api-evidence",
+    ],
+    [
+      "Hand off to design",
+      "Give a designer reusable components, API examples and open questions in one packet.",
+      "hand-a-feature-to-design",
+    ],
+  ],
+  [
+    [
+      "Spot a collision",
+      "Use Team Pulse to see when two people are working on the same files.",
+      "what-needs-my-attention",
+    ],
+    [
+      "Coordinate a handoff",
+      "Find an owner on the board. Compare approaches in a room and record the choice.",
+      "work-with-a-teammate",
+    ],
+    [
+      "Practice the hard part",
+      "Get a private question based on recurring patterns in your own Git history.",
+      "learn-from-your-commits",
+    ],
+    [
+      "Reuse what works",
+      "Check existing helpers, flag coverage and rollback plans before adding another switch.",
+      "decide-what-ships-together",
+    ],
+  ],
+  [
+    [
+      "Follow a change across repos",
+      "Trace untouched callers and compare supplied latency, query counts and response examples.",
+      "trace-a-change-across-repositories",
+    ],
+    [
+      "Catch events out of order",
+      "Compare API arrival with what people see and what screen readers announce.",
+      "preserve-the-order-people-experience",
+    ],
+    [
+      "Interrogate a PR",
+      "Challenge your own diff or ask for the smallest counterexample in a teammate’s PR.",
+      "use-it-during-a-feature",
+    ],
+    [
+      "Show what changed",
+      "Draft a PR with screenshots and a sequence diagram, plus a demo storyboard and executive slide brief.",
+      "add-optional-tools",
+    ],
+  ],
+];
+const islands = Array.from(document.querySelectorAll("#features button"));
+function explore(index) {
+  islands.forEach((button, i) =>
+    button.setAttribute("aria-pressed", i === index),
+  );
+  $("stops").replaceChildren(
+    ...guide[index].map(([title, description, anchor]) => {
+      const link = document.createElement("a");
+      link.href = anchor === "canvas" ? "canvas.html" : repo + "#" + anchor;
+      const heading = document.createElement("strong");
+      heading.textContent = title + " ↗";
+      link.append(heading, document.createTextNode(description));
+      return link;
+    }),
+  );
+  animate($("stops"));
+}
+islands.forEach((button, i) => (button.onclick = () => explore(i)));
+explore(0);

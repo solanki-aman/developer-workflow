@@ -778,71 +778,25 @@ a {
         position: absolute;
         z-index: 3;
         margin: 0;
-        width: min(302px, 94vw);
+        width: min(390px, 94vw);
         max-height: 92dvh;
         overflow: visible;
-      }
-      .sheet {
-        background: white;
-        border: 1px solid #d2dbe6;
-        border-top: 9px solid var(--paint);
-        border-radius: 14px;
-        box-shadow:
-          0 18px 56px #14294c28,
-          0 2px 6px #16346114;
-        padding: 13px;
       }
       .actions {
         display: flex;
         align-items: center;
-        gap: 5px;
+        gap: 6px;
         justify-content: space-between;
-      }
-      #kind,
-      #new,
-      #ideas,
-      #add,
-      #edit,
-      #branch {
-        padding: 9px 10px;
-        font-size: 13px;
-        border-radius: 8px;
-      }
-      #new {
-        font-size: 20px;
-        border: none;
-        padding: 5px 10px;
       }
       #draft {
         display: block;
-        background: repeating-linear-gradient(white 0 27px, #e2e9ee 27px 28px);
-        font: 18px/28px Arial;
-        resize: none;
-        border: 0;
-        border-radius: 0;
-        outline: none;
-        padding: 0;
         width: 100%;
-        height: 112px;
-        margin: 12px 0 19px;
-      }
-      #draft:focus-visible {
-        outline: 2px solid #00694b;
-        outline-offset: 4px;
-      }
-      #ideas {
-        border: none;
-        color: var(--wine);
-        background: #f9edf1;
-      }
-      #branch {
-        background: var(--green);
-        color: white;
+        resize: none;
       }
       #add,
       #edit {
-        color: white;
         background: var(--ink);
+        color: white;
       }
       #edit:disabled,
       #branch:disabled {
@@ -1515,14 +1469,6 @@ var beUI = (() => {
       #area.dragging ~ #empty {
         opacity: 0.25;
       }
-      #draft {
-        font:
-          550 18px/28px DM,
-          sans-serif;
-      }
-      #editor .sheet {
-        border-top-color: var(--ink);
-      }
       @media (max-width: 760px) {
         #deck button.print {
           font-size: 12px;
@@ -1649,6 +1595,316 @@ var beUI = (() => {
         }
         #deck button.print .etch {
           top: 28%;
+        }
+      }
+    </style>
+    <style>
+      #editor {
+        --navy: #213c71;
+        --tint: color-mix(in srgb, var(--paint) 43%, white);
+        color: var(--navy);
+        border-radius: 26px;
+        box-shadow:
+          0 6px 0 #b4c9df55,
+          0 22px 60px #24457c2b;
+        background: white;
+      }
+      .sheet {
+        background: linear-gradient(146deg, var(--tint), #fffef9 85%);
+        border: 1px solid #405d951f;
+        border-radius: inherit;
+        padding: 18px;
+        transition: background-color 0.2s;
+      }
+      #editor .actions {
+        justify-content: flex-end;
+      }
+      #editor .address {
+        justify-content: flex-start;
+        gap: 14px;
+        position: relative;
+        margin-bottom: 15px;
+      }
+      #stamp {
+        width: 70px;
+        flex: none;
+        padding: 5px;
+        background: white;
+        border-radius: 12px;
+        box-shadow:
+          0 3px 0 #263f791a,
+          0 5px 14px #24457c18;
+        transform: rotate(-7deg);
+      }
+      #stamp svg {
+        display: block;
+        width: 100%;
+        border-radius: 8px;
+        background: var(--paint);
+        border: 1px dashed #213c7150;
+      }
+      #serial {
+        font: 700 10px/1.5 monospace;
+        letter-spacing: 1.4px;
+        color: #4a6086;
+      }
+      #kind {
+        appearance: none;
+        border: 0;
+        box-shadow: none;
+        padding: 0 26px 0 0;
+        background: transparent;
+        color: var(--navy);
+        font:
+          800 25px/1.25 DM,
+          sans-serif;
+        letter-spacing: -1px;
+        field-sizing: content;
+        max-width: 100%;
+        cursor: pointer;
+      }
+      #typeName {
+        position: relative;
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+      }
+      #typeName:after {
+        content: "";
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+        width: 7px;
+        height: 7px;
+        position: absolute;
+        right: 7px;
+        top: 32%;
+        pointer-events: none;
+      }
+      #new {
+        margin-left: auto;
+        align-self: flex-start;
+        border-radius: 50%;
+        font:
+          22px/1 DM,
+          sans-serif;
+        color: var(--navy);
+        padding: 0;
+        width: 34px;
+        height: 34px;
+        flex: none;
+        background: #ffffffc9;
+      }
+      #editor #draft {
+        font:
+          550 20px/1.36 DM,
+          sans-serif;
+        letter-spacing: -0.5px;
+        color: var(--navy);
+        caret-color: #007557;
+        height: 119px;
+        padding: 14px 16px;
+        margin: 0 0 16px;
+        border: 1px solid #284f8f20;
+        outline: none;
+        border-radius: 16px;
+        background: #ffffffcc;
+        box-shadow: 0 1px 3px #24457c09 inset;
+      }
+      #editor #draft:focus {
+        border-color: #6e88be;
+        box-shadow: 0 0 0 3px #678cd61c;
+      }
+      #draft::placeholder {
+        color: #627294;
+        opacity: 1;
+        font-weight: 450;
+      }
+      .sheet button:not(#new) {
+        font:
+          700 14px DM,
+          sans-serif;
+        letter-spacing: -0.25px;
+        padding: 11px 15px;
+        border-radius: 24px;
+        white-space: nowrap;
+      }
+      #ideas {
+        margin-right: auto;
+        background: #fff;
+        color: #863656;
+        border: 1px solid #96395827;
+      }
+      #ideas[aria-expanded="true"] {
+        background: #fce2ee;
+      }
+      #add,
+      #edit {
+        background: var(--navy);
+        box-shadow: 0 3px 0 #112f5533;
+      }
+      #add:after {
+        content: " ↗";
+        font: 18px/1 Arial;
+      }
+      #branch {
+        background: #d2f6df;
+        color: #105945;
+      }
+      #editor #hint {
+        padding-top: 11px;
+        border-top: 1px dashed #61769d50;
+        margin-top: 16px;
+        font:
+          500 12px/1.4 DM,
+          sans-serif;
+        color: #485d81;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      #editor #results {
+        padding: 14px;
+        border-radius: 22px;
+        box-shadow: 0 15px 42px #24457c24;
+      }
+      #choices button {
+        border-radius: 13px;
+        background: #f4f6ff;
+        color: var(--navy);
+        border: 1px solid transparent;
+        box-shadow: none;
+        font:
+          550 14px/1.4 DM,
+          sans-serif;
+      }
+      #choices button:is(:hover, .active) {
+        background: #fff4da;
+        border-color: #ecb45b;
+      }
+      #choices .tag {
+        font:
+          700 11px/1.6 DM,
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .sheet {
+          animation: unfold 0.28s cubic-bezier(0.2, 0.9, 0.28, 1.1);
+        }
+        #stamp svg {
+          animation: stamp 0.32s ease-out;
+        }
+        @keyframes unfold {
+          from {
+            opacity: 0;
+            transform: translateY(18px) scale(0.94) rotate(-2deg);
+          }
+        }
+        @keyframes stamp {
+          from {
+            opacity: 0.4;
+            transform: scale(1.2) rotate(10deg);
+          }
+        }
+      }
+      @media (max-width: 760px), (max-height: 480px) {
+        #editor {
+          overflow: auto;
+          max-height: 78dvh;
+        }
+        .sheet {
+          padding: 14px;
+        }
+        #editor #draft {
+          height: 98px;
+          font-size: 18px;
+        }
+        #editor .address {
+          gap: 9px;
+          margin-bottom: 11px;
+        }
+        #stamp {
+          width: 54px;
+        }
+        #kind {
+          font-size: 21px;
+        }
+        .sheet button:not(#new) {
+          font-size: 13px;
+          padding: 10px;
+        }
+        #editor #hint:empty {
+          display: none;
+        }
+        #editor #results {
+          position: relative;
+          inset: auto !important;
+          width: 100%;
+          max-height: 28dvh;
+          box-shadow: none;
+        }
+      }
+      @media (max-width: 370px) {
+        .sheet button:not(#new) {
+          font-size: 12px;
+          padding: 9px 7px;
+        }
+        #editor .address {
+          gap: 6px;
+        }
+        #kind {
+          font-size: 18px;
+        }
+      }
+    </style>
+    <style>
+      #editor #draft {
+        margin-bottom: 10px;
+      }
+      #editor[data-type="API"] #draft {
+        font: 500 16px/1.5 monospace;
+        letter-spacing: 0;
+      }
+      #editor #starters {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+      #editor #starters > * {
+        border: 1px solid #213c7119;
+        background: color-mix(in srgb, var(--paint) 40%, white);
+        font:
+          650 12px DM,
+          sans-serif;
+        color: #213c71;
+        border-radius: 9px;
+        padding: 7px 10px;
+        box-shadow: none;
+        cursor: pointer;
+        max-width: 40%;
+      }
+      #editor #starters > *:hover {
+        background: var(--paint);
+        transform: translateY(-1px);
+      }
+      #editor #starters select {
+        width: 98px;
+      }
+      #editor[data-type="Text"] {
+        --tint: #fff1cf;
+      }
+      @media (max-width: 420px) {
+        #editor #starters > * {
+          padding: 7px;
+          font-size: 11px;
+        }
+      }
+      @media (max-height: 580px) {
+        #editor {
+          overflow: auto;
         }
       }
     </style>
@@ -1958,10 +2214,16 @@ SOFTWARE.
       ></span>
       <aside hidden id="editor" aria-label="Card editor">
         <div class="sheet">
-          <div class="actions">
-            <select id="kind" aria-label="Card type"></select
-            ><span id="draftMark"></span
-            ><button id="new" aria-label="Close editor">×</button>
+          <div class="actions address">
+            <div id="stamp" aria-hidden="true"></div>
+            <div style="min-width: 0">
+              <div id="serial"></div>
+              <label id="typeName"
+                ><select id="kind" aria-label="Card type"></select
+              ></label>
+            </div>
+            <span id="draftMark"></span>
+            <button id="new" aria-label="Close editor">×</button>
           </div>
           <textarea
             id="draft"
@@ -1970,6 +2232,7 @@ SOFTWARE.
             maxlength="850"
             aria-controls="choices"
           ></textarea>
+          <div id="starters" role="group" aria-label="Insert into draft"></div>
           <div class="actions">
             <button id="ideas" aria-controls="results" aria-expanded="false">
               ✦ Ideas
@@ -2090,6 +2353,102 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       let placement = null,
         editing = false,
         anchor = null;
+      const artwork = [2, 1, 4, 0, 3, 5, 6];
+      const prompts = {
+        Idea: "What if we…",
+        Question: "What do we still need to know?",
+        Comment: "What would you change?",
+        Text: "Write a note…",
+        Component: "Name a component to reuse…",
+        API: "Which event or response matters?",
+        Decision: "We chose this because…",
+      };
+      const cardStarters = {
+        Idea: [
+          ["What if", "What if we "],
+          ["Alternative", "Instead of "],
+          ["Benefit", "This helps "],
+        ],
+        Question: [
+          ["Why", "Why does "],
+          ["Edge case", "What happens if "],
+          ["Evidence", "How can we verify "],
+        ],
+        Comment: [
+          ["Observation", "I noticed "],
+          ["Risk", "My concern is "],
+          ["Suggestion", "Could we "],
+        ],
+        Text: [
+          ["• List", "• "],
+          ["1. Number", "1. "],
+          ["☐ Task", "☐ "],
+        ],
+        Component: [
+          ["Reuse", "Reuse "],
+          ["Props", "Props: "],
+          ["States", "States: "],
+        ],
+        API: [
+          ["Request", "Request: "],
+          ["Response", "Response: "],
+          ["Error", "Error: "],
+        ],
+        Decision: [
+          ["Choice", "We chose "],
+          ["Reason", "Because "],
+          ["Tradeoff", "Tradeoff: "],
+        ],
+      };
+      function insertLine(line) {
+        const prefix = draft.value && !draft.value.endsWith("\n") ? "\n" : "";
+        if (line === "1. ")
+          line = (draft.value.match(/^\d+\. /gm) || []).length + 1 + ". ";
+        if (draft.value.length + prefix.length + line.length > draft.maxLength)
+          return announce("No room for this line. Shorten your card first.");
+        draft.setRangeText(
+          prefix + line,
+          draft.value.length,
+          draft.value.length,
+          "end",
+        );
+        draft.focus({ preventScroll: true });
+        draft.scrollTop = draft.scrollHeight;
+        draft.dispatchEvent(new Event("input"));
+      }
+      function paintDraft() {
+        const { value, selectedIndex } = $("kind");
+        editor.style.setProperty("--paint", colors[value]);
+        $("stamp").replaceChildren(engraving(artwork[selectedIndex]));
+        $("serial").textContent =
+          (editing ? "EDIT" : current() ? "LINKED" : "NEW") +
+          " CARD   /   0" +
+          (selectedIndex + 1);
+        draft.placeholder = prompts[value];
+        editor.dataset.type = value;
+        const tools = $("starters");
+        tools.replaceChildren();
+        for (const [title, line] of cardStarters[value]) {
+          const chip = document.createElement("button");
+          chip.textContent = title;
+          chip.title = "Add a line starting with “" + line.trim() + "”";
+          chip.onclick = () => insertLine(line);
+          tools.append(chip);
+        }
+        if (value === "Component" && config.components.length) {
+          const picker = document.createElement("select");
+          picker.setAttribute("aria-label", "Insert library component");
+          picker.add(new Option("Library", ""));
+          for (const component of config.components)
+            picker.add(new Option(component, component));
+          picker.onchange = () => {
+            if (picker.value) insertLine(picker.value);
+            picker.value = "";
+          };
+          tools.firstChild.replaceWith(picker);
+        }
+        positionNote();
+      }
       for (const [index, kind] of Object.keys(colors).entries()) {
         $("kind").add(new Option(kind, kind));
         const button = document.createElement("button"),
@@ -2100,7 +2459,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         button.append(
           mark,
           document.createTextNode(kind),
-          engraving([2, 1, 4, 0, 3, 5, 6][index]),
+          engraving(artwork[index]),
         );
         button.dataset.kind = kind;
         button.style.cssText =
@@ -2176,16 +2535,26 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       }
       function positionNote() {
         if (editor.hidden) return;
-        const narrow = innerWidth <= 760,
+        const narrow = innerWidth <= 760 || innerHeight <= 480,
           width = editor.offsetWidth,
           pad = 12;
         const p = anchor || { x: innerWidth / 2, y: innerHeight / 2 };
         const x = narrow
           ? (innerWidth - width) / 2
           : Math.max(pad, Math.min(innerWidth - width - pad, p.x - width / 2));
+        const headerBottom =
+          document.querySelector("header").getBoundingClientRect().bottom + 8;
+        editor.style.maxHeight =
+          Math.max(120, innerHeight - headerBottom - 12) + "px";
         const y = narrow
-          ? innerHeight * 0.14
-          : Math.max(80, Math.min(innerHeight - 400, p.y - 140));
+          ? headerBottom
+          : Math.max(
+              headerBottom,
+              Math.min(
+                innerHeight - Math.max(385, editor.offsetHeight + 12),
+                p.y - 155,
+              ),
+            );
         editor.style.left = x + "px";
         editor.style.top = y + "px";
         const results = $("results");
@@ -2274,9 +2643,11 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           ? "Update this card or start a linked idea."
           : c
             ? "Linked to " + c.text.slice(0, 39)
-            : "⌘ / Ctrl + Enter to place · Esc to close";
+            : matchMedia("(pointer: coarse)").matches
+              ? ""
+              : "⌘ / Ctrl + Enter to place   ·   Esc to close";
         editor.hidden = false;
-        editor.style.setProperty("--paint", colors[$("kind").value]);
+        paintDraft();
         positionNote();
         suggest();
         draft.focus({ preventScroll: true });
@@ -2482,8 +2853,8 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
               y: 42,
               width: 221,
               height: 103,
-              fontFamily: "DM, Arial",
-              fontSize: c.text.length < 65 ? 20 : 16,
+              fontFamily: c.kind === "API" ? "monospace" : "DM, Arial",
+              fontSize: c.kind === "API" ? 15 : c.text.length < 65 ? 20 : 16,
               fontStyle: c.text.length < 65 ? "bold" : "normal",
               lineHeight: 1.25,
               text: c.text,
@@ -2819,12 +3190,14 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         document
           .querySelectorAll(".seed")
           .forEach((b) => (b.disabled = !!draft.value.trim()));
-        reveal(!!draft.value.trim());
         if (!draft.value) aiDraft = false;
         suggest();
+        reveal(
+          !!draft.value.trim() && (choices.length > 0 || $("live").checked),
+        );
       };
       $("kind").onchange = () => {
-        editor.style.setProperty("--paint", colors[$("kind").value]);
+        paintDraft();
         suggest();
       };
       $("live").onchange = $("refresh").onclick = suggest;
@@ -3031,6 +3404,9 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       draw();
       fit();
       suggest();
+      const initialKind = new URLSearchParams(location.search).get("card");
+      if (!board.cards.length && Object.hasOwn(colors, initialKind))
+        openNote(initialKind);
     </script>
   </body>
 </html>
