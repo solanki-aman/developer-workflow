@@ -7,29 +7,29 @@
       name="description"
       content="Pied Piper helps developers plan features, trace changes across repositories and explain a pull request in their coding agent."
     />
-    <meta name="theme-color" content="#04171b" />
-    <title>Pied Piper — One feature. Every repo.</title>
-    <link rel="icon" href="piper.png" />
-    <link rel="stylesheet" href="press/press.css?v=128a47a9ffd8" />
-    <link rel="stylesheet" href="site.css?v=1992b7cd4282" />
+    <meta name="theme-color" content="#fafaf5" />
+    <title>Pied Piper — Build together. Ship in sync.</title>
+    <link rel="icon" href="piper.png?v=116524d854d4" />
+    <link rel="stylesheet" href="press/press.css?v=af51bfe3a02d" />
+    <link rel="stylesheet" href="site.css?v=b54d0da4adcb" />
     <script defer src="press/press.js?v=9c37b4daee86"></script>
 
-    <script defer src="site.js?v=c5389636c2ec"></script>
+    <script defer src="site.js?v=b03e42a1d527"></script>
   </head>
   <body>
     <div class="mast">
       <header>
         <a class="logo" href="#top"
-          ><img src="piper.png" width="54" height="54" alt="" />Pied Piper</a
+          ><img src="piper.png?v=116524d854d4" width="54" height="54" alt="" />Pied Piper</a
         >
         <nav>
-          <a href="canvas.html?space=demo" target="_blank" rel="noopener"
-            >Space ↗</a
-          ><a href="#features">Features</a><a href="#story">How it works</a
-          ><a href="canvas.html" target="_blank" rel="noopener">Playground ↗</a
-          ><a href="https://github.com/solanki-aman/developer-workflow"
-            >GitHub ↗</a
-          >
+          <a href="#features">Features</a><a href="#story">Workflow</a
+          ><a href="canvas.html?space=demo" target="_blank" rel="noopener"
+            >Spaces<span class="external" aria-hidden="true"></span
+          ></a>
+          <a href="https://github.com/solanki-aman/developer-workflow"
+            >GitHub<span class="external" aria-hidden="true"></span
+          ></a>
         </nav>
         <a class="pill" href="#install">Install <span>↓</span></a>
       </header>
@@ -39,13 +39,14 @@
         <div class="overview inner">
           <div class="summary">
             <p class="eyebrow">
-              <span class="light"></span>Pied Piper &nbsp; / &nbsp; Developer
-              workflow
+              <span class="light"></span>Open source · Developer workflow
             </p>
-            <h1 class="pressTitle">One feature.<br /><i>Every repo.</i></h1>
+            <h1 class="pressTitle">
+              Build together.<br /><i>Ship in sync.</i>
+            </h1>
             <p class="lead">
-              Plan with your team, trace changes across repositories and bring
-              the evidence into your pull request.
+              Plan a feature with teammates and AI, trace it across repos, and
+              show reviewers exactly what changed.
             </p>
             <div class="buttons">
               <a class="pill" href="#install"
@@ -56,39 +57,62 @@
                 href="canvas.html"
                 target="_blank"
                 rel="noopener"
-                >Open canvas ↗</a
-              >
+                >Open canvas<span class="external" aria-hidden="true"></span
+              ></a>
             </div>
-            <p class="compat">Works with Claude Code, Codex and Cursor</p>
+            <p class="compat">Claude Code <b>·</b> Codex <b>·</b> Cursor</p>
           </div>
-          <div class="cosmos" aria-hidden="true">
-            <div class="disc">
-              <img
-                src="spiral.webp?v=ebeb1d65ccb4"
-                alt=""
-                width="1900"
-                height="1440"
-                fetchpriority="high"
-              />
-              <div class="orbit"><b></b></div>
-              <div class="orbit far"><b></b></div>
-            </div>
+          <div
+            class="scene"
+            aria-label="Interactive example of a shared canvas"
+            role="group"
+          >
+            <svg
+              class="links"
+              viewBox="0 0 600 500"
+              preserveAspectRatio="none"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path />
+              <path />
+              <path />
+            </svg>
+            <a class="piece question" href="canvas.html?space=demo"
+              ><small>Question</small>What if we both edit the same title?</a
+            >
+            <a class="piece api" href="canvas.html?space=demo"
+              ><small>API</small
+              ><code
+                >PATCH /title<br />If-Match: 7<br /><em>412</em> if stale</code
+              ></a
+            >
+            <a class="piece decision" href="canvas.html?space=demo"
+              ><small>Decision</small>Keep the draft. Let the author compare
+              both versions.</a
+            >
+            <a class="piece bot" href="canvas.html?space=demo"
+              ><small
+                ><img width="30" height="30" src="piper.png?v=116524d854d4" alt="" />Piper
+                <b>AI</b></small
+              >Test a save from two tabs before you ship.</a
+            >
+            <span class="cursor maya" aria-hidden="true">Maya</span
+            ><span class="cursor leo" aria-hidden="true">Leo</span>
           </div>
         </div>
-        <div class="inner">
-          <div class="eyebrow">Explore the workflow</div>
-          <div
-            id="fan"
-            role="group"
-            aria-label="Pick a card to explore a sample workflow"
-          ></div>
+        <div class="under inner">
+          <span>Drag a card or open the example</span
+          ><a href="canvas.html?space=demo"
+            >Try the Space<span class="external" aria-hidden="true"></span
+          ></a>
         </div>
       </section>
       <section class="impact inner" aria-labelledby="impactTitle">
         <div>
           <p class="eyebrow">Interactive example</p>
           <h2 class="pressTitle" id="impactTitle">
-            One save.<br /><i>Four repositories.</i>
+            Follow a save <i>across repos.</i>
           </h2>
           <p class="lead">
             Two teammates edit the same title. The API accepts an outdated
@@ -131,13 +155,17 @@
           </div>
           <div class="previewFoot">
             <span>4 repositories</span
-            ><a href="#story" id="reviewLink">View review ↗</a>
+            ><a href="#story" id="reviewLink"
+              >View review<span class="external" aria-hidden="true"></span
+            ></a>
           </div>
         </div>
       </section>
       <section id="features" class="inner" aria-labelledby="mapTitle">
         <p class="eyebrow">Capabilities</p>
-        <h2 id="mapTitle" class="pressTitle">What’s your <i>next move?</i></h2>
+        <h2 id="mapTitle" class="pressTitle">
+          From first sketch <i>to PR.</i>
+        </h2>
         <p>
           Select a stage to explore the tools available in your coding agent.
         </p>
@@ -166,8 +194,8 @@
             href="canvas.html?space=demo"
             target="_blank"
             rel="noopener"
-            >Try a sample space ↗</a
-          >
+            >Try a sample space<span class="external" aria-hidden="true"></span
+          ></a>
         </div>
         <div class="samples">
           <strong>Try a canvas card</strong
@@ -189,6 +217,11 @@
       </section>
       <section id="story">
         <div class="inner">
+          <div
+            id="fan"
+            role="group"
+            aria-label="Explore a workflow stage"
+          ></div>
           <div class="bar">
             <p class="eyebrow">Workflow example &nbsp; / &nbsp; CAN-203</p>
             <div class="stepper">
@@ -206,12 +239,11 @@
             </div>
             <div id="figure"></div>
           </div>
-          <div id="steps" role="group" aria-label="Feature stages"></div>
         </div>
       </section>
       <section id="install" class="inner">
         <p class="eyebrow"><span class="light"></span> Installation</p>
-        <h2 class="pressTitle">Choose your <i>workspace.</i></h2>
+        <h2 class="pressTitle">Install in <i>your editor.</i></h2>
         <p>
           Use the model you already work with. Pick a client to see its setup.
         </p>
@@ -275,12 +307,12 @@
     </main>
     <footer>
       <a class="logo" href="#top"
-        ><img src="piper.png" width="54" height="54" alt="" />Pied Piper</a
+        ><img src="piper.png?v=116524d854d4" width="54" height="54" alt="" />Pied Piper</a
       ><a href="https://github.com/solanki-aman/developer-workflow#install"
         >Setup guide</a
       ><a href="https://github.com/solanki-aman/developer-workflow/issues"
-        >Feedback ↗</a
-      >
+        >Feedback<span class="external" aria-hidden="true"></span
+      ></a>
     </footer>
     <div id="status" role="status"></div>
   </body>
