@@ -5,15 +5,15 @@
   font-display: swap;
 }
 :root {
-  --ink: #172a3e;
+  --ink: #112f29;
   --paper: #fff;
-  --forest: #006b50;
+  --forest: #007451;
   --berry: #91374f;
-  --line: #dbe2e8;
-  --soft: #f5f8fa;
+  --line: #d6dfd9;
+  --soft: #f2f6f2;
   --green: var(--forest);
   --wine: var(--berry);
-  --muted: #475d71;
+  --muted: #49635d;
   --depth: 0 2px 5px #17395d08, 0 12px 28px #17395d0b;
 }
 body {
@@ -53,4 +53,28 @@ summary {
 .pressTitle i {
   font-style: normal;
   color: var(--forest);
+}
+
+@font-face {
+  font-family: Instrument;
+  font-style: italic;
+  font-weight: 400;
+  src: url("italic.woff2") format("woff2");
+  font-display: swap;
+}
+.pressTitle i {
+  font:
+    italic 400 1.13em/0.92 Instrument,
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  color: var(--forest);
+}
+:root {
+  --cream: #fafaf5;
+  --lime: #cbf582;
+  --float:
+    0 1px 2px #102e2511, 0 6px 12px -4px #102e2512, 0 20px 42px -12px #1444351a;
+  --dots: radial-gradient(#2960492b 0.92px, transparent 1.1px) center / 21px
+    21px;
 }

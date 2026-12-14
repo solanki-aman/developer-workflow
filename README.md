@@ -1,5 +1,5 @@
 <h1 align="center">Pied Piper</h1>
-<p align="center"><strong>One feature. Every repo.</strong></p>
+<p align="center"><strong>Build together. Ship in sync.</strong></p>
 <p align="center">
   <a href="https://solanki-aman.github.io/developer-workflow/">Explore the website</a> ·
   <a href="https://solanki-aman.github.io/developer-workflow/canvas.html">Try the canvas</a> ·
@@ -9,7 +9,7 @@
 
 Pied Piper works inside **Claude Code, Codex and Cursor**. Bring a ticket, a sketch or a half-formed idea. Challenge the plan, build with teammates and follow the change into repos you didn’t touch.
 
-[![Pied Piper traces a save from the API into the client, UI and agent](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
+[![Drag connected cards or open a Space to explore a two-tab save](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
 
 | 01 · Shape the idea | 02 · Build together | 03 · Review and ship |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-pi
 
 > Open a canvas for the streaming results flow. Suggest review comments, user-facing text and components from our UI repo.
 
-**Opening the canvas** · Pick a card from the deck, drag it where you want it, or click a blank spot and start writing. Press **N** for a new idea.
+**Opening the canvas** · Pick a card from the toolbar, drag it where you want it, or click a blank spot and start writing. Press **N** for a new idea.
 
 ![The green Pied Piper with a laptop above two AI suggestions and a toolbar with seven card types](examples/research/canvas-start.png)
 
@@ -196,7 +196,7 @@ The [runnable research example](examples/research/) captures only approved respo
 
 > “Start a Pied Piper space for the retry feature. I want to work with Leo and ask Piper to challenge our design.”
 
-Talk directly to teammates. Mention **@piper** when you want the AI to join in. Pin an answer to the canvas, quote a card in the conversation or edit different cards together. Drafts stay private until you send a message or place a card.
+Talk directly to teammates. Mention **@piper** when you want the AI to join in. Pin a reply, return to it with **View on canvas**, quote a card in the conversation or edit different cards together. Drafts stay private until you send a message or place a card.
 
 [Try the scripted preview](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Host a live space](plugins/pied-piper/skills/team-desk/lab.md#start-a-space)
 

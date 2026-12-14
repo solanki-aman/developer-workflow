@@ -17,9 +17,9 @@ The published site is a static snapshot. Publish only the contents of the verifi
 
 ## Design references
 
-The galaxy is an original seeded particle render. The build ships the compressed still, so the browser only animates the orbits and a slow drift. Reduced motion keeps the scene still. To regenerate it, run the command in [spiral.cjs](spiral.cjs) with Node and ImageMagick.
+The homepage opens on a small, draggable example of the two-tab save in the Space demo. The named cursors illustrate collaboration. Opening the demo starts a new, scripted session. Rearranging the homepage cards never changes a shared canvas.
 
-The [Astra introduction](https://openai.com/index/gpt-6-astra/), [HorizonX backgrounds](https://horizonx.so/shaders), [Kobra motion components](https://kobra.systems/) and [Transitions](https://transitions.dev/) informed the composition, pointer lighting and tab transitions. These interactions use local CSS and JavaScript.
+The connected paths draw on [Bencho](https://bencho.dev/) and [Kobra](https://kobra.systems/) interaction patterns. The AI reply and explicit pin action take cues from [affectUI](https://www.affectui.com/) and [BoardUI](https://boardui.com/). The site uses original HTML, SVG and JavaScript for these interactions.
 
 The build versions stylesheet and script URLs by content hash so a new page cannot reuse stale versions of those files. The dependency diagram declares its stroke and fill in SVG as a fallback.
 
@@ -27,7 +27,7 @@ The interactive change map uses a sample save across four repositories. Each fil
 
 The latency chart adapts the polygon geometry and animation of [EvilCharts’ isometric bar chart](https://github.com/legions-developer/evilcharts/blob/main/src/registry/blocks/recharts/b-isometric-bar-chart.tsx) to browser SVG ([MIT notice](evilcharts-MIT.txt)).
 
-DM Sans is bundled under the SIL Open Font License in the [shared style directory](../plugins/pied-piper/skills/team-desk/lab/press/). The canvas contains its own notices.
+DM Sans and Instrument Serif are bundled under the SIL Open Font License in the [shared style directory](../plugins/pied-piper/skills/team-desk/lab/press/). The canvas contains its own notices.
 
 ## Installation references
 

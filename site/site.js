@@ -110,7 +110,7 @@ let current = 0;
 cases.forEach(([label, tone], i) => {
   const pick = button("fan", "", () => {
     show(i);
-    $("story").scrollIntoView();
+
     $("caseTitle").focus({ preventScroll: true });
   });
   const title = document.createElement("strong");
@@ -124,7 +124,6 @@ cases.forEach(([label, tone], i) => {
     "Prepare the PR",
   ][i];
   pick.append(engraving(7 + i), title, sub);
-  button("steps", label, () => show(i));
 });
 $("caseTitle").tabIndex = -1;
 function show(i) {
@@ -162,11 +161,11 @@ function show(i) {
       "Try Team Pulse",
       "See the review evidence",
       "Read the sample PR",
-    ][current] + " ↗";
+    ][current] + " →";
   link.target = "_blank";
   link.rel = "noopener";
   $("figure").append(link);
-  Array.from($("steps").children).forEach((b, k) =>
+  Array.from($("fan").children).forEach((b, k) =>
     b.setAttribute("aria-pressed", k === current),
   );
   animate($("case"));
@@ -235,7 +234,7 @@ function setup(i) {
   $("instruction").textContent = desc;
   $("code").textContent = code;
   $("docs").href = url;
-  $("docs").textContent = caption + " ↗";
+  $("docs").textContent = caption + " →";
   $("copyCode").textContent = i < 2 ? "Copy commands" : "Copy repository URL";
   Array.from($("clients").children).forEach((b, k) =>
     b.setAttribute("aria-pressed", i === k),
@@ -324,7 +323,7 @@ function explore(index) {
       const link = document.createElement("a");
       link.href = anchor === "canvas" ? "canvas.html" : repo + "#" + anchor;
       const heading = document.createElement("strong");
-      heading.textContent = title + " ↗";
+      heading.textContent = title + " →";
       link.append(heading, document.createTextNode(description));
       return link;
     }),
@@ -333,25 +332,89 @@ function explore(index) {
 }
 stages.forEach((button, i) => (button.onclick = () => explore(i)));
 explore(0);
-const motion = matchMedia(
-  "(prefers-reduced-motion: no-preference) and (pointer:fine)",
-);
-const hero = document.querySelector(".hero");
-hero.addEventListener("pointermove", (event) => {
-  if (!motion.matches) return;
-  const rect = hero.getBoundingClientRect();
-  hero.style.setProperty(
-    "--px",
-    ((event.clientX - rect.left) / rect.width - 0.5) * 24 + "px",
-  );
-  hero.style.setProperty(
-    "--py",
-    ((event.clientY - rect.top) / rect.height - 0.5) * 18 + "px",
-  );
-  const card = event.target.closest("#fan button");
-  if (card) {
-    const bounds = card.getBoundingClientRect();
-    card.style.setProperty("--x", event.clientX - bounds.left + "px");
-    card.style.setProperty("--y", event.clientY - bounds.top + "px");
-  }
+// Keep the example connected while a visitor rearranges it.
+const scene = document.querySelector(".scene"),
+  pieces = [...scene.querySelectorAll(".piece")];
+function connect() {
+  const centers = pieces.map((el) => [
+    ((el.offsetLeft + el.offsetWidth / 2) * 600) / scene.clientWidth,
+    ((el.offsetTop + el.offsetHeight / 2) * 500) / scene.clientHeight,
+  ]);
+  const paths = scene.querySelectorAll(".links path");
+  [
+    [0, 1],
+    [0, 2],
+    [3, 2],
+  ].forEach(([i, j], k) => {
+    const [x, y] = centers[i],
+      [u, v] = centers[j],
+      mid = (x + u) / 2;
+    paths[k].setAttribute(
+      "d",
+      k === 1
+        ? "M" +
+            x +
+            " " +
+            y +
+            "C" +
+            x +
+            " " +
+            v +
+            " " +
+            mid +
+            " " +
+            v +
+            " " +
+            u +
+            " " +
+            v
+        : "M" +
+            x +
+            " " +
+            y +
+            "C" +
+            mid +
+            " " +
+            y +
+            " " +
+            mid +
+            " " +
+            v +
+            " " +
+            u +
+            " " +
+            v,
+    );
+  });
+}
+new ResizeObserver(connect).observe(scene);
+pieces.forEach((el, i) => {
+  if (i < 3) el.querySelector("small").prepend(engraving([1, 5, 6][i]));
+  let drag = null,
+    moved = false;
+  el.ondragstart = (e) => e.preventDefault();
+  el.onpointerdown = (e) => {
+    if (e.button !== 0) return;
+    moved = false;
+    drag = { x: e.clientX, y: e.clientY, l: el.offsetLeft, t: el.offsetTop };
+    el.setPointerCapture(e.pointerId);
+  };
+  el.onpointermove = (e) => {
+    if (!drag || !el.hasPointerCapture(e.pointerId)) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    if (!moved && Math.hypot(dx, dy) < 5) return;
+    moved = true;
+    const limit = (pos, max, size) =>
+      (Math.min(Math.max(0, pos), max - size) * 100) / max + "%";
+    el.style.left = limit(drag.l + dx, scene.clientWidth, el.offsetWidth);
+    el.style.top = limit(drag.t + dy, scene.clientHeight, el.offsetHeight);
+    connect();
+  };
+  el.onlostpointercapture = () => {
+    drag = null;
+  };
+  el.onclick = (e) => {
+    if (moved && e.detail) e.preventDefault();
+  };
 });

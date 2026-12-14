@@ -300,7 +300,7 @@ def build(args):
             source = source.replace("<!--space-" + name + "-->", (LAB / ("space." + name)).read_text())
         press = LAB / "press"
         css = (press / "press.css").read_text()
-        for family in ("sans",):
+        for family in ("sans", "italic"):
             name = family + ".woff2"
             css = css.replace(name, "data:font/woff2;base64," + base64.b64encode((press / name).read_bytes()).decode("ascii"))
             notice += "\n" + (press / (family + "-OFL.txt")).read_text()

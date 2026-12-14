@@ -24,13 +24,24 @@ with sync_playwright() as pw:
             el=>new URL(el.href||el.src).searchParams.has('v'))""")
         assert tab.locator('.network svg').get_attribute('fill')=='none'
         assert tab.locator('.network path').evaluate("el=>getComputedStyle(el).fill=='none'")
-        assert tab.locator('.disc img').evaluate("el=>el.naturalWidth > 0 && !el.getAnimations().length")
+        assert tab.locator('.scene img').evaluate("el=>el.naturalWidth > 0 && !el.getAnimations().length")
         if os.getenv("PP_SCREEN"):
             tab.screenshot(path=os.environ['PP_SCREEN']+f'/home-{width}.png',full_page=True)
         if os.getenv('AXE'):
             tab.add_script_tag(path=os.environ['AXE'])
             results=tab.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
             assert not results,results
+        node=tab.locator('.piece.question')
+        node.scroll_into_view_if_needed()
+        box=node.bounding_box()
+        path=tab.locator('.links path').first
+        previous=path.get_attribute('d')
+        x,y=box['x']+box['width']/2,box['y']+box['height']/2
+        tab.mouse.move(x,y)
+        tab.mouse.down()
+        tab.mouse.move(x+24,y+16,steps=4)
+        tab.mouse.up()
+        assert path.get_attribute('d')!=previous and tab.url==url+'/'
         for i, term in enumerate(('Stale draft','retry behavior','local draft','unchanged caller')):
             file_button=tab.locator('.network button').nth(i)
             file_button.click()
@@ -74,6 +85,20 @@ with sync_playwright() as pw:
         board.fill("#draft","My decision")
         board.click("#add")
         expect(board.locator('#list option').last).to_contain_text("My decision")
+        board.goto(url+'/canvas.html?space=demo')
+        pin=board.locator('#thread .ai button')
+        pin.click()
+        expect(pin).to_have_text('View on canvas')
+        expect(board.locator('#list option')).to_have_count(5)
+        if width < 1111:
+            board.click('#spaceToggle')
+        pin.click()
+        expect(board.locator('#list option')).to_have_count(5)
+        assert board.input_value('#list')
+        board.locator('#menu summary').first.click()
+        board.click('#remove')
+        expect(pin).to_have_text('Pin to canvas')
+        expect(board.locator('#list option')).to_have_count(4)
         board.close()
         assert not errors,errors
         tab.close()

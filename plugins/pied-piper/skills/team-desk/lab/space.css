@@ -334,7 +334,7 @@ body.inSpace main {
   position: relative;
 }
 #thread article:not(.ai) button {
-  color: #415d89;
+  color: #45665a;
 }
 @media (max-width: 1110px) {
   body.inSpace main {
@@ -396,4 +396,231 @@ body.inSpace main {
 }
 #spacePanel button:focus-visible {
   outline: 2px solid var(--forest);
+}
+#spacePanel {
+  background: #fffefa;
+  color: var(--ink);
+  border: 1px solid #cfded5;
+  box-shadow: var(--float);
+  overflow: hidden;
+}
+@media (min-width: 1111px) {
+  #spacePanel {
+    inset: 11px 12px 11px auto;
+    width: calc(var(--rail) - 12px);
+    height: auto;
+    border-radius: 25px;
+  }
+  body.inSpace {
+    background: #e3f1e6;
+  }
+  body.inSpace main {
+    border-radius: 0 18px 18px 0;
+  }
+}
+.spaceHead {
+  background: linear-gradient(115deg, #f4f9e5, #e0f4ec);
+  position: relative;
+  isolation: isolate;
+  padding: 19px 18px 13px;
+}
+.spaceHead:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dots);
+  mask-image: linear-gradient(110deg, transparent, black);
+  z-index: -1;
+}
+.spaceHead .spark {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+.spaceHead strong {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.8px;
+  overflow-wrap: anywhere;
+}
+#invite {
+  color: var(--ink);
+  border: 1px solid #19392821;
+  border-radius: 30px;
+  font-size: 12px;
+  padding: 8px 11px;
+  flex-shrink: 0;
+}
+#who {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+#faces .face {
+  border: 2px solid #f6faf2;
+}
+.face {
+  border-radius: 45% 55% 50% 46%;
+  font-weight: 650;
+  color: #1f3532;
+}
+#thread {
+  padding: 4px 19px;
+  scrollbar-width: thin;
+}
+#thread article {
+  gap: 11px;
+  margin: 19px 0;
+}
+#thread article > div > strong {
+  font-weight: 720;
+  letter-spacing: -0.2px;
+}
+#thread p {
+  font-size: 14px;
+  line-height: 1.46;
+  color: #1e3e36;
+}
+#thread time {
+  font:
+    11px DM,
+    sans-serif;
+  color: #546963;
+}
+#thread button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #41675b;
+  font-size: 11.5px;
+  padding: 3px 1px;
+  font-weight: 550;
+}
+#thread .ai {
+  background: linear-gradient(135deg, #e3f6e8, #eff8e8);
+  border: 1px solid #c4e4d2;
+  box-shadow: 0 6px 18px #19432409;
+  margin: 14px -6px;
+  padding: 14px 12px;
+  border-radius: 18px;
+}
+#thread .ai img {
+  background: transparent;
+  width: 32px;
+  flex: none;
+}
+#thread .ai .notice {
+  border-left: 2px solid #7bb99b;
+  padding-left: 7px;
+  color: #3e5f53;
+  margin: 5px auto 9px;
+}
+#thread .ai button {
+  background: #ffffffb5;
+  border: 1px solid #2e745322;
+  padding: 5px 9px;
+  border-radius: 16px;
+  margin-top: 4px;
+  color: #0d563e;
+}
+#thread mark {
+  color: #076445;
+  background: #e1f6e7;
+  padding: 0 3px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+#activity,
+#spaceStatus {
+  color: var(--muted);
+}
+#spaceStatus {
+  padding: 9px 10px 14px;
+  font-size: 11.5px;
+}
+#speak {
+  border-radius: 19px;
+  border: 1px solid #cedcd4;
+  box-shadow: 0 4px 18px #1239250c;
+  padding: 12px;
+}
+#speak:focus-within {
+  border-color: #499479;
+  box-shadow: 0 0 0 3px #1f765718;
+}
+#say {
+  font-size: 15px;
+}
+#say::placeholder {
+  color: #526960;
+}
+#askPiper,
+#refer {
+  font-size: 12px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+#askPiper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #e1f4df;
+  color: #09583b;
+}
+#refer {
+  background: #f0f3f1;
+  color: #264737;
+}
+#sendLine {
+  background: var(--ink);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+#sendLine:hover {
+  background: var(--forest);
+}
+#joinSpace,
+#startSpace {
+  border-radius: 24px;
+  color: var(--ink);
+  background: linear-gradient(140deg, #edf8e6, #fff 64%);
+}
+#joinSpace button,
+#startSpace button {
+  border-radius: 30px;
+}
+#startSpace blockquote {
+  border-radius: 14px;
+  background: #eff6ef;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #spacePanel {
+    animation: enter 0.22s ease-out both;
+  }
+}
+
+#thread .ai .notice {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1260px) and (min-width: 1111px), (max-width: 380px) {
+  .spaceHead {
+    padding: 14px 13px 8px;
+  }
+  .spaceHead .spaceRow {
+    gap: 6px;
+  }
+  #featureName {
+    font-size: 17px;
+  }
+  #invite {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+  #thread article {
+    margin: 13px 0;
+  }
 }

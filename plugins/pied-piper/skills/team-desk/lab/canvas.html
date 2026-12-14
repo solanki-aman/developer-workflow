@@ -228,7 +228,7 @@
         text-transform: uppercase;
       }
       .seed b:after {
-        content: "↗";
+        content: "→";
         float: right;
         color: var(--muted);
         font-size: 15px;
@@ -673,6 +673,353 @@
           font-size: 28px;
         }
       }
+
+      body,
+      main {
+        background: var(--cream);
+        color: var(--ink);
+      }
+      main {
+        background:
+          radial-gradient(ellipse at 80% 95%, #d9efdf, transparent 60%),
+          radial-gradient(ellipse at 0% 36%, #f5f1df, transparent 46%),
+          var(--cream);
+      }
+      #paper {
+        background: var(--dots);
+      }
+      header {
+        background: #fffffbc9;
+        backdrop-filter: blur(18px);
+        padding-block: 9px;
+      }
+      header .tools button,
+      summary,
+      .toolbar button,
+      #spaceToggle {
+        border-radius: 40px;
+      }
+      #save,
+      #edit,
+      #add,
+      button.primary {
+        background: var(--ink);
+        border-color: transparent;
+        color: white;
+        border-radius: 30px;
+      }
+      #spaceToggle {
+        border-color: #c5e7d2;
+        background: #def6e7;
+        color: #075939;
+      }
+      #spaceToggle:before {
+        content: "";
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 100%;
+        margin-right: 7px;
+        background: #09845b;
+      }
+      #menu .panel,
+      .toolbar,
+      .seed,
+      #editor {
+        box-shadow: var(--float);
+        border-radius: 19px;
+      }
+      #empty {
+        background: radial-gradient(
+          ellipse closest-side,
+          #fafaf5 15%,
+          transparent
+        );
+      }
+      #empty .hero {
+        width: clamp(70px, 12vh, 124px);
+      }
+      #empty h2 {
+        font-size: clamp(34px, 4.6vw, 68px);
+        font-weight: 580;
+        letter-spacing: -0.068em;
+      }
+      #empty h2 i {
+        font-size: 1.17em;
+      }
+      #start {
+        padding: 10px 16px;
+        margin: 16px 0 36px;
+        border: 1px solid #c0d5c9;
+        color: #104d37;
+        background: #fff;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      #start:hover {
+        background: #e1f8cd;
+        text-decoration: none;
+      }
+      .art {
+        gap: 18px;
+        position: relative;
+      }
+      .art:before {
+        content: "";
+        position: absolute;
+        inset: -28px 23% 54%;
+        border: 1.8px dashed #73a594;
+        border-bottom: none;
+        border-radius: 22px 22px 0 0;
+      }
+      .seed {
+        position: relative;
+        border-radius: 18px;
+        border-color: #183c2424;
+        padding: 20px;
+        min-height: 116px;
+        transition: transform 0.24s;
+        font-size: 16px;
+        line-height: 1.33;
+        letter-spacing: -0.02em;
+      }
+      .seed.left {
+        background: linear-gradient(128deg, #fff1c6, #fff9e6);
+      }
+      .seed.right {
+        background: linear-gradient(128deg, #eee4ff, #faf7ff);
+      }
+      .seed.left b {
+        color: #835710;
+      }
+      .seed.right b {
+        color: #603a97;
+      }
+      .seed b {
+        font:
+          650 13px DM,
+          sans-serif;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .seed:hover:not(:disabled) {
+        transform: translateY(-4px);
+        background-color: white;
+        box-shadow: var(--float);
+      }
+      #stats {
+        background: #ffffffbe;
+        border: 1px solid var(--line);
+        border-radius: 40px;
+        padding: 7px 12px;
+        margin: 0;
+        left: 16px;
+      }
+      .toolbar {
+        right: 16px;
+        gap: 1px;
+      }
+      #deck {
+        position: relative;
+        width: fit-content;
+        max-width: 98%;
+        margin: 0 auto 16px;
+        isolation: isolate;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 23px;
+        box-shadow: var(--float);
+        padding: 6px;
+        gap: 4px;
+      }
+      #deck button,
+      .inSpace #deck button {
+        flex-direction: column;
+        gap: 5px;
+        min-width: 75px;
+        border-radius: 16px;
+        padding: 8px;
+        font-size: 12px;
+        font-weight: 550;
+      }
+      #deck button .etch {
+        color: var(--paint);
+        border-radius: 11px;
+        background: var(--tint);
+        padding: 7px;
+        width: 36px;
+        height: 36px;
+        transition: transform 0.2s;
+      }
+      #deck button:hover .etch {
+        transform: scale(1.12);
+      }
+      #deck button:hover {
+        background: var(--soft);
+      }
+      #editor {
+        border-radius: 22px;
+      }
+      .sheet {
+        background: linear-gradient(170deg, var(--tint), white 45%);
+        padding: 19px;
+        border-color: #193f271a;
+      }
+      #editor .address {
+        margin-bottom: 16px;
+      }
+      #kind {
+        font-size: 21px;
+        letter-spacing: -0.7px;
+        background-color: transparent;
+      }
+      #stamp {
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 2px 8px #12342c12;
+      }
+      #new {
+        border-radius: 100%;
+        background: #ffffffb8;
+      }
+      #draft {
+        background: #ffffffdb;
+        border-radius: 13px;
+        line-height: 1.44;
+        border: 1px solid #234e3829;
+        padding: 13px;
+      }
+      #draft:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px #14735b18;
+        border-color: #408269;
+      }
+      #ideas,
+      #branch,
+      #starters > * {
+        border-radius: 22px;
+      }
+      #ideas {
+        background: #edf6ec;
+        color: #0a543f;
+      }
+      #results {
+        border-radius: 19px;
+        box-shadow: var(--float);
+      }
+      #choices button {
+        border-radius: 13px;
+      }
+      @media (min-width: 761px) and (min-height: 660px) {
+        #deck {
+          position: absolute;
+          left: 15px;
+          top: calc(50% + 30px);
+          transform: translateY(-50%);
+          margin: 0;
+          flex-direction: column;
+          padding: 5px;
+          max-height: calc(100dvh - 102px);
+          gap: 1px;
+        }
+        #deck button,
+        .inSpace #deck button {
+          width: 77px;
+          min-width: 0;
+          padding: 6px 1px;
+          font-size: 11px;
+          gap: 3px;
+          flex: none;
+        }
+        #deck button .etch {
+          height: 34px;
+          width: 34px;
+        }
+        #empty {
+          padding-left: 87px;
+        }
+      }
+      @media (max-width: 760px), (max-height: 659px) {
+        #deck {
+          margin: 0 auto 6px;
+          gap: 0;
+          padding: 4px;
+          overflow: auto;
+          flex-wrap: nowrap;
+          justify-content: safe center;
+        }
+        #deck button,
+        .inSpace #deck button {
+          min-width: 0;
+          flex: none;
+          font-size: 10px;
+          padding: 5px 6px;
+          gap: 3px;
+        }
+        #deck button .etch {
+          width: 29px;
+          height: 29px;
+          padding: 5px;
+        }
+      }
+      @media (max-width: 760px) {
+        .seed {
+          font-size: 14px;
+          min-height: auto;
+          padding: 13px 17px;
+        }
+        .art {
+          gap: 9px;
+        }
+        .art:before {
+          display: none;
+        }
+        #start {
+          margin: 13px 0 20px;
+        }
+        .sheet {
+          padding: 13px;
+        }
+        .toolbar {
+          right: 6px;
+        }
+        #stats {
+          left: 6px;
+          padding: 7px;
+        }
+        header {
+          padding: 5px 10px;
+        }
+        .tools {
+          justify-content: space-between;
+        }
+        .tools > button,
+        summary {
+          padding: 8px;
+          font-size: 11px;
+        }
+        #empty h2 {
+          font-size: clamp(29px, 7vw, 44px);
+        }
+      }
+      @media (max-width: 380px) {
+        #deck button,
+        .inSpace #deck button {
+          font-size: 9px;
+          padding: 5px 3px;
+        }
+      }
+      @media (max-height: 520px) {
+        .art {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
     </style>
     <style>
       <!--space-css-->
@@ -720,10 +1067,8 @@
         <div id="stats"></div>
         <div id="empty">
           <img class="hero" data-piper alt="Pied Piper working on a laptop" />
-          <h2 class="pressTitle">Start a canvas</h2>
-          <button id="start">
-            Choose a card below, click anywhere or browse suggestions.
-          </button>
+          <h2 class="pressTitle">What are we <i>building?</i></h2>
+          <button id="start">＋ Write a note or browse ideas</button>
           <div class="art">
             <button class="seed left" hidden></button
             ><button class="seed right" hidden></button>
@@ -823,15 +1168,24 @@
         };
       });
       const colors = {
-        Idea: "#006c53",
+        Idea: "#795411",
         Question: "#5d50a2",
-        Comment: "#87540d",
+        Comment: "#8e3e24",
         Text: "#485c70",
         Component: "#216396",
-        API: "#903955",
+        API: "#1f6490",
         Decision: "#196453",
       };
-      const ink = () => "#172a3e";
+      const tints = {
+        Idea: "#fff2c9",
+        Question: "#efe6ff",
+        Comment: "#ffe2d3",
+        Text: "#eef1ef",
+        Component: "#dff4f3",
+        API: "#e4f4ff",
+        Decision: "#dcf8bd",
+      };
+      const ink = () => "#112f29";
       const editor = $("editor");
       let placement = null,
         editing = false,
@@ -902,6 +1256,7 @@
       function paintDraft() {
         const { value, selectedIndex } = $("kind");
         editor.style.setProperty("--paint", colors[value]);
+        editor.style.setProperty("--tint", tints[value]);
         $("stamp").replaceChildren(engraving(artwork[selectedIndex]));
         $("serial").textContent =
           (editing ? "EDIT" : current() ? "LINKED" : "NEW") +
@@ -946,6 +1301,7 @@
         );
         button.dataset.kind = kind;
         button.style.setProperty("--paint", colors[kind]);
+        button.style.setProperty("--tint", tints[kind]);
         button.onclick = () => openNote(kind);
         button.draggable = true;
         button.ondragend = clearDrop;
@@ -1219,7 +1575,8 @@
           $("message").textContent = "";
         }, 3000);
       }
-      let spaceChange = null;
+      let spaceChange = null,
+        onCanvasDraw = null;
       function snapshot() {
         if (spaceChange) {
           const prior = structuredClone(board.cards);
@@ -1304,44 +1661,55 @@
             new Konva.Rect({
               width: W,
               height: H,
-              cornerRadius: 10,
-              fill: "#fff",
-              stroke: selected === c.id ? "#007557" : "#c7d1dc",
+              cornerRadius: 18,
+              fillLinearGradientStartPoint: { x: 0, y: 0 },
+              fillLinearGradientEndPoint: { x: W, y: H },
+              fillLinearGradientColorStops: [
+                0,
+                tints[c.kind],
+                1,
+                c.kind === "Decision" ? "#efffda" : "#ffffff",
+              ],
+              stroke: selected === c.id ? "#007451" : "#163f2a2b",
               strokeWidth: selected === c.id ? 2 : 1,
-              shadowColor: "#17344a",
-              shadowOffsetY: 4,
-              shadowOpacity: 0.08,
-              shadowBlur: 9,
+              shadowColor: "#284434",
+              shadowOffsetY: 6,
+              shadowOpacity: 0.12,
+              shadowBlur: 13,
             }),
           );
+          const glyph = engraving(artwork[Object.keys(colors).indexOf(c.kind)]);
           group.add(
-            new Konva.Rect({
+            new Konva.Path({
               x: 16,
-              y: 16,
-              width: 4,
-              height: 13,
-              cornerRadius: 2,
-              fill: colors[c.kind],
+              y: 14,
+              scaleX: 0.76,
+              scaleY: 0.76,
+              data: glyph.firstChild.getAttribute("d"),
+              stroke: colors[c.kind],
+              strokeWidth: 2,
+              lineCap: "round",
+              lineJoin: "round",
               listening: false,
             }),
           );
           group.add(
             new Konva.Text({
-              x: 28,
-              y: 16,
-              width: 185,
-              text: badge(c).toUpperCase(),
+              x: 40,
+              y: 17,
+              width: 162,
+              text: badge(c),
               fontStyle: "bold",
-              fontFamily: "monospace",
-              fontSize: 11,
+              fontFamily: "DM, Arial",
+              fontSize: 12,
               fill: colors[c.kind],
             }),
           );
           group.add(
             new Konva.Text({
               x: 17,
-              y: 42,
-              width: 221,
+              y: 46,
+              width: 218,
               height: 103,
               fontFamily: c.kind === "API" ? "monospace" : "DM, Arial",
               fontSize: c.kind === "API" ? 15 : c.text.length < 65 ? 18 : 16,
@@ -1370,7 +1738,7 @@
             new Konva.Circle({
               radius: 13,
               fill: "#ffffff",
-              stroke: "#112647",
+              stroke: colors[c.kind],
               strokeWidth: 1.5,
             }),
             new Konva.Text({
@@ -1381,7 +1749,7 @@
               fontSize: 19,
               fontFamily: "DM, Arial",
               align: "center",
-              fill: "#112647",
+              fill: colors[c.kind],
             }),
           );
           port.on("click tap", (e) => {
@@ -1417,9 +1785,9 @@
         }
         for (const c of board.cards.filter((c) => c.parent)) {
           const arrow = new Konva.Arrow({
-            stroke: "#68859b",
+            stroke: colors[c.kind],
             bezier: true,
-            fill: "#68859b",
+            fill: colors[c.kind],
             strokeWidth: 1.65,
             pointerWidth: 9,
             pointerLength: 10,
@@ -1456,6 +1824,7 @@
           align();
         }
         $("list").value = selected || "";
+        onCanvasDraw?.();
         $("undo").disabled = !historyStack.length;
         $("edit").disabled = $("remove").disabled = !current();
 
@@ -1499,18 +1868,21 @@
       });
       function fit() {
         manualView = false;
+        const dock = $("deck").offsetLeft + $("deck").offsetWidth;
+        const inset =
+          getComputedStyle($("deck")).position === "absolute" ? dock + 12 : 0;
         const b = bounds(),
           k = Math.max(
             0.01,
             Math.min(
               1.12,
-              (stage.width() - 40) / b.w,
+              (stage.width() - inset - 56) / b.w,
               (stage.height() - 105) / b.h,
             ),
           );
         scale(
           k,
-          (stage.width() - b.w * k) / 2 - b.x * k,
+          (stage.width() + inset - b.w * k) / 2 - b.x * k,
           (stage.height() + 40 - b.h * k) / 2 - b.y * k,
         );
       }

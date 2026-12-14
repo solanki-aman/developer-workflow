@@ -16,7 +16,7 @@
     href="https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo"
     target="_blank"
     rel="noopener noreferrer"
-    >Try the preview ↗</a
+    >Try the preview →</a
   >
 </dialog>
 <dialog id="joinSpace" aria-labelledby="joinTitle">
@@ -33,14 +33,26 @@
         autocomplete="given-name"
         placeholder="Your name"
     /></label>
-    <button class="primary">Join space ↗</button>
+    <button class="primary">Join space →</button>
     <p id="joinError" role="alert"></p>
   </form>
 </dialog>
 <aside id="spacePanel" aria-label="Feature space" hidden>
   <div class="spaceHead">
     <div class="spaceRow">
-      <span class="spark">✦</span><strong id="featureName">Space</strong
+      <span class="spark" aria-hidden="true"
+        ><svg
+          viewBox="0 0 24 24"
+          width="23"
+          height="23"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 16H2V4h15v4M7 9h15v11h-3v3l-5-3H7z" /></svg></span
+      ><strong id="featureName">Space</strong
       ><button id="invite">Invite +</button
       ><button id="fold" aria-label="Hide conversation">×</button>
     </div>
@@ -65,10 +77,11 @@
       rows="2"
       maxlength="1200"
       aria-label="Message everyone"
-      placeholder="Tell the team what you think…"
+      placeholder="Message the team…"
     ></textarea>
     <div class="spaceRow">
-      <button type="button" id="askPiper">@piper</button
+      <button type="button" id="askPiper">
+        <img width="19" height="19" alt="" data-piper />@piper</button
       ><select id="refer" aria-label="Discuss a card">
         <option value="">+ Card</option></select
       ><button id="sendLine" aria-label="Send to space">↑</button>

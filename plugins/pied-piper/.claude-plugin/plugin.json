@@ -1,6 +1,6 @@
 {
   "name": "pied-piper",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Plan features, see team activity, review related repositories and draft PRs inside your coding agent.",
   "author": {
     "name": "Pied Piper"

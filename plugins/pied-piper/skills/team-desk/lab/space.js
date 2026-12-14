@@ -64,12 +64,14 @@
   function face(n) {
     const b = el("span", Array.from(n)[0].toUpperCase(), "face");
     b.style.background = [
-      "#efe5db",
-      "#e5e3f4",
-      "#d4ede5",
-      "#ede7dc",
-      "#dce9f4",
+      "#fed2ae",
+      "#d7c8ff",
+      "#caeece",
+      "#ffe298",
+      "#c4e3fa",
     ][Array.from(n).reduce((s, c) => s + c.codePointAt(0), 0) % 5];
+    if (demo && n === "Maya") b.style.background = "#d7c8ff";
+    if (demo && n === "Leo") b.style.background = "#ffc29e";
     b.title = n;
     return b;
   }
@@ -88,6 +90,8 @@
       .filter(Boolean)
       .join(" · ");
   }
+  // Track local pins without adding conversation metadata to a shared canvas.
+  const pinned = new Map();
   function showMessages(rows) {
     const end =
       thread.scrollHeight - thread.scrollTop - thread.clientHeight < 55;
@@ -135,21 +139,55 @@
         body.append(
           el(
             "div",
-            "↳ " + from.name + " · " + from.text.slice(0, 45),
+            "↳ " +
+              from.name +
+              " · " +
+              (from.text.length > 45
+                ? from.text.slice(0, 42).trimEnd() + "…"
+                : from.text),
             "notice",
           ),
         );
-      body.append(el("p", row.text));
+      const message = el("p", "");
+      for (const part of row.text.split(/(@piper\b)/gi))
+        message.append(
+          part.toLowerCase() === "@piper"
+            ? el("mark", part)
+            : document.createTextNode(part),
+        );
+      body.append(message);
       const pin = el(
         "button",
-        row.text.length > 850 ? "Edit excerpt for canvas" : "+ Pin to canvas",
+        row.text.length > 850 ? "Edit excerpt for canvas" : "Pin to canvas",
       );
+      const pinIcon = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
+      pinIcon.setAttribute("width", "13");
+      pinIcon.setAttribute("height", "13");
+      pinIcon.setAttribute("viewBox", "0 0 24 24");
+      pinIcon.setAttribute("aria-hidden", "true");
+      pinIcon.innerHTML =
+        '<path d="M14 3l7 7-3 1-4 4-1 5-9-9 5-1 4-4zM8 16l-6 6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"/>';
+      const linked = () =>
+        board.cards.find((c) => c.id === pinned.get(String(row.id)));
+      if (linked()) pin.textContent = "View on canvas";
+      pin.dataset.messageId = row.id;
+      pin.prepend(pinIcon);
       pin.onclick = () => {
         if (!editor.hidden) {
           status("Finish your open card first.");
           return;
         }
         if (innerWidth <= 1110) toggle(false);
+        const card = linked();
+        if (card) {
+          select(card.id);
+          fit();
+          announce("Selected " + card.kind.toLowerCase() + " on canvas.");
+          return;
+        }
         if (row.text.length > 850) {
           openNote("Comment");
           draft.value = row.text.slice(0, 850);
@@ -158,7 +196,12 @@
           announce("Review this excerpt before placing it.");
           return;
         }
+        const count = board.cards.length;
         add(ai ? "Idea" : "Comment", row.text, ai);
+        if (board.cards.length > count) {
+          pinned.set(String(row.id), board.cards.at(-1).id);
+          pin.replaceChildren(pinIcon, "View on canvas");
+        }
       };
       body.append(pin);
       item.append(body);
@@ -168,6 +211,16 @@
     if (end || rows.at(-1)?.name === name)
       thread.scrollTop = thread.scrollHeight;
   }
+  onCanvasDraw = () => {
+    for (const action of thread.querySelectorAll("button[data-message-id]")) {
+      const id = pinned.get(action.dataset.messageId);
+      if (id)
+        action.lastChild.textContent = board.cards.some((c) => c.id === id)
+          ? "View on canvas"
+          : "Pin to canvas";
+    }
+    cardOptions();
+  };
   function cardOptions() {
     $("refer").replaceChildren(new Option("+ Card", ""));
     for (const c of board.cards)
@@ -189,7 +242,6 @@
     board.cards = cards;
     historyStack.length = 0;
     select(null);
-    cardOptions();
     if (!manualView) fit();
   }
   function preserve() {
@@ -375,10 +427,10 @@
     }
   };
   if (demo) {
-    $("invite").textContent = "Host a space ↗";
+    $("invite").textContent = "Host a space";
     board.title = "Two-tab saves";
     board.cards = [
-      ["Question", "What if two people edit the same title?"],
+      ["Question", "What if we both edit the same title?"],
       ["API", "PATCH /title\nIf-Match: 7\n412 if stale"],
       ["Decision", "Keep the draft. Let the author compare both versions."],
     ].map(([kind, text], i) => ({
@@ -392,7 +444,6 @@
       y: i ? (i - 1) * 208 : 104,
     }));
     draw();
-    cardOptions();
     toggle(true);
     fit();
     people({ people: [{ name: "Maya" }, { name: "Leo" }, { name: "You" }] });
@@ -447,7 +498,6 @@
     join.oncancel = (e) => e.preventDefault();
     join.showModal();
     spaceChange = (before, after) => {
-      cardOptions();
       const changes = diff(before, after);
       if (changes.length) enqueue({ changes });
     };
