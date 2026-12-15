@@ -193,7 +193,7 @@ for (const surface of ["terminal", "desktop"] as const) {
                 ? { sent: true, channel }
                 : {
                     view,
-                    feature: "CAN-203",
+                    feature: "JIRA-203",
                     title: "Test",
                     connection: "Live",
                     lines: ["Sample " + view],
@@ -210,7 +210,7 @@ for (const surface of ["terminal", "desktop"] as const) {
         (await $.command.run({ command: "piper", args: "demo channel:team3" }))
           .text,
       ).toContain("never connects");
-      await $.command.run({ command: "piper", args: "CAN-203 channel:team3" });
+      await $.command.run({ command: "piper", args: "JIRA-203 channel:team3" });
       const ui = await $.ui.mount({
         ...pane,
         surface,

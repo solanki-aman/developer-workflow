@@ -53,6 +53,7 @@ class InlineTest(unittest.TestCase):
 
     def test_demo_overlaps_without_private_history(self):
         pulse = self.invoke("--demo")
+        self.assertIn("Sample · JIRA-203", pulse)
         self.assertIn("Overlap · Maya", pulse)
         self.assertNotIn("Refresh changed dashboards", pulse)
         self.assertNotIn("Can you check", pulse)
@@ -66,11 +67,11 @@ class InlineTest(unittest.TestCase):
         self.home.mkdir()
         journal = desk["Journal"](self.home / "desk.sqlite")
         desk["seed"](journal)
-        journal.add(dict(feature="CAN-205", kind="release", text="api:save.py"), "Maya")
+        journal.add(dict(feature="JIRA-205", kind="release", text="api:save.py"), "Maya")
         journal.add(
-            dict(feature="CAN-203", kind="chat", text="private chat token"), "Maya"
+            dict(feature="JIRA-203", kind="chat", text="private chat token"), "Maya"
         )
-        pulse = self.invoke("--feature", "CAN-203", "--user", "Aman")
+        pulse = self.invoke("--feature", "JIRA-203", "--user", "Aman")
         self.assertNotIn("Overlap", pulse)
         self.assertNotIn("private chat token", pulse)
         self.assertIn("Two-tab regression", pulse)

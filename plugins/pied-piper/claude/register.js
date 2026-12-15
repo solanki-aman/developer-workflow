@@ -42,7 +42,7 @@ export function register(on) {
   const views = ["pulse", "review", "board", "room", "resume"];
   const viewNames = ["Team Pulse", "Review", "Board", "Room", "Resume"];
   const guide =
-    "Use /piper [demo|FEATURE] [pulse|review|board|room|resume] [channel:CHANNEL_ID]. For example, /piper CAN-203 review.";
+    "Use /piper [demo|FEATURE] [pulse|review|board|room|resume] [channel:CHANNEL_ID]. For example, /piper JIRA-203 review.";
   let scope = [],
     channel = "",
     current = "pulse",

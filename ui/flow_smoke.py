@@ -90,7 +90,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.close()
     journal = desk["Journal"](Path(tmp)/"test.sqlite")
     desk["seed"](journal)
-    w = desk["Workspace"](journal, "Aman", "CAN-203", [], desk["ChannelClient"](None), True)
+    w = desk["Workspace"](journal, "Aman", "JIRA-203", [], desk["ChannelClient"](None), True)
     http, url = desk["server"](w)
     threading.Thread(target=http.serve_forever,daemon=True).start()
     try:

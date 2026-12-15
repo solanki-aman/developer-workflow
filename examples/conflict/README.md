@@ -1,6 +1,6 @@
 # Example PR · Keep a teammate’s saved title when edits collide
 
-**CAN-203** · Fictional change, backed by a runnable in-memory simulation.
+**Sample Jira ticket JIRA-203** · Fictional change, backed by a runnable in-memory simulation.
 
 Aman opens version 7. Maya saves a new title at version 8. Before this change, Aman's older draft could replace Maya's work. The proposed service rejects the outdated save and the client retains the draft.
 

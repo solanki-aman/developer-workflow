@@ -93,7 +93,9 @@ Both commands print local sample data and exit. No API key or gateway connection
 
 [![Interactive impact explorer for an API change with two downstream consumers](assets/impact.webp)](plugins/pied-piper/skills/team-desk/journey.md)
 
-Run this from a checkout to explore the fictional sample.
+`JIRA-203` is a sample Jira ticket key. Use your own ticket key or a feature name like `draft-recovery`. Teammates should use the same ID. No Jira connection is required.
+
+Run this from a checkout to explore the sample.
 
 ```sh
 desk=plugins/pied-piper/skills/team-desk/scripts/desk.py
@@ -103,7 +105,7 @@ python3 -I "$desk" --demo --dashboard
 - **Resume → Overview** shows recent activity, linked Space cards and coaching based on prior feedback and practice.
 - **Impact** traces mapped consumers. **Challenge** prepares four review perspectives for your coding agent. A local watcher checks the diff when edits settle.
 - **Timeline** replays decisions and rejected options. Link a production regression to a check, then attach proof of the fix.
-- **Ship** assembles evidence from the same feature ID. In a hosted Space, add `--feature CAN-203` to sync with the host’s Team Desk. Unpinned messages and private notes stay out.
+- **Ship** assembles evidence from the same feature ID. In a hosted Space, add `--feature JIRA-203` to sync with the host’s Team Desk. Unpinned messages and private notes stay out.
 
 [Set up a linked feature](plugins/pied-piper/skills/team-desk/journey.md) · [See Resume](assets/resume.webp) · [See Timeline](assets/timeline.webp) · [Download the latest verified package](https://github.com/solanki-aman/developer-workflow/releases/latest)
 
@@ -111,9 +113,9 @@ python3 -I "$desk" --demo --dashboard
 
 Two developers are editing the same save handler. A test fails when both tabs save at once. Team Pulse shows who to talk to and which decision is still open.
 
-![Claude Code Team Pulse for CAN-203 showing Maya’s overlapping edit in api:save.py, a failed test and the suggested next step](assets/claude-code/team-pulse.png)
+![Team Desk for sample Jira ticket JIRA-203 showing Maya’s overlapping edit in api:save.py, a failed test and the suggested next step](assets/pulse.webp)
 
-*Claude Code · `/piper demo` · Fictional data from the bundled example.*
+*Team Desk demo · [See the Claude Code terminal panes](plugins/pied-piper/claude/README.md#screenshot-gallery).*
 
 | Your environment | First thing to try after installation |
 | --- | --- |
@@ -126,11 +128,11 @@ Run `/piper demo review`. In the [sample data](plugins/pied-piper/skills/team-de
 
 The same workload of 100 two-tab saves shows **63% higher p95 latency** (82 → 134 ms) and twice the database calls per request (1 → 2). The allowed increase was 5 ms. Investigate the extra call before blaming it for the slowdown. These are fictional measurements.
 
-![Claude Code Review showing a latency regression, an unexpected response and the paths from the API to the client, agent and UI](assets/claude-code/review-context.png)
+![Team Desk Review showing a latency regression, an unexpected response and the paths from the API to the client, agent and UI](assets/review.webp)
 
 For a real review, give your agent the checkouts and comparison bases in chat.
 
-> Use Pied Piper to review CAN-203 across ../api, ../client and ../agent against origin/main in each repo. Trace a stale save from request to response. Which unchanged caller could break? Flag missing evidence and keep the review private.
+> Use Pied Piper to review JIRA-203 across ../api, ../client and ../agent against origin/main in each repo. Trace a stale save from request to response. Which unchanged caller could break? Flag missing evidence and keep the review private.
 
 The native Review pane reads the current checkout. For multiple repos, the agent can pass `--repo ALIAS PATH BASE` once per checkout. Supply a [review profile](plugins/pied-piper/skills/team-desk/review.md) for dependency mappings, measured budgets and response fixtures. Untracked files are excluded. [Try the failing scenario](examples/conflict/).
 
@@ -206,7 +208,7 @@ The developer gets a readable `README.md` and portable `handoff.json`. The desig
 
 ## Design from API evidence
 
-Ask **“Open a UX research room for CAN-203. Compare inline recovery with a version comparison. Which actions can the API actually support?”**
+Ask **“Open a UX research room for JIRA-203. Compare inline recovery with a version comparison. Which actions can the API actually support?”**
 
 The [runnable research example](examples/research/) captures only approved response shapes and state metadata. A rejected save reports a version number. Comparing drafts also needs a way to retrieve saved content. The [design guide](plugins/pied-piper/skills/team-desk/design.md) shows how to explore both options and record a human decision. Rooms are local. The application hook stays off until explicitly enabled.
 
@@ -253,9 +255,9 @@ The host runs the space. Teammates on other devices need a private HTTPS route a
 
 | Claude Code | In agent chat |
 | --- | --- |
-| `/piper CAN-203` | Show overlapping edits and open questions for CAN-203. |
-| `/piper CAN-203 board` | Group recorded work by owner. Which decisions are waiting on me? |
-| `/piper CAN-203 room channel:CHANNEL_ID` | Read recent human messages in this channel. Draft a reply for my review. |
+| `/piper JIRA-203` | Show overlapping edits and open questions for JIRA-203. |
+| `/piper JIRA-203 board` | Group recorded work by owner. Which decisions are waiting on me? |
+| `/piper JIRA-203 room channel:CHANNEL_ID` | Read recent human messages in this channel. Draft a reply for my review. |
 | `/lens review` | Trace a request across the linked PRs and find an unchanged caller at risk. |
 | `/debate` | Let me explain my approach first. Then ask me to defend the alternative. |
 

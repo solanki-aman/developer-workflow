@@ -26,7 +26,7 @@ def start(name, mode, port, home, password):
             "--secure",
             "--space",
             "--feature",
-            "CAN-203",
+            "JIRA-203",
             "--name",
             name,
             "--unlock",

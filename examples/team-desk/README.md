@@ -31,7 +31,7 @@ This runs both strategies against the [save fixture](../conflict/) in alternatin
 
 ```sh
 desk=plugins/pied-piper/skills/team-desk/scripts/desk.py
-python3 "$desk" --dashboard --feature CAN-203 --title "Protect edits" --user Aman \
+python3 "$desk" --dashboard --feature JIRA-203 --title "Protect edits" --user Aman \
   --repo api ../api origin/main --repo ui ../ui origin/main
 ```
 
@@ -39,9 +39,9 @@ In another terminal, from the same clone, record a local activity or decision.
 
 ```sh
 desk=plugins/pied-piper/skills/team-desk/scripts/desk.py
-echo '{"kind":"activity","text":"Checked the UI retry handler."}' | python3 "$desk" --feature CAN-203 --user Aman --record
-echo '{"kind":"question","owner":"Aman","text":"Should the editor preserve a stale draft?"}' | python3 "$desk" --feature CAN-203 --user Aman --record
-python3 "$desk" --feature CAN-203 --user Aman --brief
+echo '{"kind":"activity","text":"Checked the UI retry handler."}' | python3 "$desk" --feature JIRA-203 --user Aman --record
+echo '{"kind":"question","owner":"Aman","text":"Should the editor preserve a stale draft?"}' | python3 "$desk" --feature JIRA-203 --user Aman --record
+python3 "$desk" --feature JIRA-203 --user Aman --brief
 ```
 
 ## Try the optional collaboration bridge

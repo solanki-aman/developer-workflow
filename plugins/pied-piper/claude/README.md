@@ -10,12 +10,12 @@ claude --plugin-dir ./plugins/pied-piper
 
 ## Start with /piper demo
 
-The sample shows two developers working on the same save path. Switch to **Review** for the measured regression, **Board** for pending work or **Room** for sample messages. The sample runs offline. The pane runs the bundled Python script on demand. If mods are unavailable, ask the agent to use Pied Piper Team Desk in chat.
+The sample uses the fictional Jira key `JIRA-203`. It shows two developers working on the same save path. Switch to **Review** for the measured regression, **Board** for pending work or **Room** for sample messages. The sample runs offline. The pane runs the bundled Python script on demand. If mods are unavailable, ask the agent to use Pied Piper Team Desk in chat.
 
-- `/piper CAN-203` shows local activity, overlaps and open questions for the feature. Without a key the feature is LOCAL. Use Refresh to reread.
-- `/piper CAN-203 review` inspects tracked changes in the current checkout. For multiple repositories, ask Team Desk in chat and name the checkouts and bases.
-- `/piper CAN-203 room channel:CHANNEL_ID` reads a [configured channel](../skills/team-desk/reference.md). Follow polls every eight seconds while Room is open. Switch views to stop following and discard the draft. Preview shows the message before you choose Send. Channel history is shared. A feature key does not filter messages within a channel.
-- `/piper CAN-203 board` groups local claims, pending requests and recorded outcomes. It never publishes the journal.
+- `/piper JIRA-203` shows local activity, overlaps and open questions for the feature. Without a key the feature is LOCAL. Use Refresh to reread.
+- `/piper JIRA-203 review` inspects tracked changes in the current checkout. For multiple repositories, ask Team Desk in chat and name the checkouts and bases.
+- `/piper JIRA-203 room channel:CHANNEL_ID` reads a [configured channel](../skills/team-desk/reference.md). Follow polls every eight seconds while Room is open. Switch views to stop following and discard the draft. Preview shows the message before you choose Send. Channel history is shared. A feature key does not filter messages within a channel.
+- `/piper JIRA-203 board` groups local claims, pending requests and recorded outcomes. It never publishes the journal.
 
 ## Explain the problem
 
@@ -35,7 +35,7 @@ Show screenshots inline in the application PR. Link the silent annotated MP4 and
 
 ## Screenshot gallery
 
-These are native Claude Code terminal panes captured with version 2.1.346. The first four use the bundled CAN-203 example. Names, measurements and conversations are fictional. The screenshots show the pane area only. Codex and Cursor present workflow results in chat.
+These are native Claude Code terminal panes captured with version 2.1.346. The first four show the same sample ticket under its earlier key. Names, measurements and conversations are fictional. The screenshots show the pane area only. Codex and Cursor present workflow results in chat.
 
 ### Team Pulse · `/piper demo`
 

@@ -9,7 +9,7 @@ desk = runpy.run_path(str(root / "plugins/pied-piper/skills/team-desk/scripts/de
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     journal = desk["Journal"](Path(tmp) / "demo.sqlite")
     desk["seed"](journal)
-    w = desk["Workspace"](journal, "Aman", "CAN-203", [], desk["ChannelClient"](None), True)
+    w = desk["Workspace"](journal, "Aman", "JIRA-203", [], desk["ChannelClient"](None), True)
     http, url = desk["server"](w)
     threading.Thread(target=http.serve_forever, daemon=True).start()
     b = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
@@ -31,6 +31,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
 
     page.click('[data-mode=dark]')
     expect(page.locator('html')).to_have_attribute('data-theme','dark')
+    if os.getenv("PP_SCREEN"):
+        page.mouse.move(0, 0)
+        page.screenshot(path=str(Path(os.environ["PP_SCREEN"]) / "pulse.png"))
     click("Resolve")
     field("text", "Keep the draft")
     submit()
@@ -52,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     expect(page.get_by_text("private sentinel")).to_have_count(0)
     expect(page.get_by_text("Preserves edits")).to_be_visible()
     click("Memory")
-    page.locator("#filter").fill("CAN-205")
+    page.locator("#filter").fill("JIRA-205")
     expect(page.locator("#history .row:visible")).to_have_count(2)
     page.keyboard.press("Control+k")
     page.fill("#query", "record a decision")

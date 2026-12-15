@@ -2,6 +2,6 @@
   "marketplace": "pied-piper-tools",
   "owner": "Pied Piper",
   "name": "pied-piper",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "Plan features, see team activity, review related repositories and draft PRs inside your coding agent."
 }

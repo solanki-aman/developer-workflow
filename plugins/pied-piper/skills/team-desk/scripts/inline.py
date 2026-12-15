@@ -88,7 +88,7 @@ def build(args, core):
     repos = []
     locations = []
     if args.demo:
-        feature, user = "CAN-203", "Aman"
+        feature, user = "JIRA-203", "Aman"
         with tempfile.TemporaryDirectory() as home:
             j = core["Journal"](Path(home) / "example.sqlite")
             core["seed"](j)

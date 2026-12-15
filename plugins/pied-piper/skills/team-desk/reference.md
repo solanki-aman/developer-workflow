@@ -1,17 +1,17 @@
 # Team Desk reference
 
-Python 3.10+ runs the local desk with no third-party packages. Run these examples from this folder. The default view prints Team Pulse and exits. Only `--dashboard` starts a server. Stop it with Ctrl+C. Use the same home and feature to resume.
+Python 3.10+ runs the local desk with no third-party packages. Run these examples from this folder. Replace the example Jira ticket key `JIRA-203` with your own key or feature name. The default view prints Team Pulse and exits. Only `--dashboard` starts a server. Stop it with Ctrl+C. Use the same home and feature to resume.
 
 ```sh
 python3 -I scripts/desk.py --demo
-python3 -I scripts/desk.py --feature CAN-203 --view board
-python3 -I scripts/desk.py --feature CAN-203 --view review --repo api ../api origin/main --repo ui ../ui origin/main
+python3 -I scripts/desk.py --feature JIRA-203 --view board
+python3 -I scripts/desk.py --feature JIRA-203 --view review --repo api ../api origin/main --repo ui ../ui origin/main
 python3 scripts/desk.py --dashboard --demo
-python3 scripts/desk.py --dashboard --feature CAN-203 --title "Protect edits" --user Aman \
+python3 scripts/desk.py --dashboard --feature JIRA-203 --title "Protect edits" --user Aman \
   --repo api ../api origin/main --repo ui ../ui origin/main
-python3 scripts/desk.py --feature CAN-203 --user Aman --brief
+python3 scripts/desk.py --feature JIRA-203 --user Aman --brief
 python3 scripts/desk.py --search "retry"
-python3 scripts/desk.py --feature CAN-203 --replay
+python3 scripts/desk.py --feature JIRA-203 --replay
 ```
 
 Add `--json` to a view for structured output. With no explicit repositories, Pulse and Review use the current checkout and try the local remote default, main, master and finally HEAD. Pass explicit bases for a PR. The board reads recorded feature events on this machine. It does not infer who is online.
@@ -24,9 +24,9 @@ The desk and the command line share a journal. In a second shell, pipe one JSON 
 
 ```sh
 desk=./scripts/desk.py
-echo '{"kind":"feature","text":"Protect edits"}' | python3 "$desk" --feature CAN-203 --record
-echo '{"kind":"check","text":"Two-tab test","status":"fail"}' | python3 "$desk" --feature CAN-203 --record
-echo '{"kind":"activity","text":"Compared retry behavior in the API and UI."}' | python3 "$desk" --feature CAN-203 --record
+echo '{"kind":"feature","text":"Protect edits"}' | python3 "$desk" --feature JIRA-203 --record
+echo '{"kind":"check","text":"Two-tab test","status":"fail"}' | python3 "$desk" --feature JIRA-203 --record
+echo '{"kind":"activity","text":"Compared retry behavior in the API and UI."}' | python3 "$desk" --feature JIRA-203 --record
 ```
 
 | Kind | Required fields beyond kind |

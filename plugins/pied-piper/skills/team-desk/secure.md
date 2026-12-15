@@ -16,11 +16,11 @@ py="$HOME/.pied-piper/env/bin/python"
 
 ## Start or resume
 
-Use the same feature ID on both laptops. Replace Aman with your own display name. Keep the terminal running. If you open another shell, set `team` and `py` again.
+`JIRA-203` is a sample Jira ticket key. Replace it with your ticket key or a feature name. Both teammates must use the same ID. Reopen existing Spaces with their original IDs. Replace Aman with your own display name. Keep the terminal running. If you open another shell, set `team` and `py` again.
 
 ```sh
 "$py" -I "$team/scripts/lab.py" canvas --space --secure \
-  --feature CAN-203 --name Aman --open
+  --feature JIRA-203 --name Aman --open
 ```
 
 - By default the key lives in the OS keychain (macOS, Windows or Linux Secret Service). If it is unavailable, choose `--unlock passphrase` **when first creating the vault** and on every subsequent launch. Enter a long, unique passphrase in your own terminal. Never give it to an agent or a teammate. Each person uses their own key.

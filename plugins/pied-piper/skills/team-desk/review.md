@@ -5,7 +5,7 @@ Run from the Team Desk skill folder with Python 3.10+. All checks run on this ma
 ```sh
 python3 scripts/desk.py --dashboard --demo
 python3 scripts/desk.py --scan --demo
-python3 scripts/desk.py --view review --feature CAN-203 --repo api ../api origin/main --repo client ../client origin/main --review-config ~/reviews/save.local.json
+python3 scripts/desk.py --view review --feature JIRA-203 --repo api ../api origin/main --repo client ../client origin/main --review-config ~/reviews/save.local.json
 ```
 
 ## Carry a feature into review
@@ -15,8 +15,8 @@ In **Review**, open **Think aloud** on a finding and write a separate question i
 In a [linked Space](journey.md), shared decisions and evidence already appear in **Ship**. For a standalone snapshot, select the JSON from **Artifacts → Save feature**. Check the feature name before confirming. The import lasts for this tab. Reopen the same file from the CLI to resume later.
 
 ```sh
-python3 -I scripts/desk.py --feature CAN-203 --from-canvas ~/Downloads/pied-piper.board.json --dashboard
-python3 -I scripts/desk.py --feature CAN-203 --from-canvas ~/Downloads/pied-piper.board.json --ship
+python3 -I scripts/desk.py --feature JIRA-203 --from-canvas ~/Downloads/pied-piper.board.json --dashboard
+python3 -I scripts/desk.py --feature JIRA-203 --from-canvas ~/Downloads/pied-piper.board.json --ship
 python3 -I scripts/desk.py --demo --probe
 ```
 
@@ -55,7 +55,7 @@ First run --scan against the pinned inputs. Collect measurements and cases from 
 
 ## Local feedback and coaching
 
-Use Coach in the desk or run `python3 scripts/desk.py --feature CAN-203 --user Aman --coach`. Supply --demo for the separate example journal. Use the same --home as the desk. Checkpoints include the last five activity, decision or check summaries and up to 20 open questions and checks. Room messages and fork notes are excluded. History is local and unencrypted. User labels personalize the UI and do not isolate data. Keep separate trusted home directories when privacy boundaries differ.
+Use Coach in the desk or run `python3 scripts/desk.py --feature JIRA-203 --user Aman --coach`. Supply --demo for the separate example journal. Use the same --home as the desk. Checkpoints include the last five activity, decision or check summaries and up to 20 open questions and checks. Room messages and fork notes are excluded. History is local and unencrypted. User labels personalize the UI and do not isolate data. Keep separate trusted home directories when privacy boundaries differ.
 
 Send one JSON event via --record as described in [the event guide](reference.md). Team Desk creates the initial feature when opened. Events are append-only. The most recent rating for each feature and finding key counts once per developer. A direct reviewer observation can use a stable custom key.
 

@@ -6,7 +6,7 @@ Run from the repository root with Python 3.10+ and Node 20+. The script uses a d
 desk=plugins/pied-piper/skills/team-desk
 room_home=$(mktemp -d)
 research_room() {
-  python3 -I "$desk/scripts/ux.py" "$1" CAN-203 --home "$room_home" "${@:2}"
+  python3 -I "$desk/scripts/ux.py" "$1" JIRA-203 --home "$room_home" "${@:2}"
 }
 research_room create --user Research --text "Recover a stale draft without losing edits"
 node examples/research/sample.mjs | research_room capture --user Engineering --schema "$desk/assets/ux-schema.json"
@@ -40,4 +40,4 @@ Collect the downloaded files with permission. Put only responses for this revisi
 python3 -I "$lab" results --study "$study" results/*.json
 ```
 
-Add `--room CAN-203 --home "$room_home"` to record only aggregate results in the room above. Duplicate sessions in the same batch and changed study revisions are rejected. Compare intended choices, uncertainty, median time and confidence. Ask what led to the choice before deciding which design to pursue.
+Add `--room JIRA-203 --home "$room_home"` to record only aggregate results in the room above. Duplicate sessions in the same batch and changed study revisions are rejected. Compare intended choices, uncertainty, median time and confidence. Ask what led to the choice before deciding which design to pursue.

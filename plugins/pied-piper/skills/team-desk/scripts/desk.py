@@ -328,11 +328,11 @@ def analyze(rows, actor, feature, repos, peer):
 
 
 def seed(j):
-    def emit(kind, text, actor="Aman", feature="CAN-203", **kw):
+    def emit(kind, text, actor="Aman", feature="JIRA-203", **kw):
         return j.add(dict(feature=feature, kind=kind, text=text, **kw), actor)["id"]
 
     f = emit("feature", "Protect edits on retry")
-    emit("feature", "Refresh changed dashboards", "Maya", "CAN-205")
+    emit("feature", "Refresh changed dashboards", "Maya", "JIRA-205")
     emit(
         "decision",
         "Keep drafts after a version conflict",
@@ -342,14 +342,14 @@ def seed(j):
         "decision",
         "Reuse the save event",
         "Maya",
-        "CAN-205",
+        "JIRA-205",
         reason="Polling adds a network call to every open dashboard.",
     )
     emit("question", "Should the editor retry a rejected save?", "Maya", owner="Aman")
-    emit("review", "Check the refresh subscriber", "Leo", "CAN-205", owner="Aman")
+    emit("review", "Check the refresh subscriber", "Leo", "JIRA-205", owner="Aman")
     emit("check", "Two-tab regression", status="fail")
     emit("claim", "api:save.py")
-    emit("claim", "api:save.py", "Maya", "CAN-205")
+    emit("claim", "api:save.py", "Maya", "JIRA-205")
     emit("chat", "Can you try the two-tab case?", "Maya")
     for name, p95, tests, complexity, reuse in [
         ("Ask before retry", 82, "12/12", "One dialog", "Conflict banner"),
@@ -910,7 +910,7 @@ def main():
     args.home.mkdir(parents=True, exist_ok=True, mode=0o700)
     j = Journal(args.home / ("demo.sqlite" if args.demo else "desk.sqlite"))
     if args.demo:
-        args.user, args.feature = "Aman", "CAN-203"
+        args.user, args.feature = "Aman", "JIRA-203"
         if not j.events():
             seed(j)
     user, feature = clean(args.user, 100), clean(args.feature, 64)

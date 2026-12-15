@@ -1,4 +1,4 @@
-# CAN-203 · Protect edits on retry
+# JIRA-203 · Protect edits on retry
 
 Owner — Aman
 
