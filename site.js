@@ -66,7 +66,7 @@ const tour = {
     [
       "Think Aloud",
       "Explain the bug in private.",
-      "In Team Desk, type through your reasoning without starting a model turn. A handoff starts blank. Write just the question you want to carry into self-review.",
+      "Open Think aloud in Space or directly from a failed check in Team Desk. Work through it privately. Write a separate question when you’re ready to involve someone else.",
       "Use Pied Piper for a private self-review. My question is “Can a retry erase a teammate’s edit?” Show me the smallest failing example. Do not post anything.",
       "think-aloud.png",
       "Private Think Aloud in Claude Code",
@@ -108,7 +108,7 @@ const tour = {
     [
       "Channels",
       "Try a save in two tabs.",
-      "Save Maya’s title, then Leo’s. The preview keeps Leo’s draft. The demo can compare titles because it holds both. A real app needs a way to read the saved text. Discuss that gap in a channel and pin the answer to the canvas.",
+      "Save Maya’s title, then Leo’s. Compare both versions and keep a copy. Test a silent retry to see which edit gets lost. Pin the fix as a decision and attach a follow-up check.",
       "Start a Pied Piper Space for the save conflict. Help me invite a teammate and put the API question on our shared canvas. Explain who can see each channel.",
       "space.webp",
       "Scripted Space with the team discussing a rejected save beside the running example",
@@ -118,7 +118,7 @@ const tour = {
     [
       "Shared canvas",
       "Keep the decision next to the discussion.",
-      "In a hosted Space, work on the same cards, mention @piper if a model is enabled, and export feature notes as Markdown. Each teammate can preview a local app. Everyone in the Space can read all channels.",
+      "Pin decisions, questions and actions from chat. Teammates can preview their local apps and attach test evidence to the same decision. Save the feature once to take it into Team Desk. Everyone in a Space can read all channels.",
       "Help me host a Pied Piper Space for a teammate. Explain how to share the private link, pin a reply, open a local preview and save our decisions before stopping.",
       "space-canvas.webp",
       "Channel, conversation and shared canvas shown side by side",
@@ -212,7 +212,7 @@ const tour = {
     [
       "Pull request",
       "Show reviewers where to start.",
-      "Draft the decision, a sequence diagram, sanitized requests and responses, screenshots and open risks. Link each affected repo and say what you verified. You choose when to publish.",
+      "Open Ship in Team Desk. Bring in your saved Space and see verified, failed and untested behavior together. Download the PR draft, then add screenshots, sanitized API examples and the sequence diagram.",
       "Use Pied Piper to draft a private PR. Include a reading order across repos, a sequence diagram, sanitized HTTP examples, screenshots where available, test evidence and remaining risks. Do not publish.",
       "prExample",
       null,
@@ -242,7 +242,7 @@ const tour = {
     [
       "Executive slide",
       "Explain the outcome to leadership.",
-      "Turn a new feature into a one-slide brief. Lead with the benefit, show one example and qualify the evidence. Render the editable slide separately and store it with the demo in the showcase repo.",
+      "Download a leadership brief from the same decisions and outstanding checks. Explain the user benefit and the next risk to resolve. Render the editable slide separately and store it with the demo in the showcase repo.",
       "Use Pied Piper to draft a one-slide executive brief. Explain the user problem, what changed and what the simulation proves. Label untested outcomes. Keep the brief separate from the PR.",
       "briefExample",
       null,

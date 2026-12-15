@@ -2353,6 +2353,265 @@ body.inSpace #editor #results {
     }
   }
 }
+#quiet {
+  margin-left: auto;
+  font-size: 12px;
+  padding: 6px 9px;
+  color: var(--forest);
+  white-space: nowrap;
+}
+#quiet + #invite {
+  margin-left: 0;
+}
+#thread .pinKind {
+  display: inline-block;
+  padding: 3px;
+  margin-left: 8px;
+  color: var(--muted);
+  background: transparent;
+  font:
+    500 12px DM,
+    sans-serif;
+  border: none;
+  width: 92px;
+  min-width: 0;
+}
+#thread .pinKind:focus,
+#thread .pinKind:hover {
+  background: var(--base);
+  color: var(--forest);
+}
+.tabsDemo .compareBox {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.compareBox strong {
+  color: var(--forest);
+  font-size: 12px;
+}
+#simulation .compareBox button {
+  justify-self: start;
+  background: var(--base);
+  color: var(--ink);
+}
+#simulation .compareBox p,
+#probeResult p,
+#copies {
+  font-size: 13px;
+  margin: 5px 0;
+}
+#copies .flowBar {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#probeResult:not(:empty) {
+  margin-top: 14px;
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 14px;
+}
+#reviewResults,
+#probeRetry {
+  margin-top: 12px;
+}
+#reviewResults {
+  color: var(--forest);
+}
+#artifacts .artifactItem {
+  margin-bottom: 12px;
+  background: var(--paper);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+#artifacts .artifactItem button {
+  margin: 0;
+  border: 0;
+}
+#artifacts .artifactItem .cardTool {
+  display: inline-block;
+  width: auto;
+  color: var(--forest);
+  font-size: 12px;
+  padding: 7px 12px;
+  margin: 0 12px 12px;
+  background: var(--soft);
+}
+#artifacts .artifactItem p {
+  padding: 0 14px;
+  overflow-wrap: anywhere;
+}
+#files .flowBar button {
+  font-size: 12px;
+}
+#files .flowBar h3 {
+  font:
+    600 16px DM,
+    sans-serif;
+  margin-right: auto;
+}
+@media (max-width: 530px) {
+  #quiet,
+  #quiet + #invite {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .spaceHead .spaceRow {
+    gap: 5px;
+  }
+  .spaceHead {
+    padding-inline: 9px;
+  }
+}
+
+      .flowDialog {
+  width: min(540px, 94vw);
+  max-height: 88dvh;
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--float);
+  border-radius: 16px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 26px);
+  font:
+    14px/1.5 DM,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.flowDialog::backdrop {
+  background: #06143199;
+  backdrop-filter: blur(4px);
+}
+.flowDialog h2 {
+  font-size: 21px;
+  margin: 0;
+  letter-spacing: -0.6px;
+}
+.flowDialog textarea,
+.flowDialog select,
+.flowDialog input {
+  display: block;
+  width: 100%;
+  background: var(--base);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px;
+  font: inherit;
+  margin: 9px 0 15px;
+}
+.flowDialog textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+.flowDialog #privateNotes {
+  min-height: 128px;
+}
+.flowDialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    14px/1.6 DM,
+    sans-serif;
+  color: var(--ink);
+  background: var(--base);
+  padding: 16px;
+  border-radius: 10px;
+  max-height: 50dvh;
+  overflow: auto;
+}
+.flowBar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.flowDialog .flowBar:first-child {
+  margin-bottom: 16px;
+}
+.flowDialog p,
+.flowSummary p {
+  color: var(--muted);
+  margin: 10px 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.flowDialog button.flowPrimary,
+.flowDialog button.flowPrimary:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.flowDialog button:disabled {
+  opacity: 0.5;
+}
+.flowSummary {
+  overflow-wrap: anywhere;
+  font:
+    14px/1.5 DM,
+    sans-serif;
+  margin: 16px 0;
+}
+.flowCounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.flowCounts div {
+  display: grid;
+  gap: 3px;
+  background: var(--base);
+  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.flowCounts strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.flowCounts .verified {
+  color: var(--forest);
+}
+.flowCounts .failed {
+  color: var(--berry);
+}
+.flowCounts .untested {
+  color: var(--amber);
+}
+.flowSummary details {
+  margin-bottom: 16px;
+}
+.flowSummary summary {
+  cursor: pointer;
+  color: var(--forest);
+  font-weight: 600;
+  display: block;
+  white-space: normal;
+  padding: 0 0 6px;
+}
+.flowSummary ul {
+  padding-left: 20px;
+}
+.flowSummary .flowBar {
+  justify-content: flex-start;
+}
+@media (max-width: 460px) {
+  .flowCounts div {
+    padding: 8px;
+    font-size: 11px;
+  }
+  .flowSummary button {
+    font-size: 12px;
+  }
+}
 
     </style>
   </head>
@@ -2445,6 +2704,10 @@ body.inSpace #editor #results {
       <h2>Two-tab save</h2>
       <p>Edit a title in both tabs. Save one, then try the other.</p>
       <div class="tabsDemo"></div>
+      <div id="copies" hidden>
+        <h3>Private copies · This tab</h3>
+        <div id="copyList"></div>
+      </div>
       <div class="saved">
         <small>SERVER VERSION</small><strong id="serverTitle"></strong
         ><span id="versionNo"></span>
@@ -2452,6 +2715,9 @@ body.inSpace #editor #results {
       <section class="events">
         <h3>Requests</h3>
         <div id="requestLog" role="log"></div>
+        <button id="probeRetry">Test a silent retry</button>
+        <div id="probeResult" role="status"></div>
+        <button id="reviewResults">Review &amp; ship →</button>
       </section>
     </div>
     <div id="appHost" hidden>
@@ -2478,8 +2744,17 @@ body.inSpace #editor #results {
       <span>Shared canvas</span
       ><button id="downloadNotes">Export Markdown ↓</button>
     </div>
-    <h2>Artifacts</h2>
-    <p>Open a shared card on the canvas or export the current feature notes.</p>
+    <h2>Review &amp; ship</h2>
+    <div id="featureReport"></div>
+    <div class="flowBar">
+      <h3>Shared cards</h3>
+      <button id="addCheck">+ Action</button
+      ><button id="saveFeature">Save feature ↓</button>
+    </div>
+    <p>
+      Save the canvas with its decisions and checks for Team Desk. Unpinned chat
+      and private drafts stay out.
+    </p>
     <div id="artifacts"></div>
   </div>
 </div>
@@ -2489,7 +2764,8 @@ body.inSpace #editor #results {
     <div class="spaceRow">
       <span class="hash">#</span><strong id="channelTitle">general</strong>
       <select id="channelSelect" aria-label="Switch channel"></select>
-      <button id="invite">Invite</button>
+      <button id="quiet" title="Open a private scratchpad">Think aloud</button
+      ><button id="invite">Invite</button>
       <button
         id="fold"
         aria-label="Full screen canvas"
@@ -2870,6 +3146,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         Component: "teal",
         API: "blue",
         Decision: "forest",
+        Action: "blue",
       };
       const colors = {},
         tints = {},
@@ -2906,7 +3183,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       let placement = null,
         editing = false,
         anchor = null;
-      const artwork = [2, 1, 4, 0, 3, 5, 6];
+      const artwork = [2, 1, 4, 0, 3, 5, 6, 7];
       const prompts = {
         Idea: "What if we…",
         Question: "What do we still need to know?",
@@ -2915,6 +3192,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         Component: "Name a component to reuse…",
         API: "Which event or response matters?",
         Decision: "We chose this because…",
+        Action: "What must we verify?",
       };
       const cardStarters = {
         Idea: [
@@ -2946,6 +3224,11 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           ["Request", "Request: "],
           ["Response", "Response: "],
           ["Error", "Error: "],
+        ],
+        Action: [
+          ["Check", "Verify "],
+          ["Owner", "Owner: "],
+          ["Expected", "Expect "],
         ],
         Decision: [
           ["Choice", "We chose "],
@@ -3005,6 +3288,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       }
       for (const [index, kind] of Object.keys(colors).entries()) {
         $("kind").add(new Option(kind, kind));
+        if (kind === "Action") continue;
         const button = document.createElement("button"),
           mark = document.createElement("b");
         button.className = "print";
@@ -3213,7 +3497,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       document.addEventListener("keydown", (e) => {
         if (
           e.target.closest(
-            "#spacePanel, #joinSpace, #startSpace, #rail, #workspace",
+            ".flowDialog, #spacePanel, #joinSpace, #startSpace, #rail, #workspace",
           ) ||
           (document.body.classList.contains("inSpace") &&
             document.body.dataset.view !== "canvas") ||
@@ -3324,6 +3608,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         return (
           (c.ai ? "AI · " : "") +
           c.kind +
+          (c.kind === "Action" ? " · " + PiperFlow.status(c.result) : "") +
           (c.source === "Context" ? " · Context" : "") +
           (c.edited ? " · edited" : "")
         );
@@ -3853,6 +4138,13 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       $("edit").onclick = () => {
         if (current() && draft.value.trim()) {
           snapshot();
+          if (
+            current().text !== draft.value.trim() ||
+            $("kind").value !== current().kind
+          ) {
+            delete current().result;
+            delete current().proof;
+          }
           Object.assign(current(), {
             kind: $("kind").value,
             text: draft.value.trim(),
@@ -3891,9 +4183,9 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           y: Math.round(point.y - H / 2),
         });
       });
-      $("save").onclick = () => {
+      function saveBoard(data) {
         const url = URL.createObjectURL(
-          new Blob([JSON.stringify(board, null, 2)], {
+          new Blob([JSON.stringify(data, null, 2)], {
             type: "application/json",
           }),
         );
@@ -3901,7 +4193,8 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         dirty = false;
         announce("Editable canvas exported.");
-      };
+      }
+      $("save").onclick = () => saveBoard(board);
       $("png").onclick = () => {
         finishArrival();
         const b = bounds(),
@@ -3933,7 +4226,19 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           )
             throw Error();
           const cards = obj.cards.map(
-            ({ id, parent, x, y, kind, text, ai, source, edited }) => {
+            ({
+              id,
+              parent,
+              x,
+              y,
+              kind,
+              text,
+              ai,
+              source,
+              edited,
+              result,
+              proof,
+            }) => {
               if (
                 typeof id !== "string" ||
                 !id ||
@@ -3962,6 +4267,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
                 ai,
                 source,
                 edited: !!edited,
+                ...PiperFlow.readCheck(kind, result, proof),
               };
             },
           );
@@ -4007,6 +4313,269 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       const initialKind = new URLSearchParams(location.search).get("card");
       if (!board.cards.length && Object.hasOwn(colors, initialKind))
         openNote(initialKind);
+      "use strict";
+const PiperFlow = (() => {
+  const groups = ["Verified", "Failed", "Untested"];
+  function element(tag, text, name) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (name) node.className = name;
+    return node;
+  }
+  function download(text, filename) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([text], {
+        type: filename.endsWith(".json") ? "application/json" : "text/markdown",
+      }),
+    );
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+  function dialog(title) {
+    const panel = element("dialog", "", "flowDialog");
+    panel.setAttribute("aria-label", title);
+    const bar = element("div", "", "flowBar");
+    const close = element("button", "Close");
+    close.type = "button";
+    close.onclick = () => panel.close();
+    bar.append(element("h2", title), close);
+    panel.append(bar);
+    document.body.append(panel);
+    panel.addEventListener("close", () => panel.remove(), { once: true });
+    return panel;
+  }
+  function think(context, label, accept) {
+    const panel = dialog("Think Aloud");
+    const notes = element("textarea", "");
+    notes.id = "privateNotes";
+    notes.setAttribute("aria-label", "Private notes");
+    notes.placeholder = "Talk through the failure in your own words…";
+    notes.autocomplete = "off";
+    notes.spellcheck = false;
+    const handoff = element("textarea", "");
+    handoff.id = "handoffQuestion";
+    handoff.maxLength = 750;
+    handoff.setAttribute("aria-label", "Question to carry forward");
+    handoff.placeholder = "Write just the question you want to carry forward.";
+    const send = element("button", label, "flowPrimary");
+    send.disabled = true;
+    handoff.oninput = () => (send.disabled = !handoff.value.trim());
+    send.onclick = () => {
+      if (!handoff.value.trim()) return;
+      const question = handoff.value.trim();
+      panel.close();
+      accept(question);
+    };
+    panel.addEventListener("close", () => {
+      notes.value = "";
+      handoff.value = "";
+    });
+    panel.append(
+      element("p", context),
+      element("strong", "Private scratchpad"),
+      notes,
+      element(
+        "p",
+        "Only in this dialog. Closing clears these notes. Nothing goes to Piper, the journal or the team.",
+      ),
+      element("strong", "Separate handoff"),
+      handoff,
+      send,
+    );
+    panel.showModal();
+    notes.focus();
+  }
+  function status(result) {
+    return result === "pass"
+      ? "Verified"
+      : result === "fail"
+        ? "Failed"
+        : "Untested";
+  }
+  function actionRows(cards) {
+    return cards
+      .filter((c) => c.kind === "Action")
+      .map((c) => {
+        const parent = cards.find((p) => p.id === c.parent);
+        return {
+          status: status(c.result),
+          text:
+            (c.ai ? "AI suggestion · " : "") +
+            c.text +
+            (c.proof ? " — " + c.proof : "") +
+            (parent ? " · For " + parent.text : ""),
+        };
+      });
+  }
+  function summary(title, decisions, questions, checks, scope) {
+    const data = { title, decisions, questions, scope };
+    for (const key of groups)
+      data[key] = [
+        ...new Set(checks.filter((c) => c.status === key).map((c) => c.text)),
+      ];
+    const latest = decisions.at(-1);
+    const blockers = [...data.Failed, ...data.Untested, ...questions];
+    data.headline = latest || title;
+    data.next =
+      blockers[0] || "Confirm rollout and sign-off with the feature owner.";
+    data.conclusion = data.Failed.length
+      ? "Resolve failed checks before rollout."
+      : blockers.length
+        ? "Validation is still open."
+        : data.Verified.length
+          ? "Recorded checks passed. Confirm the release scope."
+          : "No verification has been recorded.";
+    return data;
+  }
+  function markdown(d, brief = false) {
+    const clean = (value) =>
+      String(value)
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/[\\`*_{}[\]()<>~|#!&]/g, "\\$&");
+    const list = (title, items) =>
+      "## " +
+      title +
+      "\n\n" +
+      (items.length
+        ? items.map((s) => "- " + clean(s)).join("\n")
+        : "None recorded.");
+    const blocks = [
+      "# " +
+        (brief ? "Leadership brief · " : "Feature review · ") +
+        clean(d.title),
+      clean(d.scope),
+      clean(d.conclusion),
+    ];
+    if (brief)
+      blocks.push(
+        "## Decision\n\n" + clean(d.headline),
+        "## Next step\n\n" + clean(d.next),
+      );
+    else blocks.push(list("Decisions", d.decisions));
+    for (const key of groups) {
+      const items = d[key];
+      blocks.push(
+        list(
+          key + (brief ? " (" + items.length + ")" : ""),
+          brief ? items.slice(0, 2) : items,
+        ),
+      );
+    }
+    blocks.push(
+      list("Open questions", brief ? d.questions.slice(0, 2) : d.questions),
+    );
+    if (brief)
+      blocks.push(
+        "Selected highlights only. See the feature review for the full record.",
+      );
+    return blocks.join("\n\n") + "\n";
+  }
+  function overview(data) {
+    const root = element("section", "", "flowSummary");
+    root.setAttribute("aria-label", "Feature evidence");
+    const counts = element("div", "", "flowCounts");
+    for (const group of groups) {
+      const cell = element("div", "", group.toLowerCase());
+      cell.append(
+        element("strong", data[group].length),
+        element("span", group),
+      );
+      counts.append(cell);
+    }
+    root.append(counts, element("p", data.scope));
+    const details = element("details", "");
+    details.append(element("summary", "Inspect checks and open questions"));
+    for (const [label, rows] of [
+      ...groups.map((k) => [k, data[k]]),
+      ["Open questions", data.questions],
+    ]) {
+      if (!rows.length) continue;
+      const list = element("ul", "");
+      for (const text of rows) list.append(element("li", text));
+      details.append(element("strong", label), list);
+    }
+    root.append(details);
+    const brief = element("button", "Leadership brief");
+    const pr = element("button", "Review for PR");
+    for (const btn of [pr, brief])
+      btn.onclick = () => {
+        const popup = dialog(btn.textContent);
+        const text = markdown(data, btn === brief);
+        const save = element("button", "Download Markdown ↓", "flowPrimary");
+        save.onclick = () =>
+          download(
+            text,
+            btn === brief ? "leadership-brief.md" : "feature-review.md",
+          );
+        popup.append(
+          element(
+            "p",
+            "Local draft · Check the evidence and remove sensitive details before sharing.",
+          ),
+          element("pre", text),
+          save,
+        );
+        popup.showModal();
+      };
+    const bar = element("div", "", "flowBar");
+    bar.append(pr, brief);
+    root.append(bar);
+    return root;
+  }
+  function retryProbe() {
+    function run(retry) {
+      let saved = { version: 8, title: "Maya’s title" };
+      const attempts = [];
+      function patch(version) {
+        const rejected = version !== saved.version;
+        if (!rejected) saved = { version: version + 1, title: "My draft" };
+        attempts.push("If-Match " + version + " → " + (rejected ? 412 : 200));
+      }
+      patch(7);
+      patch(retry ? saved.version : 7);
+      return (
+        attempts.join(" · ") +
+        " · " +
+        (saved.version === 8
+          ? "Title preserved"
+          : "Teammate’s title overwritten")
+      );
+    }
+    return [
+      "Repeat the same request · " + run(false),
+      "Silently adopt the new version · " + run(true),
+    ];
+  }
+  function readCheck(kind, result, proof) {
+    if (result === undefined && proof === undefined) return {};
+    if (
+      kind !== "Action" ||
+      !["pass", "fail"].includes(result) ||
+      typeof proof !== "string" ||
+      !proof.trim() ||
+      proof.length > 350
+    )
+      throw Error("Invalid check");
+    return { result, proof };
+  }
+  return {
+    readCheck,
+    element,
+    dialog,
+    download,
+    think,
+    status,
+    actionRows,
+    summary,
+    markdown,
+    overview,
+    retryProbe,
+  };
+})();
+
       (() => {
   const demo =
     !config.space &&
@@ -4178,7 +4747,27 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         select(card.id);
         fit();
       };
-      return link;
+      const block = el("div", "", "artifactItem");
+      block.append(link);
+      if (["Decision", "Action"].includes(card.kind)) {
+        const tool = el(
+          "button",
+          card.kind === "Decision"
+            ? "+ Follow-up action"
+            : PiperFlow.status(card.result) + " · Record check",
+          "cardTool",
+        );
+        tool.onclick = () =>
+          editAction(
+            card.kind === "Action" ? card : null,
+            card.kind === "Decision"
+              ? card
+              : board.cards.find((c) => c.id === card.parent),
+          );
+        block.append(tool);
+      }
+      if (card.proof) block.append(el("p", card.proof));
+      return block;
     });
     $("artifacts").replaceChildren(
       ...(cards.length
@@ -4190,11 +4779,12 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
             ),
           ]),
     );
+    updateReport();
     $("downloadNotes").disabled = !cards.length;
   }
   $("downloadNotes").onclick = () => {
     const note = [
-      "# " + board.title,
+      PiperFlow.markdown(report()),
       ...board.cards.map(
         (c) =>
           "## " +
@@ -4212,10 +4802,225 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
     saveURL(url, "feature-notes.md");
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
+  const observations = new Map();
+  const copies = [];
+  function think(context) {
+    PiperFlow.think(context, "Draft in chat", (question) => {
+      say.value += (say.value ? "\n" : "") + question;
+      if (panel.hidden) toggle(true);
+      say.focus();
+      status("Unsent · Review your question before sending.");
+    });
+  }
+  $("quiet").onclick = () => think(board.title + " · #" + channel);
+  function previewChecks() {
+    const checks = [];
+    if (demo) {
+      for (const [id, text] of [
+        ["save", "Save a current draft"],
+        ["guard", "Reject an older version and keep the draft"],
+        ["retry", "Try a silent retry with the latest version"],
+      ])
+        checks.push(observations.get(id) || { status: "Untested", text });
+      checks.push({
+        status: "Untested",
+        text: "Real clients, persistence and concurrent writes",
+      });
+    }
+    return checks;
+  }
+  function report() {
+    const checks = [...PiperFlow.actionRows(board.cards), ...previewChecks()];
+    const cards = (kind) =>
+      board.cards
+        .filter((c) => c.kind === kind)
+        .map((c) => (c.ai ? "AI suggestion · " : "") + c.text);
+    return PiperFlow.summary(
+      board.title,
+      cards("Decision"),
+      cards("Question"),
+      checks,
+      demo
+        ? "Simulation only · Save feature includes these checks and shared cards."
+        : "Shared actions are participant reports. Confirm evidence before publishing.",
+    );
+  }
+  function updateReport() {
+    $("featureReport").replaceChildren(PiperFlow.overview(report()));
+  }
+  function observe(id, status, text) {
+    observations.set(id, { status, text });
+    updateReport();
+  }
+  function appendPin(kind, text, ai = false, parent = null) {
+    if (!editor.hidden) {
+      status("Finish your open card first.");
+      return;
+    }
+    select(parent);
+    const count = board.cards.length;
+    add(kind, text, ai);
+    return board.cards.length > count ? board.cards.at(-1) : null;
+  }
+  function editAction(card, parent) {
+    const popup = PiperFlow.dialog(card ? "Record check" : "+ Action");
+    const action = el("textarea", "");
+    action.placeholder = "What must be verified? Include the owner if known.";
+    action.maxLength = 850;
+    action.setAttribute("aria-label", "Action");
+    action.value = card?.text || "";
+    const outcome = el("select", "");
+    outcome.setAttribute("aria-label", "Result");
+    for (const [name, id] of [
+      ["Untested", ""],
+      ["Verified", "pass"],
+      ["Failed", "fail"],
+    ])
+      outcome.add(new Option(name, id));
+    outcome.value = card?.result || "";
+    const proof = el("textarea", "");
+    proof.maxLength = 350;
+    proof.value = card?.proof || "";
+    proof.placeholder = "Test, observation or evidence link";
+    proof.setAttribute("aria-label", "Evidence");
+    const save = el("button", "Save shared action", "flowPrimary");
+    const error = el("p", "");
+    error.setAttribute("role", "alert");
+    function change() {
+      proof.hidden = !outcome.value;
+      save.disabled =
+        !action.value.trim() || (!!outcome.value && !proof.value.trim());
+    }
+    change();
+    action.oninput = proof.oninput = outcome.onchange = change;
+    const before = JSON.stringify(card);
+    save.onclick = () => {
+      if (!editor.hidden) {
+        error.textContent = "Finish your open canvas card first.";
+        return;
+      }
+      if (
+        (card &&
+          JSON.stringify(board.cards.find((c) => c.id === card.id)) !==
+            before) ||
+        (parent && !board.cards.some((c) => c.id === parent.id))
+      ) {
+        error.textContent =
+          "The card changed. Reopen it to review the latest version.";
+        return;
+      }
+      if (card) {
+        snapshot();
+        const current = board.cards.find((c) => c.id === card.id);
+        current.text = action.value.trim();
+        current.edited = true;
+        delete current.result;
+        delete current.proof;
+        if (outcome.value)
+          Object.assign(current, {
+            result: outcome.value,
+            proof: proof.value.trim(),
+          });
+        draw();
+      } else {
+        const added = appendPin("Action", action.value, false, parent?.id);
+        if (!added) {
+          error.textContent = "Canvas full. Save or remove a card first.";
+          return;
+        }
+        if (outcome.value)
+          Object.assign(added, {
+            result: outcome.value,
+            proof: proof.value.trim(),
+          });
+        draw();
+      }
+      popup.close();
+    };
+    popup.append(
+      el(
+        "p",
+        parent
+          ? "For “" + parent.text + "”"
+          : "Visible on the shared canvas. Verified and failed checks require evidence.",
+      ),
+      action,
+      outcome,
+      proof,
+      error,
+      save,
+    );
+    popup.showModal();
+    action.focus();
+  }
+  $("addCheck").onclick = () => editAction();
+  $("saveFeature").onclick = () => {
+    const checks = previewChecks();
+    if (board.cards.length + checks.length > 100) {
+      alert(
+        "Make room for four preview checks or use Save on the canvas to export just your cards.",
+      );
+      return;
+    }
+    const top = Math.min(
+      49000,
+      Math.max(0, ...board.cards.map((c) => c.y)) + 210,
+    );
+    const cards = checks.map(({ text, status }, i) => ({
+      id: uid(),
+      parent: null,
+      kind: "Action",
+      ai: false,
+      source: "Context",
+      text: "Simulation only · " + text,
+      x: 295 * (i % 2),
+      y: top + 210 * Math.floor(i / 2),
+      ...(status === "Untested"
+        ? {}
+        : {
+            result: status === "Verified" ? "pass" : "fail",
+            proof: "Scripted preview in Space",
+          }),
+    }));
+    saveBoard({ ...board, cards: [...board.cards, ...cards] });
+  };
+  $("reviewResults").onclick = () => openView("files");
+  $("probeRetry").onclick = () => {
+    const results = PiperFlow.retryProbe();
+    const ask = el("button", "Think aloud");
+    ask.onclick = () => think(results[1]);
+    $("probeResult").replaceChildren(
+      el("strong", "Isolated example · No live writes"),
+      ...results.map((s) => el("p", s)),
+      ask,
+    );
+    observe("retry", "Failed", results[1] + " (simulated unsafe client)");
+  };
+  function preserveDraft(user, field, current) {
+    const copy = { user, text: field.value, current };
+    if (
+      copies.some(
+        (c) => c.user === user && c.text === copy.text && c.current === current,
+      )
+    )
+      return;
+    copies.push(copy);
+    $("copies").hidden = false;
+    const row = el("div", "", "flowBar");
+    const download = el("button", "Download copy");
+    download.onclick = () => PiperFlow.download(copy.text, "draft.txt");
+    row.append(
+      el("span", user + " · v" + current + " · " + copy.text),
+      download,
+    );
+    $("copyList").prepend(row);
+  }
   function resetDemo() {
     let version = 7;
     const log = $("requestLog"),
       tabs = document.querySelector(".tabsDemo");
+    observations.clear();
+    $("probeResult").replaceChildren();
     log.replaceChildren();
     tabs.replaceChildren();
     $("serverTitle").textContent = "Launch plan";
@@ -4228,39 +5033,80 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       if (log.childElementCount > 5) log.lastChild.remove();
     }
     ["Maya", "Leo"].forEach((user, i) => {
-      let current = version;
+      let current = version,
+        compared;
       const form = el("form", ""),
         field = el("input", ""),
         label = el("label", user + "’s tab"),
         send = el("button", "Save"),
-        info = el("small", "Draft · v7");
+        info = el("small", "Draft · v7"),
+        comparison = el("div", "", "compareBox");
+      comparison.hidden = true;
       field.id = "draftTab" + i;
       label.htmlFor = field.id;
       field.required = true;
       field.maxLength = 60;
       field.value = i ? "Launch checklist" : "Launch plan — Q4";
-      form.append(label, info, field, send);
+      form.append(label, info, field, send, comparison);
+      function compare() {
+        compared = version;
+        comparison.hidden = false;
+        const keep = el("button", "Keep a copy");
+        keep.type = "button";
+        keep.onclick = () => {
+          preserveDraft(user, field, current);
+          info.textContent = "Private copy kept";
+        };
+        comparison.replaceChildren(
+          el("strong", "Saved · v" + version),
+          el("span", $("serverTitle").textContent),
+          el("strong", "Your draft · v" + current),
+          el("span", field.value),
+          el(
+            "p",
+            "Use latest keeps a private copy in this tab before replacing your draft. This demo has both titles. A 412 alone gives only the version.",
+          ),
+          keep,
+        );
+        send.textContent = "Use latest";
+      }
+      field.oninput = () => {
+        if (!comparison.hidden)
+          comparison.querySelectorAll("span")[1].textContent = field.value;
+        else if (current === version) info.textContent = "Draft · v" + current;
+      };
       form.onsubmit = (e) => {
         e.preventDefault();
+        if (!comparison.hidden) {
+          if (compared !== version) {
+            compare();
+            info.textContent = "Changed again · compare v" + version;
+            return;
+          }
+          preserveDraft(user, field, current);
+          field.value = $("serverTitle").textContent;
+          current = version;
+          info.textContent = "Copy kept · loaded v" + version;
+          comparison.hidden = true;
+          comparison.replaceChildren();
+          send.textContent = "Save";
+          form.dataset.state = "";
+          return;
+        }
+        if (form.dataset.state === "conflict") {
+          compare();
+          return;
+        }
         if (current !== version) {
           info.textContent = "Conflict · draft kept";
           form.dataset.state = "conflict";
           record("412  Stale version", "conflict");
+          observe(
+            "guard",
+            "Verified",
+            "Simulated stale save · 412, draft retained at v" + current,
+          );
           send.textContent = "Compare";
-          send.type = "button";
-          send.onclick = () => {
-            info.textContent = "Compare with server below";
-            send.textContent = "Use latest";
-            send.onclick = () => {
-              field.value = $("serverTitle").textContent;
-              current = version;
-              info.textContent = "Loaded v" + version;
-              send.textContent = "Save";
-              send.onclick = null;
-              form.dataset.state = "";
-              setTimeout(() => (send.type = "submit"), 0);
-            };
-          };
           return;
         }
         current = ++version;
@@ -4269,16 +5115,29 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         info.textContent = "Saved · v" + version;
         form.dataset.state = "success";
         record("200  Saved v" + version, "success");
+        observe(
+          "save",
+          "Verified",
+          "Simulated current save · 200, version " + version,
+        );
       };
       tabs.append(form);
     });
     log.append(el("p", "Save a draft to see the response."));
+    updateReport();
   }
   $("simulation").hidden = !demo;
   $("appHost").hidden = demo;
   if (demo) {
     resetDemo();
-    $("restart").onclick = resetDemo;
+    $("restart").onclick = () => {
+      if (
+        confirm(
+          "Reset both tabs and test results? Download any drafts you need first. Private copies stay in this tab.",
+        )
+      )
+        resetDemo();
+    };
   } else {
     $("runLabel").textContent = "Local preview";
     $("restart").textContent = "Disconnect";
@@ -4426,9 +5285,19 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       pinIcon.setAttribute("aria-hidden", "true");
       pinIcon.innerHTML =
         '<path d="M14 3l7 7-3 1-4 4-1 5-9-9 5-1 4-4zM8 16l-6 6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"/>';
+      const pinKind = el("select", "", "pinKind");
+      pinKind.ariaLabel = "Pin as";
+      const choice = ai ? "Idea" : "Comment";
+      pinKind.add(new Option("Pin as…", choice));
+      for (const kind of ["Decision", "Question", "Action", "Comment", "Idea"])
+        pinKind.add(new Option(kind, kind));
+      pinKind.hidden = row.text.length > 850;
       const linked = () =>
         board.cards.find((c) => c.id === pinned.get(String(row.id)));
-      if (linked()) pin.textContent = "View on canvas";
+      if (linked()) {
+        pin.textContent = "View on canvas";
+        pinKind.hidden = true;
+      }
       pin.dataset.messageId = row.id;
       pin.prepend(pinIcon);
       pin.onclick = () => {
@@ -4445,7 +5314,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           return;
         }
         if (row.text.length > 850) {
-          openNote("Comment");
+          openNote(pinKind.value);
           draft.value = row.text.slice(0, 850);
           aiDraft = ai;
           $("draftMark").textContent = ai ? "✦ AI" : "";
@@ -4453,13 +5322,14 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           return;
         }
         const count = board.cards.length;
-        add(ai ? "Idea" : "Comment", row.text, ai);
+        appendPin(pinKind.value, row.text, ai);
         if (board.cards.length > count) {
           pinned.set(String(row.id), board.cards.at(-1).id);
           pin.replaceChildren(pinIcon, "View on canvas");
+          pinKind.hidden = true;
         }
       };
-      body.append(pin);
+      body.append(pin, pinKind);
       item.append(body);
       content.push(item);
     }
@@ -4470,6 +5340,8 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
   onCanvasDraw = () => {
     for (const action of thread.querySelectorAll("button[data-message-id]")) {
       const id = pinned.get(action.dataset.messageId);
+      if (id && action.nextElementSibling)
+        action.nextElementSibling.hidden = board.cards.some((c) => c.id === id);
       if (id)
         action.lastChild.textContent = board.cards.some((c) => c.id === id)
           ? "View on canvas"
