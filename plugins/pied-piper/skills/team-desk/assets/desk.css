@@ -421,3 +421,107 @@ button.primary:hover {
     min-width: 50%;
   }
 }
+.journey {
+  background:
+    radial-gradient(ellipse at 100% 0%, #095762, transparent 60%), #102749;
+}
+.journey div {
+  flex: 1;
+  min-width: min(320px, 100%);
+}
+.chapters {
+  margin: 18px 0 0;
+}
+.chapters .chosen {
+  color: var(--forest);
+  background: var(--active);
+  border-color: var(--forest);
+}
+.mapArea {
+  margin-top: 18px;
+  padding: 24px 12px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  text-align: center;
+  background:
+    radial-gradient(var(--grid) 1px, transparent 1px) 0 0/17px 17px,
+    var(--base);
+}
+.mapTrail {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  color: var(--forest);
+}
+.impactNode {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  min-width: 0;
+  max-width: 100%;
+  width: 190px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  box-shadow: var(--depth);
+  padding: 14px;
+}
+.impactNode span {
+  color: var(--forest);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 1.6px;
+}
+.impactNode.selected {
+  box-shadow: 0 0 0 4px var(--halo);
+  border-color: var(--forest);
+  background: var(--active);
+}
+.forks {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 32px;
+}
+.forks:before {
+  content: "";
+  width: 1px;
+  height: 17px;
+  position: absolute;
+  top: 0;
+  background: var(--forest);
+}
+.forks .impactNode {
+  position: relative;
+}
+.forks .impactNode:before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  height: 15px;
+  width: 1px;
+  left: 50%;
+  background: var(--forest);
+}
+.forks:after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  width: min(204px, 55%);
+  border-top: 1px solid var(--forest);
+}
+#replayCursor {
+  width: 100%;
+  accent-color: var(--forest);
+}
+@media (max-width: 620px) {
+  .forks {
+    flex-direction: column;
+    align-items: center;
+  }
+  .forks:after {
+    display: none;
+  }
+}
+.forks:has(> :only-child):after {display:none}

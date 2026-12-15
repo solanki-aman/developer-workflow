@@ -45,6 +45,8 @@ The [lockfile](lab/package-lock.json) pins the optional tools. Generated pages i
 
 ## Start a space
 
+**Linked mode.** Add `--feature CAN-203` to a hosted canvas to restore its cards and sync with Team Desk on the host. Share only with people allowed to see this feature. The host retains card edits and editor names locally. Without a feature ID the space is temporary. [Feature memory and privacy](journey.md)
+
 A Space combines three discussion channels with one shared canvas. Use **Start a space** on a solo canvas for a prompt to give the installed plugin. It never uploads your open work. Save a JSON copy if you want to bring those cards. [Preview a scripted example](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo).
 
 Run setup as above. From the repository root, launch a new space in a terminal you can leave running.

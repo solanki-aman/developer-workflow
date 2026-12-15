@@ -4,6 +4,7 @@ const esc = (x) =>
   String(x ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const pages = [
   "Brief",
+  "Resume",
   "Arena",
   "Diff",
   "Review",
@@ -16,6 +17,9 @@ const pages = [
 ];
 const token = location.hash.slice(1);
 const titles = {
+  incident: "Link a production incident",
+  lesson: "Record a regression fix",
+  rejected: "Reject an alternative",
   miss: "Report a miss",
   proposal: "Propose a rule",
   verdict: "Review proposal",
@@ -37,6 +41,9 @@ const titles = {
   say: "Send a human message to the room",
 };
 const fields = {
+  incident: ["text", "evidence"],
+  lesson: ["text", "evidence"],
+  rejected: ["text", "reason"],
   miss: ["text", "topic", "evidence"],
   proposal: ["text", "reason"],
   verdict: ["outcome", "reason"],
@@ -281,7 +288,19 @@ function brief() {
     '<div class="grid"><div>' +
     box(
       "Needs you",
-      reviewNudge() + collisions() + list || empty("No open requests."),
+      row(
+        badge("Resume"),
+        esc(
+          state.story.updates.length +
+            " updates · " +
+            state.story.changed.length +
+            " changed checkouts",
+        ),
+        button("Catch me up", "Resume"),
+      ) +
+        reviewNudge() +
+        collisions() +
+        list || empty("No open requests."),
       button("Ask a question", "question"),
     ) +
     (state.inbox.some((e) => !state.mine.includes(e.id))
@@ -580,6 +599,7 @@ function render() {
     .join("");
   $("content").innerHTML = {
     Brief: brief,
+    Resume: catchUp,
     Review: reviewLab,
     Playground: playground,
     Coach: coach,
@@ -591,6 +611,7 @@ function render() {
     Ship: shipping,
   }[page]();
   mountRelease();
+  mountJourney();
   if ($("filter")) {
     $("filter").oninput = () => {
       for (let el of document.querySelectorAll("#history .row"))
@@ -660,7 +681,16 @@ function palette(addOnly = false) {
   let commands = Object.keys(fields)
     .filter(
       (k) =>
-        !["answer", "choose", "trial", "note", "say", "verdict"].includes(k),
+        ![
+          "incident",
+          "lesson",
+          "answer",
+          "choose",
+          "trial",
+          "note",
+          "say",
+          "verdict",
+        ].includes(k),
     )
     .map((k) => [titles[k], k, k === "fork" ? active()[0].id : ""]);
   if (!addOnly)
@@ -691,7 +721,7 @@ function palette(addOnly = false) {
   };
 }
 function edit(kind, id) {
-  const parent = find(id);
+  const parent = find(id) || state.story.events.find((e) => e.id === id);
   let prefix = parent
     ? "<p>" + esc(parent.feature) + " · " + esc(parent.text) + "</p>"
     : "";
@@ -792,6 +822,19 @@ document.addEventListener("click", (e) => {
     $("modal").close();
     go(act);
   } else if (fields[act]) edit(act, id);
+  else if (
+    [
+      "chapter",
+      "latestEvent",
+      "focusPath",
+      "practiceResult",
+      "shareCard",
+      "ponder",
+      "redTeam",
+      "challengePath",
+    ].includes(act)
+  )
+    journeyAction(act, id).catch((e) => ($("error").textContent = e.message));
   else customAction(act, id);
 });
 $("cancel").onclick = () => $("modal").close();

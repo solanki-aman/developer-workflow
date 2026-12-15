@@ -118,7 +118,7 @@ const tour = {
     [
       "Shared canvas",
       "Keep the decision next to the discussion.",
-      "Pin decisions, questions and actions from chat. Teammates can preview their local apps and attach test evidence to the same decision. Save the feature once to take it into Team Desk. Everyone in a Space can read all channels.",
+      "Pin decisions, questions and actions from chat. Teammates can preview their local apps and attach test evidence to the same decision. Link a feature ID to sync cards and evidence with the host’s Team Desk. Everyone in a Space can read all channels.",
       "Help me host a Pied Piper Space for a teammate. Explain how to share the private link, pin a reply, open a local preview and save our decisions before stopping.",
       "space-canvas.webp",
       "Channel, conversation and shared canvas shown side by side",
@@ -145,6 +145,16 @@ const tour = {
       "Read how coaching works",
       desk + "coaching.md",
     ],
+    [
+      "Resume",
+      "What changed while you were away?",
+      "Pick up a checkpoint, see which checkouts changed and read the decisions your teammates pinned. Rewind the timeline to see which alternatives the team rejected and why.",
+      "Use Pied Piper to resume my last feature. Show changes since my last visit, tell me which evidence is missing, and ask one question before we continue.",
+      "resume.webp",
+      "Team Desk showing the latest decisions and the next check",
+      "Try Resume",
+      repo + "#resume-a-feature",
+    ],
   ],
   review: [
     [
@@ -156,6 +166,16 @@ const tour = {
       null,
       "See the review evidence",
       "review-context.png",
+    ],
+    [
+      "Impact explorer",
+      "Trace a change from API to screen.",
+      "Select a changed file, follow its mapped consumers and check which repositories are missing. Ask your coding agent to challenge the path from architecture, performance, reliability and UX perspectives.",
+      "Open the Pied Piper Team Desk demo. Under Resume, show Impact. Trace the changed save handler through the editor and dashboard, then challenge the weakest assumption from four perspectives.",
+      "impact.webp",
+      "Team Desk showing a save handler connected to two downstream consumers and missing runtime evidence",
+      "Explore the workflow",
+      repo + "#resume-a-feature",
     ],
     [
       "Contract checks",
@@ -212,7 +232,7 @@ const tour = {
     [
       "Pull request",
       "Show reviewers where to start.",
-      "Open Ship in Team Desk. Bring in your saved Space and see verified, failed and untested behavior together. Download the PR draft, then add screenshots, sanitized API examples and the sequence diagram.",
+      "Open Ship in Team Desk. Review your linked Space and see verified, failed and untested behavior together. Download the PR draft, then add screenshots, sanitized API examples and the sequence diagram.",
       "Use Pied Piper to draft a private PR. Include a reading order across repos, a sequence diagram, sanitized HTTP examples, screenshots where available, test evidence and remaining risks. Do not publish.",
       "prExample",
       null,
@@ -248,6 +268,16 @@ const tour = {
       null,
       "See the slide requirements",
       skills + "prepare-pr/assets/showcase.md#executive-slide",
+    ],
+    [
+      "After release",
+      "Connect a regression to the decision.",
+      "Link an incident to the original decision or test. Keep the failure visible until a regression check has evidence. The next developer can see how the team reached the fix.",
+      "Use Pied Piper to find the decision behind this regression. Help me record a sanitized incident reference and identify the smallest regression test. Leave it open until we have proof.",
+      "timeline.webp",
+      "Timeline showing earlier decisions and checks",
+      "Read the incident workflow",
+      desk + "journey.md",
     ],
   ],
 };

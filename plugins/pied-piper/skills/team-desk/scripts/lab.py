@@ -282,8 +282,24 @@ def build(args):
             require(saved["version"] == 1 and isinstance(saved["title"], str), "Expected a saved canvas")
             data["title"] = saved["title"][:160]
             data["saved"] = saved["cards"]
+        if args.feature is not None:
+            require(args.space and re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}",args.feature), "Use --space with a feature ID")
+            os.umask(0o077)
+            args.home.mkdir(mode=0o700,parents=True,exist_ok=True)
+            desk = runpy.run_path(str(ROOT / "scripts/desk.py"))
+            journal = desk["Journal"](args.home / "desk.sqlite")
+            prior, _ = desk["memory"]["read_board"](journal.path,args.feature)
+            if prior:
+                require(not (args.from_canvas or args.handoff or args.room), "Feature already has a canvas. Reopen without a seed.")
+                data["title"] = prior["title"]
+            feature = next((e for e in journal.events() if e["feature"]==args.feature and e["kind"]=="feature"),None)
+            if not feature:
+                journal.add(dict(kind="feature",feature=args.feature,text=data["title"]), "Space")
+            elif not prior and data["title"]=="Untitled brainstorm":
+                data["title"]=args.feature
+            data["feature"]=args.feature
         if args.space:
-            require(not args.out and not args.audit, "Spaces run in memory. Omit --out and --audit.")
+            require(not args.out and not args.audit, "For Spaces, omit --out and --audit.")
             require(not (args.claude and args.model), "Choose one model")
             data["space"] = "Claude" if args.claude else ("Ollama" if args.model else "People only")
         else:
@@ -348,6 +364,7 @@ def main():
             p.add_argument("--home", type=Path, default=Path.home() / ".pied-piper")
         if action == "canvas":
             p.add_argument("--from-canvas", type=Path, help="Start a space from saved canvas JSON")
+            p.add_argument("--feature", help="Sync this Space with a local Team Desk feature ID")
             p.add_argument("--space", action="store_true", help="Host an invite-only shared canvas")
             p.add_argument("--claude", action="store_true", help="Let everyone invoke Claude Code in bare print mode")
             p.add_argument("--origin", help="Private HTTPS reverse proxy origin")

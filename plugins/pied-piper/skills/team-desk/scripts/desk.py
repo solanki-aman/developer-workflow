@@ -21,7 +21,12 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 review = runpy.run_path(str(Path(__file__).with_name("review.py")))
+memory = runpy.run_path(str(Path(__file__).with_name("memory.py")))
 FIELDS = {
+    "rejected": "text reason",
+    "incident": "text ref evidence",
+    "lesson": "text ref evidence",
+    "practice": "topic status",
     "rating": "key text topic outcome reason",
     "miss": "text topic evidence",
     "proposal": "text reason",
@@ -45,6 +50,7 @@ FIELDS = {
     "usage": "tokens cost used window",
 }
 REPLAY = {
+    "rejected", "incident", "lesson",
     "decision",
     "choose",
     "question",
@@ -166,6 +172,8 @@ class Journal:
             if "ref" in data:
                 target = next((r for r in rows if r["id"] == data["ref"]), None)
                 allowed = {
+                    "incident": ["decision","choose","check"],
+                    "lesson": ["incident"],
                     "fork": ["feature", "decision", "question", "review", "fork"],
                     "answer": ["question", "review"],
                     "verdict": ["proposal"],
@@ -173,9 +181,13 @@ class Journal:
                     "note": ["fork"],
                     "choose": ["trial"],
                 }[kind]
+                if not target and kind == "incident":
+                    _, history = memory["read_board"](self.path, data["feature"], True)
+                    target = next((x for x in history if x["id"] == data["ref"] and x["cardKind"] in ("Action","Decision")), None)
+                    allowed.append("card")
                 if not target or target["kind"] not in allowed:
                     raise ValueError("Invalid parent for this feature")
-                if kind in ("answer", "verdict") and any(
+                if kind in ("answer", "verdict", "lesson") and any(
                     r["kind"] == kind and r["ref"] == target["id"] for r in rows
                 ):
                     raise ValueError("Already answered. Refresh the desk.")
@@ -485,6 +497,8 @@ class Workspace:
         self.locations, self.gateway, self.demo = repos, gateway, demo
         self.profile = ASSETS / "sample.json" if demo else profile
         self.board = self.contract = None
+        self.previous = memory["lookup"](journal.path,feature,user,"baseline")
+        self.visited = False
         self.last_change = None
         self.report = None
         self.pending = None
@@ -545,6 +559,10 @@ class Workspace:
                 ).start()
             report = self.report
         rows = self.journal.events()
+        board, history = memory["read_board"](self.journal.path,self.feature,True)
+        release = release_context(self.feature, rows, report, self.board or board, self.contract)
+        feedback = review["feedback"](rows,self.user)
+        story = memory["context"](self.feature,self.user,rows,history,release,report,repos,feedback,self.previous)
         peer = self.gateway.snapshot()
         return dict(
             user=self.user,
@@ -554,10 +572,17 @@ class Workspace:
             peer=peer,
             demo=self.demo,
             report=report,
-            release=release_context(self.feature, rows, report, self.board, self.contract),
-            feedback=review["feedback"](rows, self.user),
+            release=release, feedback=feedback, story=story, linked=board if not self.board else None,
             **analyze(rows, self.user, self.feature, repos, peer),
         )
+
+
+def mark_visit(workspace,state):
+    memory["remember"](workspace.journal.path,workspace.feature,workspace.user,"baseline",
+                       dict(at=memory["now"](),repos=state["story"]["fingerprints"]))
+    if not workspace.demo:
+        memory["remember"](workspace.journal.path,"",workspace.user,"recent",workspace.feature)
+    workspace.visited = True
 
 
 def server(workspace):
@@ -598,6 +623,7 @@ def server(workspace):
                 "/flow.js": ("flow.js", "text/javascript"),
                 "/flow.css": ("flow.css", "text/css"),
                 "/review.js": ("review.js", "text/javascript"),
+                "/journey.js": ("journey.js", "text/javascript"),
                 "/desk.js": ("desk.js", "text/javascript"),
                 "/desk.css": ("desk.css", "text/css"),
             }
@@ -619,17 +645,22 @@ def server(workspace):
                 return self.reply((ASSETS / name).read_bytes(), mime=mime)
             if self.path != "/state" or not self.allowed():
                 return self.reply({}, 403)
-            self.reply(workspace.state())
+            state = workspace.state()
+            if not workspace.visited:
+                mark_visit(workspace,state)
+            self.reply(state)
 
         def do_POST(self):
-            if not self.allowed() or self.path not in ("/record", "/say"):
+            if not self.allowed() or self.path not in ("/record", "/say", "/pin"):
                 return self.reply({}, 403)
             try:
                 n = int(self.headers.get("Content-Length", "0"))
                 if not 0 < n <= 20000:
                     raise ValueError("Invalid request length")
                 data = json.loads(self.rfile.read(n))
-                if self.path == "/say":
+                if self.path == "/pin":
+                    self.reply(memory["pin"](workspace.journal.path, workspace.feature, workspace.feature, workspace.user, data))
+                elif self.path == "/say":
                     if (
                         not workspace.gateway.channel
                         or not isinstance(data, dict)
@@ -727,7 +758,15 @@ def main():
     p.add_argument("--demo", action="store_true")
     p.add_argument("--no-browser", action="store_true")
     p.add_argument("--home", type=Path, default=Path.home() / ".pied-piper")
+    p.add_argument("--model",help="With --challenge only, ask a local Ollama model or claude-cli to review the evidence")
+    p.add_argument("--remember",action="store_true",help="Reuse these explicit local repo paths and profile for this user and feature")
+    p.add_argument("--forget-scope",action="store_true",help="Clear stored checkout and profile paths")
     actions = p.add_mutually_exclusive_group()
+    actions.add_argument("--pin",action="store_true",help="Share one approved card from stdin with this feature's Space")
+    actions.add_argument("--challenge",action="store_true",help="Return four perspectives with evidence for the current coding agent")
+    actions.add_argument("--watch",action="store_true",help="Review after a quiet interval until interrupted")
+    actions.add_argument("--timeline",action="store_true",help="Show saved events and card revisions")
+    actions.add_argument("--resume",action="store_true",help="Catch up and save a local baseline")
     actions.add_argument(
         "--record", action="store_true", help="Read one local JSON event from stdin"
     )
@@ -752,7 +791,7 @@ def main():
     )
     actions.add_argument(
         "--view",
-        choices=("pulse", "review", "room", "board"),
+        choices=("pulse", "review", "room", "board","resume"),
         help="Inline snapshot, defaults to pulse",
     )
     actions.add_argument(
@@ -768,6 +807,21 @@ def main():
     actions.add_argument("--ship", action="store_true", help="Return local release evidence as JSON without posting")
     actions.add_argument("--probe", action="store_true", help="Run the isolated demo retry counterexample")
     args = p.parse_args()
+    if args.view=="resume":
+        args.resume=True
+    if args.resume and args.feature=="LOCAL" and not args.demo:
+        args.feature = memory["lookup"](args.home/"desk.sqlite","",args.user,"recent") or "LOCAL"
+    if args.model is not None and (not args.challenge or not re.fullmatch(r"[a-zA-Z0-9_./:-]{1,100}",args.model) or "cloud" in args.model.lower()):
+        p.error("Use --model only with --challenge and an approved model")
+    if args.remember or args.forget_scope or args.pin:
+        if args.demo or args.feature=="LOCAL" or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}",args.feature):
+            p.error("Choose a specific non-demo feature ID")
+    if args.forget_scope and (args.dashboard or args.record or args.ship or args.pin or args.challenge or args.resume or args.watch or args.timeline or args.say or args.view):
+        p.error("Use --forget-scope separately")
+    if args.remember and (args.forget_scope or not args.repo):
+        p.error("Supply at least one --repo to remember, or clear the scope separately")
+    if args.channel and (args.resume or args.watch or args.pin or args.challenge or args.timeline):
+        p.error("Use these local commands without --channel")
     if args.probe:
         if not args.demo or args.channel or args.repo or args.review_config:
             p.error("Use --demo --probe without real sources")
@@ -784,7 +838,9 @@ def main():
         p.error("Expected a channel ID")
     if args.channel and args.view in ("board", "review"):
         p.error("Only pulse and room read channels")
+    extended = args.resume or args.watch or args.challenge or args.pin or args.timeline
     inline = not (
+        extended or
         args.ship or
         args.dashboard
         or args.brief
@@ -794,7 +850,7 @@ def main():
         or args.scan
         or args.coach
     )
-    if args.json and not inline:
+    if args.json and not inline and not args.resume:
         p.error("Use --json with an inline view")
     if args.demo and (args.channel or args.repo or args.review_config):
         p.error("Demo data is isolated from real sources")
@@ -817,6 +873,21 @@ def main():
             )
     if len(set(r[0] for r in args.repo)) != len(args.repo):
         p.error("Each repo needs a distinct alias")
+    if not args.demo and (args.remember or args.forget_scope):
+        os.umask(0o077)
+        args.home.mkdir(mode=0o700,parents=True,exist_ok=True)
+        Journal(args.home/"desk.sqlite")
+        config = dict(repos=[[a,str(Path(r).resolve()),b] for a,r,b in args.repo],
+                      profile=str(args.review_config.resolve()) if args.review_config else None)
+        memory["remember"](args.home/"desk.sqlite",args.feature,args.user,"scope",config if args.remember else None)
+        if args.forget_scope:
+            return
+    if not args.demo and not args.repo and not args.channel and not args.record and not args.probe:
+        scope = memory["lookup"](args.home/"desk.sqlite",args.feature,args.user,"scope")
+        if scope:
+            args.repo=scope["repos"]
+            if not args.review_config and scope["profile"]:
+                args.review_config=Path(scope["profile"])
     if inline:
         return runpy.run_path(str(Path(__file__).with_name("inline.py")))["run"](
             args, globals()
@@ -880,8 +951,15 @@ def main():
         return
     if not any(e["feature"] == feature for e in j.events()) and not args.brief:
         j.add(dict(kind="feature", feature=feature, text=args.title), user)
+    if args.pin:
+        print(json.dumps(memory["pin"](j.path,feature,feature,user,json.load(sys.stdin))))
+        return
+    if (args.resume or args.watch or args.challenge or args.dashboard) and not args.repo and not args.demo:
+        args.repo = runpy.run_path(str(Path(__file__).with_name("inline.py")))["checkout"]()
     gateway = ChannelClient(args.channel)
     w = Workspace(j, user, feature, args.repo, gateway, args.demo, args.review_config)
+    if extended:
+        return memory["run"](args,w,mark_visit)
     if args.from_canvas:
         board = review["load_config"](args.from_canvas)
         if board.get("version") != 1 or not isinstance(board.get("title"), str):

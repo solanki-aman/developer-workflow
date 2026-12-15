@@ -12,7 +12,7 @@ python3 scripts/desk.py --view review --feature CAN-203 --repo api ../api origin
 
 In **Review**, open **Think aloud** on a finding and write a separate question if you want it in the local journal. **Replay case** compares the supplied request, expected outcome and observation locally. No request is sent. In the demo, run the silent retry to reproduce a lost update in memory.
 
-In **Ship**, select the JSON from **Artifacts → Save feature**. Check the feature name before confirming. The import lasts for this tab. Reopen the same file from the CLI to resume later.
+In a [linked Space](journey.md), shared decisions and evidence already appear in **Ship**. For a standalone snapshot, select the JSON from **Artifacts → Save feature**. Check the feature name before confirming. The import lasts for this tab. Reopen the same file from the CLI to resume later.
 
 ```sh
 python3 -I scripts/desk.py --feature CAN-203 --from-canvas ~/Downloads/pied-piper.board.json --dashboard

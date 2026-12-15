@@ -127,6 +127,13 @@ def build(args, core):
             None,
         )
 
+    if not args.demo and view in ("pulse","board","review"):
+        board, _ = core["memory"]["read_board"](args.home/"desk.sqlite",feature)
+        if board:
+            append("Space · "+board["title"]+" · revision "+str(board["revision"]))
+            for card in [c for c in board["cards"] if c["kind"] in ("Decision","Question","Action")][-4:]:
+                append(("AI suggestion · " if card["ai"] else "")+card["kind"]+" · "+card["text"]+
+                       (" · "+card["result"]+" · "+card["proof"] if card.get("result") else ""))
     if view == "pulse":
         if not rows:
             append("Start a feature to track decisions and requests.")

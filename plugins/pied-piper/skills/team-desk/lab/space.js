@@ -866,7 +866,7 @@
       status(
         state.cards && deferred
           ? "Canvas updates waiting for your edit"
-          : agent,
+          : (config.feature ? config.feature + " · Synced · " : "") + agent,
       );
       if (queue.length) wait = 0;
     } catch (err) {
@@ -1042,7 +1042,10 @@
     $("load").hidden = true;
     $("undo").hidden = true;
     $("joinTitle").textContent = config.title;
+    if(config.feature) $("saveFeature").parentElement.nextElementSibling.textContent =
+       "Linked to Team Desk · " + config.feature + ". Shared cards sync automatically. Save feature downloads an extra copy.";
     $("disclosure").textContent =
+      (config.feature ? "Linked to " + config.feature + ". The host retains shared cards, their history and editor names. " : "") +
       "Everyone here sees the conversation and canvas. " +
       (enabled
         ? "Mention @piper to share the last 12 messages in this channel and 12 most recently added cards with the host’s " +

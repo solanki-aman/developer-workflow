@@ -3,6 +3,8 @@ name: self-review
 description: Privately challenge your own diff before sharing a PR. Trace a feature across linked repositories and test the most consequential counterexample.
 ---
 
+For a known feature, reuse [the linked context](../team-desk/journey.md). Run Team Desk --challenge on request and evaluate architecture, performance, reliability and UX against the implementation. Check unresolved incidents before recommending a rollout.
+
 For the developer’s own work, use [Git coaching](../team-desk/coaching.md) to pick one private verification question. Never include history in findings or use it to judge someone else.
 
 Apply the [engineering values](../team-desk/values.md). For ordered responses, trace API arrival through delivery, visible reveal and accessible reading order. Require evidence for a slow first block, updates and failure recovery. Flag any overtaking even if the final screen looks correct. Use the ordered-block gate when a trace is available. State missing evidence explicitly.

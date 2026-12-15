@@ -373,6 +373,7 @@ def inspect(repos, locations, config, demo=False):
         patterns=patterns,
         files=sorted(files),
         routes=routes,
+        edges=[pair for pair in config.get("dependencies",[]) if pair[0] in affected],
         candidates=candidates,
         rollout=rollout,
         metrics=metrics,

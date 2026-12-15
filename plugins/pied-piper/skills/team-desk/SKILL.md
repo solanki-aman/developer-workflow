@@ -1,7 +1,11 @@
 ---
 name: team-desk
-description: Use Pied Piper for shared feature spaces, canvas brainstorming, AI typeahead, first-action studies, design handoff export and intake, UX research, API traces, incident replay, rollout checks, Team Pulse, the feature board, shared conversations, cross-repo review context, Git history, dependency impact, reuse, performance, adaptive coaching from my commits, quizzes and checkpoints.
+description: Use Pied Piper to resume work, explore impact, watch changes, challenge a design, link regressions and work in shared feature spaces, canvas brainstorming, AI typeahead, first-action studies, design handoff export and intake, UX research, API traces, incident replay, rollout checks, Team Pulse, the feature board, shared conversations, cross-repo review context, Git history, dependency impact, reuse, performance, adaptive coaching from my commits, quizzes and checkpoints.
 ---
+
+For “catch me up”, Resume or a return to a feature, read [feature memory](journey.md). Run `python3 -I "$SCRIPT" --feature KEY --resume` with the same user and trusted home. Omit the feature for the last visit. Report the checkpoint, changed scope, latest team decisions and most important missing check. Reuse remembered paths. Never infer a cause from a changed fingerprint. In a linked Space pass the same --feature and --home to lab.py. Retain only approved shared canvas material. Sharing a new card with --pin requires an approved audience and text. Keep AI suggestions labeled.
+
+For a red team review, use --challenge and perform the architecture, performance, reliability and UX critiques yourself against local code. Distinguish observed issues from risks. Provide a counterexample and a test for each relevant lens, then let the developer defend a tradeoff. Only invoke an additional model on explicit request. For continuous review, use --watch during the requested session. Surface changed, actionable findings at a stopping point. Stop the watcher when finished. For post-release learning look up --timeline, link a sanitized incident to the original decision or check and keep it open until regression evidence is recorded.
 
 For private developer coaching, learning from commits or a request to quiz the developer, follow [Git coaching](coaching.md). Use it alongside existing feedback and checkpoint history.
 
@@ -30,7 +34,7 @@ Read [the review guide](review.md) when running a scan or recording feedback. Fo
 
 ## Resume, check a rollout or replay incidents
 
-For “while I was away”, show Pulse for the same feature and user. Identify the latest checkpoint, subsequent recorded events and open questions. Separate recorded history from current Git state. For a policy check or review evaluation follow [review practice](practice.md). Use the bundled `scripts/gate.py` with a real approved rollout profile. For incident evaluation run `scripts/replay.py` against a sanitized labeled suite, reporting misses and unexpected topics. Never confuse the fixture score with the quality of a model or a live rollout.
+For “while I was away”, use Resume for the same feature and user. Identify the latest checkpoint, subsequent recorded events and open questions. Separate recorded history from current Git state. For a policy check or review evaluation follow [review practice](practice.md). Use the bundled `scripts/gate.py` with a real approved rollout profile. For incident evaluation run `scripts/replay.py` against a sanitized labeled suite, reporting misses and unexpected topics. Never confuse the fixture score with the quality of a model or a live rollout.
 
 ## Optional design handoff
 

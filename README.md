@@ -87,6 +87,26 @@ Both commands print local sample data and exit. No API key or gateway connection
 
 </details>
 
+## Resume a feature
+
+**“Piper, catch me up.”** See changes since your last visit, the choice your teammate pinned and the check that still needs evidence. In Claude Code with mods enabled, try `/piper demo resume`. In Codex or Cursor, ask Pied Piper to **resume my last feature**.
+
+[![Interactive impact explorer for an API change with two downstream consumers](assets/impact.webp)](plugins/pied-piper/skills/team-desk/journey.md)
+
+Run this from a checkout to explore the fictional sample.
+
+```sh
+desk=plugins/pied-piper/skills/team-desk/scripts/desk.py
+python3 -I "$desk" --demo --dashboard
+```
+
+- **Resume → Overview** shows recent activity, linked Space cards and coaching based on prior feedback and practice.
+- **Impact** traces mapped consumers. **Challenge** prepares four review perspectives for your coding agent. A local watcher checks the diff when edits settle.
+- **Timeline** replays decisions and rejected options. Link a production regression to a check, then attach proof of the fix.
+- **Ship** assembles evidence from the same feature ID. In a hosted Space, add `--feature CAN-203` to sync with the host’s Team Desk. Unpinned messages and private notes stay out.
+
+[Set up a linked feature](plugins/pied-piper/skills/team-desk/journey.md) · [See Resume](assets/resume.webp) · [See Timeline](assets/timeline.webp) · [Download the latest verified package](https://github.com/solanki-aman/developer-workflow/releases/latest)
+
 ## What needs my attention?
 
 Two developers are editing the same save handler. A test fails when both tabs save at once. Team Pulse shows who to talk to and which decision is still open.
@@ -206,7 +226,7 @@ Close the right pane to focus on chat. Small screens switch between views. Choos
 
 [See the split canvas](assets/space-canvas.webp) · [Try the scripted preview](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Host a live space](plugins/pied-piper/skills/team-desk/lab.md#start-a-space)
 
-The host runs the space. Teammates on other devices need a private HTTPS route and the invitation link. Choose Ollama or Claude Code with API credentials for live AI. Each mention shares the feature title, up to 12 recent messages in that channel and up to 12 shared cards with the model. Save the canvas before closing the host. Conversation history is temporary.
+The host runs the space. Teammates on other devices need a private HTTPS route and the invitation link. Choose Ollama or Claude Code with API credentials for live AI. Each mention shares the feature title, up to 12 recent messages in that channel and up to 12 shared cards with the model. Linked Spaces retain cards and revisions on the host. Export an unlinked canvas before closing it. Conversation history is temporary.
 
 ## From a question to a PR
 
@@ -265,6 +285,10 @@ The [coaching guide](plugins/pied-piper/skills/team-desk/coaching.md) explains s
 - **Feature media** — Embed screenshots in the PR. Keep the silent annotated MP4 and editable executive slide in a separate showcase repo under the same feature ID. The MVP drafts the [storyboard and slide brief](plugins/pied-piper/skills/prepare-pr/assets/showcase.md). Recording, slide rendering and publication are separate steps.
 
 - **Browser examples** — The [Team Desk walkthrough](examples/team-desk/) and [Review Lab](examples/review-lab/) show the optional dashboard. Only `--dashboard` starts the local server. The [standalone board demo](ui/index.html) stores its own data in the browser.
+
+## Release a version
+
+On a change to `plugin-spec.json` on main, the [release workflow](.github/workflows/release.yml) checks the manifests, runs the Python suites and verifies the marketplace package. A new version publishes a GitHub tag, release notes, the marketplace ZIP and SHA-256 checksum. Include `changes/vX.Y.Z.md` for a user-facing summary alongside generated notes. Existing tags are left untouched.
 
 ## Verify locally
 

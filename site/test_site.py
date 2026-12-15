@@ -56,7 +56,7 @@ with sync_playwright() as pw:
             expect(file_button).to_have_attribute('aria-pressed','true')
             expect(tab.locator('#finding')).to_contain_text(term)
         expect(tab.locator('#reason')).to_contain_text('No agent checkout supplied')
-        for stage,count in [('brainstorm',5),('team',4),('review',6),('ship',4)]:
+        for stage,count in [('brainstorm',5),('team',5),('review',7),('ship',5)]:
             chapter=tab.locator('#'+stage)
             choices=chapter.locator('.choices button')
             expect(choices).to_have_count(count)

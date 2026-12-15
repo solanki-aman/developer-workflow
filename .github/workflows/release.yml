@@ -1,0 +1,81 @@
+name: Release Pied Piper
+on:
+  push:
+    branches: [main]
+    paths: [plugin-spec.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pied-piper-release
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: version
+        name: Validate the release version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.version' plugin-spec.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<<"$ref"; then
+            echo "Already tagged $tag. Existing releases stay unchanged."
+            exit 0
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Verify tests, manifests and package
+        if: steps.version.outputs.tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 -m unittest -q
+          python3 -m unittest discover -s checks -q
+          python3 -m unittest discover -s examples/conflict -q
+          python3 pluginctl.py build --out release
+          python3 pluginctl.py check --out release
+          mkdir dist
+          (cd release && zip -qr "../dist/pied-piper-$TAG.zip" .)
+          (cd dist && sha256sum *.zip > SHA256SUMS)
+          if test -f "changes/$TAG.md"; then cp "changes/$TAG.md" dist/notes.md; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.tag
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: verify
+    if: needs.verify.outputs.tag
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+      - name: Publish package and release notes for the verified revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          test -z "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[].ref' | grep -Fx "refs/tags/$TAG" || true)"
+          if ! test -s notes.md; then
+            printf 'Verified marketplace package for Claude Code, Codex and Cursor. Check the ZIP with SHA256SUMS.\n' > notes.md
+          fi
+          gh release create "$TAG" "pied-piper-$TAG.zip" SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Pied Piper $TAG" --notes-file notes.md --generate-notes

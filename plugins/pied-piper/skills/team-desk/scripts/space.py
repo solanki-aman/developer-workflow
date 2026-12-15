@@ -1,6 +1,10 @@
 """One ephemeral feature space per host process."""
 
 import http.client
+from pathlib import Path
+import runpy
+import sqlite3
+memory = runpy.run_path(str(Path(__file__).with_name("memory.py")))
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import re
@@ -118,7 +122,7 @@ def validate(cards):
 
 
 class Space:
-    def __init__(self, data, model, generate=answer):
+    def __init__(self, data, model, generate=answer, shared=None):
         self.lock = threading.Lock()
         self.title = data["title"]
         self.model = model
@@ -142,6 +146,14 @@ class Space:
         ]
         self.cards = data.get("saved", self.cards)
         validate(self.cards)
+        self.shared = shared
+        if shared:
+            memory["save"](*shared, self.title, 0, self.cards, "Space")
+            self.reload()
+
+    def reload(self):
+        board, _ = memory["read_board"](*self.shared)
+        self.title, self.cards, self.revision = board["title"], board["cards"], board["revision"]
 
     def post(self, name, text, role="human", request=None, channel="general"):
         self.messages.append(
@@ -190,6 +202,8 @@ class Space:
             channel = data.get("channel", "general")
             check(channel in ("general", "implementation", "review"))
             self.people[sid] = (name, now, data.get("typing") is True, channel)
+            if self.shared:
+                self.reload()
             conflict = False
             if "changes" in data:
                 changes = data["changes"]
@@ -220,8 +234,12 @@ class Space:
                                 c["y"] += 200
                             occupied.add((c["x"], c["y"]))
                     validate(result)
-                    self.cards = result
-                    self.revision += 1
+                    if self.shared and not memory["save"](*self.shared, self.title, self.revision, result, name):
+                        conflict = True
+                        self.reload()
+                    else:
+                        self.cards = result
+                        self.revision += 1
             if "message" in data:
                 msg = data["message"]
                 check(valid(msg, 1200))
@@ -273,7 +291,7 @@ class Space:
             return state
 
 
-def server(page, data, model=None, port=0, origin=None, generate=answer):
+def server(page, data, model=None, port=0, origin=None, generate=answer, shared=None):
     if origin:
         check(re.fullmatch(r"https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?", origin))
     if model:
@@ -281,7 +299,7 @@ def server(page, data, model=None, port=0, origin=None, generate=answer):
             re.fullmatch(r"[a-zA-Z0-9_./:-]{1,100}", model)
             and "cloud" not in model.lower()
         )
-    space = Space(data, model, generate)
+    space = Space(data, model, generate, shared)
     secret = secrets.token_urlsafe(32)
 
     class Handler(BaseHTTPRequestHandler):
@@ -328,6 +346,7 @@ def server(page, data, model=None, port=0, origin=None, generate=answer):
                 TypeError,
                 KeyError,
                 RecursionError,
+                sqlite3.Error,
                 OSError,
                 OverflowError,
             ):
@@ -342,7 +361,8 @@ def server(page, data, model=None, port=0, origin=None, generate=answer):
 
 
 def serve(page, data, model, args):
-    http, url = server(page, data, model, args.port, args.origin)
+    shared = (args.home / "desk.sqlite", args.feature) if args.feature else None
+    http, url = server(page, data, model, args.port, args.origin, shared=shared)
     print(
         "Private space · Keep this link secret · Ctrl+C ends the space", url, flush=True
     )

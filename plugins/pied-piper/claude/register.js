@@ -39,10 +39,10 @@ const topics = [
 const guard =
   "Use the current change or linked PRs. Cite code or test evidence and identify gaps. Ask for missing scope. Keep this read-only and private.";
 export function register(on) {
-  const views = ["pulse", "review", "board", "room"];
-  const viewNames = ["Team Pulse", "Review", "Board", "Room"];
+  const views = ["pulse", "review", "board", "room", "resume"];
+  const viewNames = ["Team Pulse", "Review", "Board", "Room", "Resume"];
   const guide =
-    "Use /piper [demo|FEATURE] [pulse|review|board|room] [channel:CHANNEL_ID]. For example, /piper CAN-203 review.";
+    "Use /piper [demo|FEATURE] [pulse|review|board|room|resume] [channel:CHANNEL_ID]. For example, /piper CAN-203 review.";
   let scope = [],
     channel = "",
     current = "pulse",
@@ -448,7 +448,7 @@ export function register(on) {
     await $.command.register({
       name: "piper",
       description: "Open Team Pulse, review, board or a shared room",
-      argumentHint: "[demo|FEATURE] [pulse|review|board|room] [channel:CHANNEL_ID]",
+      argumentHint: "[demo|FEATURE] [pulse|review|board|room|resume] [channel:CHANNEL_ID]",
     });
     await $.command.register({
       name: "duck",
