@@ -37,26 +37,127 @@
     <p id="joinError" role="alert"></p>
   </form>
 </dialog>
-<aside id="spacePanel" aria-label="Feature space" hidden>
+<aside id="rail" hidden aria-label="Space navigation">
+  <div class="wordmark">
+    <img width="36" height="36" alt="" data-piper />Pied Piper
+  </div>
+  <div class="project">
+    <small>FEATURE SPACE</small><strong id="featureName"></strong>
+  </div>
+  <section>
+    <h2>Channels</h2>
+    <nav id="channels" aria-label="Channels"></nav>
+  </section>
+  <section>
+    <h2>Workspace</h2>
+    <button data-view="canvas">Canvas</button>
+    <button data-view="run">Preview</button>
+    <button data-view="files">
+      Artifacts <span id="artifactCount"></span>
+    </button>
+  </section>
+  <section class="members">
+    <h2>In this space</h2>
+    <div id="roster"></div>
+  </section>
+  <div class="railFoot">
+    <span>Theme</span>
+    <div class="appearance" role="group" aria-label="Appearance"></div>
+  </div>
+</aside>
+<div id="workspace" role="region" aria-label="Workspace" hidden>
+  <div class="workBar">
+    <h1 id="workHeading" class="spaceHeading">Workspace</h1>
+    <button id="returnChat" aria-label="Back to chat">← Chat</button>
+    <button data-view="canvas">Canvas</button>
+    <button data-view="run">Preview</button>
+    <button data-view="files">Artifacts</button>
+    <button id="closePane" aria-label="Close workspace" title="Close workspace">
+      ×
+    </button>
+  </div>
+  <div id="run" class="surface" hidden>
+    <div class="workTitle">
+      <span class="indicator"></span
+      ><span id="runLabel">Interactive example</span
+      ><button id="restart">Reset</button>
+    </div>
+    <div id="simulation">
+      <h2>Two-tab save</h2>
+      <p>Edit a title in both tabs. Save one, then try the other.</p>
+      <div class="tabsDemo"></div>
+      <div class="saved">
+        <small>SERVER VERSION</small><strong id="serverTitle"></strong
+        ><span id="versionNo"></span>
+      </div>
+      <section class="events">
+        <h3>Requests</h3>
+        <div id="requestLog" role="log"></div>
+      </section>
+    </div>
+    <div id="appHost" hidden>
+      <form id="appForm">
+        <label for="appUrl">Local app URL</label>
+        <div>
+          <input
+            id="appUrl"
+            type="url"
+            placeholder="http://localhost:3000"
+            required
+          /><button>Open</button>
+        </div>
+        <p id="appHint" role="status">
+          Use a preview server on this device. This address stays in your
+          browser.
+        </p>
+      </form>
+      <div id="frameMount"></div>
+    </div>
+  </div>
+  <div id="files" class="surface" hidden>
+    <div class="workTitle">
+      <span>Shared canvas</span
+      ><button id="downloadNotes">Export Markdown ↓</button>
+    </div>
+    <h2>Artifacts</h2>
+    <p>Open a shared card on the canvas or export the current feature notes.</p>
+    <div id="artifacts"></div>
+  </div>
+</div>
+<div role="main" id="spacePanel" aria-label="Feature space" hidden>
   <div class="spaceHead">
+    <h1 class="spaceHeading">Feature discussion</h1>
     <div class="spaceRow">
-      <span class="spark" aria-hidden="true"
-        ><svg
-          viewBox="0 0 24 24"
-          width="23"
-          height="23"
+      <span class="hash">#</span><strong id="channelTitle">general</strong>
+      <select id="channelSelect" aria-label="Switch channel"></select>
+      <button id="invite">Invite</button>
+      <button
+        id="fold"
+        aria-label="Full screen canvas"
+        title="Full screen canvas"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 20 20"
           fill="none"
           stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+          stroke-width="1.5"
+          aria-hidden="true"
         >
-          <path d="M4 16H2V4h15v4M7 9h15v11h-3v3l-5-3H7z" /></svg></span
-      ><strong id="featureName">Space</strong
-      ><button id="invite">Invite +</button
-      ><button id="fold" aria-label="Hide conversation">×</button>
+          <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" />
+        </svg>
+      </button>
     </div>
-    <div class="spaceRow"><span id="faces"></span><span id="who"></span></div>
+    <div class="spaceRow info">
+      <span id="faces"></span><span id="who"></span>
+      <div class="appearance" role="group" aria-label="Appearance"></div>
+    </div>
+    <div class="compact">
+      <button data-view="canvas">Canvas</button
+      ><button data-view="run">Preview</button
+      ><button data-view="files">Artifacts</button>
+    </div>
   </div>
   <div id="thread" role="log" aria-label="Shared discussion" tabindex="0"></div>
   <div id="recovery" hidden role="alert">
@@ -84,8 +185,10 @@
         <img width="19" height="19" alt="" data-piper />@piper</button
       ><select id="refer" aria-label="Discuss a card">
         <option value="">+ Card</option></select
+      ><button id="startCanvas" type="button" title="Open the shared canvas">
+        Canvas</button
       ><button id="sendLine" aria-label="Send to space">↑</button>
     </div>
   </form>
   <small id="spaceStatus" role="status"></small>
-</aside>
+</div>

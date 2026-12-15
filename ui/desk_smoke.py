@@ -29,6 +29,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         page.locator("#submit").click()
         expect(page.locator("dialog")).not_to_be_visible()
 
+    page.click('[data-mode=dark]')
+    expect(page.locator('html')).to_have_attribute('data-theme','dark')
     click("Resolve")
     field("text", "Keep the draft")
     submit()

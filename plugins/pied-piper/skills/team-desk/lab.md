@@ -45,7 +45,7 @@ The [lockfile](lab/package-lock.json) pins the optional tools. Generated pages i
 
 ## Start a space
 
-A space pairs a shared conversation with one editable canvas. Use **Start a space** on a solo canvas for a prompt to give the installed plugin. It never uploads your open work. Save a JSON copy if you want to bring those cards. [Preview a scripted example](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo).
+A Space combines three discussion channels with one shared canvas. Use **Start a space** on a solo canvas for a prompt to give the installed plugin. It never uploads your open work. Save a JSON copy if you want to bring those cards. [Preview a scripted example](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo).
 
 Run setup as above. From the repository root, launch a new space in a terminal you can leave running.
 
@@ -66,6 +66,10 @@ python3 -I "$lab" canvas --space --title "Two-tab saves" --port 8765 \
 
 Click **Invite** and share the private link with the intended teammate. The guest needs a browser and access to the same private network. Stop the proxy and server when finished. The proxy must retain the browser Origin and accept POST requests to /enter and /sync.
 
-Type normally to speak to everyone. Use **+ Card** to quote a card. Mention `@piper` to send the feature title, last 12 shared messages and last 12 added cards to the configured model. This can include past messages from other people. Unsent drafts stay in the browser. AI replies appear in the conversation with an AI label. Pin a reply to make an AI card. Piper can advise and ask questions. It has no checkout, shell or autonomous editing access here.
+Choose **general**, **implementation** or **review**. All participants can read every channel. Unsent messages and card references stay in their channel while the tab is open. **Canvas** opens beside chat on wide screens. Use **Artifacts** to locate a card or download all cards as Markdown. On small screens use **Chat** to return.
 
-The host keeps up to 100 messages and 100 cards in memory. Tabs poll about once a second. Presence expires after 20 seconds without a heartbeat. The canvas refresh waits for your open edit or drag to finish. Independent card changes merge. On a conflicting edit save your local copy before reapplying it. Shared undo and replacing the whole canvas are disabled. Export your canvas before stopping. Messages are excluded from the export. The model provider may have its own retention rules.
+**Preview** loads a development server you already have running on your own device. Enter a trusted HTTP URL on localhost or 127.0.0.1 using a different origin from the Space. Each participant opens their own preview. It runs in a sandboxed frame with scripts enabled. Sign-in, cookies, cross-origin requests or framing policies can prevent an app from working there. Use **Disconnect** to unload the frame. The public demo uses a simulated save flow.
+
+Type normally to speak to the current channel. Use **+ Card** to quote a card. Mention `@piper` to send the feature title, last 12 messages from that channel and last 12 added cards to the configured model. This can include past messages from other people. Unsent drafts stay in the browser. AI replies appear in the conversation with an AI label. Pin a reply to make an AI card. Piper can advise and ask questions. It has no checkout, shell or autonomous editing access here.
+
+The host keeps up to 100 messages across all channels and 100 cards in memory. Tabs poll about once a second. Presence expires after 20 seconds without a heartbeat. The canvas refresh waits for your open edit or drag to finish. Independent card changes merge. On a conflicting edit save your local copy before reapplying it. Shared undo and replacing the whole canvas are disabled. Export your canvas before stopping. Messages are excluded from the export. The model provider may have its own retention rules.

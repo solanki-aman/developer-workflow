@@ -17,7 +17,7 @@ The published site is a static snapshot. Publish only the contents of the verifi
 
 ## Design references
 
-The homepage opens on a small, draggable example of the two-tab save in the Space demo. The named cursors illustrate collaboration. Opening the demo starts a new, scripted session. Rearranging the homepage cards never changes a shared canvas.
+The homepage opens on a small, draggable example of the two-tab save in the Space demo. The feature section shows the team discussion beside the running example. Opening the demo starts a new, scripted session. Rearranging the homepage cards never changes a shared canvas.
 
 The connected paths draw on [Bencho](https://bencho.dev/) and [Kobra](https://kobra.systems/) interaction patterns. The AI reply and explicit pin action take cues from [affectUI](https://www.affectui.com/) and [BoardUI](https://boardui.com/). The site uses original HTML, SVG and JavaScript for these interactions.
 
@@ -27,7 +27,7 @@ The interactive change map uses a sample save across four repositories. Each fil
 
 The latency chart adapts the polygon geometry and animation of [EvilCharts’ isometric bar chart](https://github.com/legions-developer/evilcharts/blob/main/src/registry/blocks/recharts/b-isometric-bar-chart.tsx) to browser SVG ([MIT notice](evilcharts-MIT.txt)).
 
-DM Sans and Instrument Serif are bundled under the SIL Open Font License in the [shared style directory](../plugins/pied-piper/skills/team-desk/lab/press/). The canvas contains its own notices.
+DM Sans is bundled under the SIL Open Font License in the [shared style directory](../plugins/pied-piper/skills/team-desk/lab/press/). The canvas contains its own notices.
 
 ## Installation references
 

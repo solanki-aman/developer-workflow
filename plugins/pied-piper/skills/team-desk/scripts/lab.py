@@ -298,9 +298,11 @@ def build(args):
     if args.action == "canvas":
         for name in ("html", "js", "css"):
             source = source.replace("<!--space-" + name + "-->", (LAB / ("space." + name)).read_text())
+        if args.space:
+            source = source.replace("connect-src 'self';", "connect-src 'self'; frame-src http://localhost:* http://127.0.0.1:*;")
         press = LAB / "press"
         css = (press / "press.css").read_text()
-        for family in ("sans", "italic"):
+        for family in ("sans",):
             name = family + ".woff2"
             css = css.replace(name, "data:font/woff2;base64," + base64.b64encode((press / name).read_bytes()).decode("ascii"))
             notice += "\n" + (press / (family + "-OFL.txt")).read_text()

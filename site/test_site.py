@@ -31,6 +31,14 @@ with sync_playwright() as pw:
             tab.add_script_tag(path=os.environ['AXE'])
             results=tab.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
             assert not results,results
+        tab.emulate_media(color_scheme='dark')
+        expect(tab.locator('html')).to_have_attribute('data-theme','dark')
+        assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        if os.getenv('AXE'):
+            assert not tab.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        tab.click('header [data-mode=light]')
+        tab.reload()
+        expect(tab.locator('html')).to_have_attribute('data-theme','light')
         node=tab.locator('.piece.question')
         node.scroll_into_view_if_needed()
         box=node.bounding_box()
@@ -83,14 +91,54 @@ with sync_playwright() as pw:
             board.click("#new")
         board.keyboard.press("n")
         board.fill("#draft","My decision")
+        tab.click('header [data-mode=dark]')
+        expect(board.locator('html')).to_have_attribute('data-theme','dark')
+        expect(board.locator('#draft')).to_have_value('My decision')
+        if os.getenv('AXE'):
+            board.add_script_tag(path=os.environ['AXE'])
+            assert not board.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
         board.click("#add")
         expect(board.locator('#list option').last).to_contain_text("My decision")
         board.goto(url+'/canvas.html?space=demo')
+        expect(board.locator('html')).to_have_attribute('data-theme','dark')
+        board.fill('#say','Unsent message')
+        toggle='#spacePanel' if width < 1000 else '#rail'
+        board.click(toggle+' [data-mode=light]')
+        expect(board.locator('#say')).to_have_value('Unsent message')
+        expect(tab.locator('html')).to_have_attribute('data-theme','light')
+        board.click(toggle+' [data-mode=system]')
+        expect(tab.locator('html')).to_have_attribute('data-theme','dark')
+        board.emulate_media(color_scheme='dark')
+        if os.getenv('AXE'):
+            board.add_script_tag(path=os.environ['AXE'])
+            assert not board.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
+        if width < 1000:
+            board.click('.compact [data-view=run]')
+        for save in board.locator('.tabsDemo form button').all():
+            save.click()
+        expect(board.locator('#requestLog')).to_contain_text('412')
+        expect(board.locator('#versionNo')).to_have_text('v8')
+        compare=board.locator('.tabsDemo form button').last
+        expect(compare).to_have_text('Compare')
+        compare.click()
+        expect(compare).to_have_text('Use latest')
+        expect(board.locator('#draftTab1')).to_have_value('Launch checklist')
+        compare.click()
+        expect(board.locator('#draftTab1')).to_have_value('Launch plan — Q4')
+        board.click('.workBar [data-view=files]')
+        with board.expect_download() as notes:
+            board.click('#downloadNotes')
+        assert 'PATCH /title' in notes.value.path().read_text()
+        board.click('#returnChat' if width < 1000 else '#closePane')
+        expect(board.locator('#say')).to_have_value('Unsent message')
+        if width >= 1000:
+            board.click('#startCanvas')
+            expect(board.locator('body')).to_have_attribute('data-view','canvas')
         pin=board.locator('#thread .ai button')
         pin.click()
         expect(pin).to_have_text('View on canvas')
         expect(board.locator('#list option')).to_have_count(5)
-        if width < 1111:
+        if width < 1000:
             board.click('#spaceToggle')
         pin.click()
         expect(board.locator('#list option')).to_have_count(5)

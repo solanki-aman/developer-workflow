@@ -1,19 +1,15 @@
 :root {
-  --ink: #152d2a;
-  --green: #12614d;
-  --light: #e4f3ec;
-  --muted: #566966;
-  --line: #dbe4df;
+  --light: var(--active);
 }
 * {
   box-sizing: border-box;
 }
 body {
-  background: #f5f8f6;
+  background: var(--base);
   color: var(--ink);
   margin: 0;
   font:
-    15px/1.5 system-ui,
+    15px/1.5 DM,
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -23,7 +19,7 @@ body {
   margin: auto;
 }
 header {
-  background: white;
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 .bar,
@@ -69,7 +65,7 @@ select,
 textarea {
   font: inherit;
   color: inherit;
-  background: white;
+  background: var(--paper);
   max-width: 100%;
   padding: 9px 14px;
   border: 1px solid var(--line);
@@ -103,7 +99,7 @@ nav button {
   padding: 9px 18px;
 }
 nav .active {
-  background: #d8eee3;
+  background: var(--active);
 }
 h1,
 h2,
@@ -125,7 +121,7 @@ h3 {
   font-size: 16px;
 }
 .hero {
-  background: #103e36;
+  background: #112845;
   color: white;
   display: flex;
   gap: 20px;
@@ -140,8 +136,8 @@ h3 {
   color: #b8e3cf;
 }
 .hero button {
-  color: var(--ink);
-  background: #c5f2c9;
+  color: #0b2339;
+  background: #6ff6d1;
   white-space: normal;
   text-align: left;
   max-width: min(360px, 100%);
@@ -155,7 +151,7 @@ h3 {
 .panel {
   margin-top: 18px;
   padding: 22px;
-  background: white;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 16px;
   min-width: 0;
@@ -170,7 +166,7 @@ h3 {
 }
 .row {
   padding: 14px 0;
-  border-top: 1px solid #e9eeeb;
+  border-top: 1px solid var(--line);
   gap: 10px;
 }
 .row:last-child {
@@ -220,7 +216,7 @@ pre {
     monospace;
   overflow: auto;
   max-height: 58vh;
-  background: #122824;
+  background: #0c1e3c;
   color: #e2f0ea;
   padding: 16px;
   border-radius: 12px;
@@ -268,7 +264,7 @@ textarea {
 }
 #warning,
 #error {
-  color: #ad3715;
+  color: var(--berry);
 }
 #warning:not(:empty),
 #error:not(:empty) {
@@ -379,4 +375,28 @@ th:first-child {
     font-size: 11px;
     padding: 3px 4px;
   }
+}
+
+dialog {
+  background: var(--paper);
+}
+button.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: transparent;
+}
+button.primary:hover {
+  background: #73efcf;
+  color: #102441;
+}
+[data-theme="dark"] .brand img {
+  filter: brightness(1.85) saturate(1.35) hue-rotate(18deg);
+}
+[data-theme="dark"] .hot {
+  background: #413143;
+  color: var(--amber);
+}
+[data-theme="dark"] .alt {
+  background: #2f305a;
+  color: var(--violet);
 }

@@ -192,15 +192,21 @@ The [runnable research example](examples/research/) captures only approved respo
 
 ## Start a space
 
-[![Maya and Leo discuss a stale save with Piper beside their shared canvas](assets/space.webp)](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo)
+[![Channels, team chat with Piper and an interactive two-tab save preview](assets/space.webp)](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo)
 
 > “Start a Pied Piper space for the retry feature. I want to work with Leo and ask Piper to challenge our design.”
 
-Talk directly to teammates. Mention **@piper** when you want the AI to join in. Pin a reply, return to it with **View on canvas**, quote a card in the conversation or edit different cards together. Drafts stay private until you send a message or place a card.
+Switch between **#general**, **#implementation** and **#review** without losing your draft. Everyone in the Space can read all three channels. Mention **@piper** for a labeled AI reply when the host has enabled a model.
 
-[Try the scripted preview](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Host a live space](plugins/pied-piper/skills/team-desk/lab.md#start-a-space)
+- **Canvas** opens beside the conversation. Pin a reply, quote a card or edit different cards together.
+- **Preview** runs the two-tab save example in the demo. In a hosted Space, open a local app on your own machine.
+- **Artifacts** lists the shared cards. Jump to a card or download the notes as Markdown.
 
-The host runs the space. Teammates on other devices need a private HTTPS route and the invitation link. Choose Ollama or Claude Code with API credentials for live AI. The host shares recent conversation and cards with that model when someone mentions Piper. Save the canvas before closing the host. Conversation history is temporary.
+Close the right pane to focus on chat. Small screens switch between views. Choose System, Light or Dark in the theme controls. Dark uses a navy background.
+
+[See the split canvas](assets/space-canvas.webp) · [Try the scripted preview](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Host a live space](plugins/pied-piper/skills/team-desk/lab.md#start-a-space)
+
+The host runs the space. Teammates on other devices need a private HTTPS route and the invitation link. Choose Ollama or Claude Code with API credentials for live AI. Each mention shares the feature title, up to 12 recent messages in that channel and up to 12 shared cards with the model. Save the canvas before closing the host. Conversation history is temporary.
 
 ## Work with a teammate
 

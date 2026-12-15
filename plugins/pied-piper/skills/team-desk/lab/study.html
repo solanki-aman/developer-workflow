@@ -70,6 +70,37 @@
       #error {
         color: #813919;
       }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+        }
+        body {
+          background: #0b1730;
+          color: #eef5ff;
+        }
+        main,
+        button {
+          background: #142644;
+          border-color: #365177;
+          color: #eef5ff;
+        }
+        .screen,
+        button:hover {
+          background: #1a3654;
+          border-color: #55f4cd;
+        }
+        .brand {
+          color: #62f4cf;
+        }
+        .primary,
+        .primary:hover {
+          background: #6ff6d1;
+          color: #0b2339;
+        }
+        #error {
+          color: #ffae8f;
+        }
+      }
     </style>
   </head>
   <body>

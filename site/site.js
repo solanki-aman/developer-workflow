@@ -73,10 +73,10 @@ function latencyChart() {
     return `<g stroke="#455e76" stroke-width="1.6" stroke-linejoin="round" class="iso" style="animation-delay:${index * 0.08}s">
  <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${front}"/>
  <polygon points="${topPoints}" fill="${top}"/><polygon points="${sidePoints}" fill="${side}"/></g>
- <g text-anchor="middle" fill="#213c71" font-size="18" font-weight="700"><text x="${bx + 52}" y="${by - 20}">${bh} ms</text><text x="${bx + 52}" y="210">${label}</text></g>`;
+ <g text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700"><text x="${bx + 52}" y="${by - 20}">${bh} ms</text><text x="${bx + 52}" y="210">${label}</text></g>`;
   }
   return `<svg viewBox="0 0 400 225" role="img" aria-label="Before 82 ms. After 134 ms.">
- <path stroke="#c1cee8" stroke-dasharray="4 5" d="M10 61H390M10 101H390M10 141H390M10 181H390"/>
+ <path stroke="var(--line)" stroke-dasharray="4 5" d="M10 61H390M10 101H390M10 141H390M10 181H390"/>
  ${bar(58, 82, "Before", "#8aa6bc", "#59738c", "#c8d6e1", 0)}${bar(237, 134, "After", "#30977f", "#126451", "#74c3b2", 1)}</svg>`;
 }
 const findings = [
@@ -276,7 +276,7 @@ const guide = [
     ],
     [
       "Start a space",
-      "Bring teammates and Piper into one conversation. Turn a reply into a canvas card.",
+      "Chat in channels with teammates and Piper. Open the canvas, preview a local app or export the cards as Markdown.",
       "start-a-space",
     ],
     [
@@ -337,54 +337,22 @@ const scene = document.querySelector(".scene"),
   pieces = [...scene.querySelectorAll(".piece")];
 function connect() {
   const centers = pieces.map((el) => [
-    ((el.offsetLeft + el.offsetWidth / 2) * 600) / scene.clientWidth,
+    ((el.offsetLeft + (el.matches(".question,.bot") ? el.offsetWidth : 0)) *
+      600) /
+      scene.clientWidth,
     ((el.offsetTop + el.offsetHeight / 2) * 500) / scene.clientHeight,
   ]);
-  const paths = scene.querySelectorAll(".links path");
+  const cables = scene.querySelectorAll(".links g");
   [
     [0, 1],
     [0, 2],
     [3, 2],
   ].forEach(([i, j], k) => {
     const [x, y] = centers[i],
-      [u, v] = centers[j],
-      mid = (x + u) / 2;
-    paths[k].setAttribute(
-      "d",
-      k === 1
-        ? "M" +
-            x +
-            " " +
-            y +
-            "C" +
-            x +
-            " " +
-            v +
-            " " +
-            mid +
-            " " +
-            v +
-            " " +
-            u +
-            " " +
-            v
-        : "M" +
-            x +
-            " " +
-            y +
-            "C" +
-            mid +
-            " " +
-            y +
-            " " +
-            mid +
-            " " +
-            v +
-            " " +
-            u +
-            " " +
-            v,
-    );
+      [u, v] = centers[j];
+    const bend = Math.max(26, Math.abs(u - x) / 2);
+    const route = `M${x} ${y} C${x + bend} ${y}, ${u - bend} ${v}, ${u} ${v}`;
+    for (const path of cables[k].children) path.setAttribute("d", route);
   });
 }
 new ResizeObserver(connect).observe(scene);

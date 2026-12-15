@@ -7,6 +7,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'"
     />
+    <meta name="theme-color" content="#f6f9ff" />
     <title>Pied Piper · Canvas</title>
     <!--styles-->
     <!--press-->
@@ -36,7 +37,7 @@
       }
       header {
         padding: 10px 22px;
-        background: white;
+        background: var(--paper);
         border-bottom: 1px solid var(--line);
         justify-content: space-between;
         z-index: 4;
@@ -75,7 +76,7 @@
       button,
       summary {
         border: 1px solid var(--line);
-        background: white;
+        background: var(--paper);
         color: var(--ink);
         border-radius: 7px;
         padding: 9px 13px;
@@ -86,7 +87,7 @@
       }
       button:hover:not(:disabled),
       summary:hover {
-        background: #f1f6f7;
+        background: var(--soft);
       }
       button:focus-visible,
       summary:focus-visible,
@@ -101,12 +102,12 @@
       #edit {
         background: var(--forest);
         border-color: var(--forest);
-        color: white;
+        color: var(--on-primary);
       }
       .primary:hover:not(:disabled),
       #add:hover,
       #edit:hover {
-        background: #004c38;
+        background: var(--primary);
       }
       .tools {
         position: relative;
@@ -127,7 +128,7 @@
         border-radius: 10px;
         padding: 16px;
         box-shadow: var(--depth);
-        background: white;
+        background: var(--paper);
         max-height: 68dvh;
         overflow: auto;
       }
@@ -141,7 +142,7 @@
         overflow-wrap: anywhere;
       }
       #remove {
-        color: #91374f;
+        color: var(--berry);
       }
       #paper {
         position: relative;
@@ -170,7 +171,7 @@
         text-align: center;
         background: radial-gradient(
           ellipse closest-side,
-          #f7f9fb 36%,
+          var(--base),
           transparent
         );
       }
@@ -235,7 +236,7 @@
       }
       .seed:hover:not(:disabled) {
         border-color: #8ab9aa;
-        background: #fff;
+        background: var(--paper);
         box-shadow: var(--depth);
       }
       #stats,
@@ -255,7 +256,7 @@
         right: 20px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: white;
+        background: var(--paper);
         padding: 3px;
         gap: 3px;
         box-shadow: 0 2px 5px #26435908;
@@ -278,7 +279,7 @@
         position: relative;
         justify-content: safe center;
         padding: 12px;
-        background: white;
+        background: var(--paper);
         gap: 6px;
         border-top: 1px solid var(--line);
         overflow: auto;
@@ -298,8 +299,8 @@
       }
       #deck button:hover,
       #deck button:focus-visible {
-        background: color-mix(in srgb, var(--paint) 7%, white);
-        border-color: color-mix(in srgb, var(--paint) 25%, white);
+        background: color-mix(in srgb, var(--paint) 7%, var(--paper));
+        border-color: color-mix(in srgb, var(--paint) 25%, var(--paper));
       }
       #deck b {
         display: none;
@@ -317,7 +318,7 @@
         padding: 18px;
         width: 185px;
         height: 110px;
-        background: #ffffffdf;
+        background: var(--paper);
         border-radius: 10px;
         transform: translate(-50%, -50%);
         color: var(--paint);
@@ -331,8 +332,8 @@
         bottom: 100px;
         left: 50%;
         transform: translateX(-50%);
-        background: var(--ink);
-        color: white;
+        background: var(--primary);
+        color: var(--on-primary);
         padding: 11px 17px;
         border-radius: 8px;
         font-size: 14px;
@@ -345,12 +346,12 @@
         box-shadow:
           0 4px 10px #2039510b,
           0 18px 54px #2039511c;
-        background: white;
+        background: var(--paper);
       }
       .sheet,
       #results {
-        border: 1px solid #cbd6e0;
-        background: white;
+        border: 1px solid var(--line);
+        background: var(--paper);
         border-radius: inherit;
         padding: 17px;
       }
@@ -369,7 +370,7 @@
         flex: none;
         display: grid;
         place-items: center;
-        background: color-mix(in srgb, var(--paint) 9%, white);
+        background: color-mix(in srgb, var(--paint) 9%, var(--paper));
         color: var(--paint);
         border-radius: 9px;
       }
@@ -413,7 +414,7 @@
         border-radius: 8px;
       }
       #draft::placeholder {
-        color: #617487;
+        color: var(--muted);
       }
       #draft:focus {
         outline: none;
@@ -445,7 +446,7 @@
         color: var(--forest);
       }
       #ideas[aria-expanded="true"] {
-        background: #e9f7f0;
+        background: var(--active);
       }
       #hint {
         padding-top: 11px;
@@ -508,14 +509,14 @@
       }
       #choices button.active {
         border-color: #62a794;
-        background: #eef9f5;
+        background: var(--active);
       }
       .tag,
       #draftMark {
         color: var(--forest);
       }
       .library {
-        color: #3c6095;
+        color: var(--blue);
       }
       @media (prefers-reduced-motion: no-preference) {
         .sheet,
@@ -676,20 +677,17 @@
 
       body,
       main {
-        background: var(--cream);
+        background: var(--base);
         color: var(--ink);
       }
       main {
-        background:
-          radial-gradient(ellipse at 80% 95%, #d9efdf, transparent 60%),
-          radial-gradient(ellipse at 0% 36%, #f5f1df, transparent 46%),
-          var(--cream);
+        background: var(--wash);
       }
       #paper {
         background: var(--dots);
       }
       header {
-        background: #fffffbc9;
+        background: var(--soft);
         backdrop-filter: blur(18px);
         padding-block: 9px;
       }
@@ -697,21 +695,21 @@
       summary,
       .toolbar button,
       #spaceToggle {
-        border-radius: 40px;
+        border-radius: 11px;
       }
       #save,
       #edit,
       #add,
       button.primary {
-        background: var(--ink);
+        background: var(--primary);
         border-color: transparent;
-        color: white;
-        border-radius: 30px;
+        color: var(--on-primary);
+        border-radius: 11px;
       }
       #spaceToggle {
-        border-color: #c5e7d2;
-        background: #def6e7;
-        color: #075939;
+        border-color: var(--line);
+        background: var(--active);
+        color: var(--forest);
       }
       #spaceToggle:before {
         content: "";
@@ -720,7 +718,7 @@
         height: 7px;
         border-radius: 100%;
         margin-right: 7px;
-        background: #09845b;
+        background: var(--beam);
       }
       #menu .panel,
       .toolbar,
@@ -732,7 +730,7 @@
       #empty {
         background: radial-gradient(
           ellipse closest-side,
-          #fafaf5 15%,
+          var(--base),
           transparent
         );
       }
@@ -750,15 +748,15 @@
       #start {
         padding: 10px 16px;
         margin: 16px 0 36px;
-        border: 1px solid #c0d5c9;
-        color: #104d37;
-        background: #fff;
-        border-radius: 30px;
+        border: 1px solid var(--line);
+        color: var(--forest);
+        background: var(--paper);
+        border-radius: 11px;
         font-weight: 600;
         font-size: 14px;
       }
       #start:hover {
-        background: #e1f8cd;
+        background: var(--active);
         text-decoration: none;
       }
       .art {
@@ -776,7 +774,7 @@
       .seed {
         position: relative;
         border-radius: 18px;
-        border-color: #183c2424;
+        border-color: var(--line);
         padding: 20px;
         min-height: 116px;
         transition: transform 0.24s;
@@ -785,16 +783,18 @@
         letter-spacing: -0.02em;
       }
       .seed.left {
-        background: linear-gradient(128deg, #fff1c6, #fff9e6);
+        background: var(--paper);
+        --accent: var(--amber);
       }
       .seed.right {
-        background: linear-gradient(128deg, #eee4ff, #faf7ff);
+        background: var(--paper);
+        --accent: var(--violet);
       }
       .seed.left b {
-        color: #835710;
+        color: var(--amber);
       }
       .seed.right b {
-        color: #603a97;
+        color: var(--violet);
       }
       .seed b {
         font:
@@ -805,13 +805,13 @@
       }
       .seed:hover:not(:disabled) {
         transform: translateY(-4px);
-        background-color: white;
+        background-color: var(--paper);
         box-shadow: var(--float);
       }
       #stats {
-        background: #ffffffbe;
+        background: var(--paper);
         border: 1px solid var(--line);
-        border-radius: 40px;
+        border-radius: 11px;
         padding: 7px 12px;
         margin: 0;
         left: 16px;
@@ -826,7 +826,7 @@
         max-width: 98%;
         margin: 0 auto 16px;
         isolation: isolate;
-        background: white;
+        background: var(--paper);
         border: 1px solid var(--line);
         border-radius: 23px;
         box-shadow: var(--float);
@@ -862,9 +862,9 @@
         border-radius: 22px;
       }
       .sheet {
-        background: linear-gradient(170deg, var(--tint), white 45%);
+        background: linear-gradient(170deg, var(--tint), var(--paper) 56%);
         padding: 19px;
-        border-color: #193f271a;
+        border-color: var(--line);
       }
       #editor .address {
         margin-bottom: 16px;
@@ -875,19 +875,19 @@
         background-color: transparent;
       }
       #stamp {
-        background: white;
+        background: var(--paper);
         border-radius: 14px;
         box-shadow: 0 2px 8px #12342c12;
       }
       #new {
         border-radius: 100%;
-        background: #ffffffb8;
+        background: var(--paper);
       }
       #draft {
-        background: #ffffffdb;
+        background: var(--soft);
         border-radius: 13px;
         line-height: 1.44;
-        border: 1px solid #234e3829;
+        border: 1px solid var(--line);
         padding: 13px;
       }
       #draft:focus {
@@ -901,8 +901,8 @@
         border-radius: 22px;
       }
       #ideas {
-        background: #edf6ec;
-        color: #0a543f;
+        background: var(--active);
+        color: var(--forest);
       }
       #results {
         border-radius: 19px;
@@ -1020,6 +1020,147 @@
           transition: none !important;
         }
       }
+
+      header .appearance {
+        margin-left: 12px;
+      }
+      header .group {
+        flex: 1;
+        flex-wrap: nowrap;
+      }
+      #title {
+        flex: 1;
+      }
+      button,
+      textarea,
+      input,
+      select,
+      summary {
+        border-color: var(--line);
+        color: var(--ink);
+      }
+      textarea,
+      input,
+      select,
+      option {
+        background: var(--paper);
+      }
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      #start,
+      #deck,
+      .seed,
+      .toolbar,
+      #editor,
+      .panel {
+        border-radius: 15px;
+      }
+      #empty h2 i {
+        font: inherit;
+        letter-spacing: inherit;
+      }
+      #empty h2 {
+        font-weight: 620;
+        letter-spacing: -0.06em;
+      }
+      .hero {
+        mix-blend-mode: normal;
+      }
+      .seed {
+        border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+      }
+      .seed:before {
+        content: "";
+        width: 25%;
+        height: 2px;
+        position: absolute;
+        left: 15%;
+        top: -1px;
+        background: var(--accent);
+        box-shadow: 0 0 9px var(--accent);
+      }
+      #deck button:hover:not(:disabled) {
+        border-color: var(--paint);
+        background: var(--tint);
+      }
+      #deck button .etch {
+        border: 1px solid color-mix(in srgb, var(--paint) 25%, transparent);
+      }
+      #spaceToggle:before {
+        box-shadow: 0 0 7px var(--signal);
+      }
+      #add,
+      #edit,
+      #save {
+        box-shadow: 0 0 18px var(--halo);
+      }
+      #add:hover,
+      #edit:hover,
+      #save:hover,
+      .primary:hover:not(:disabled) {
+        background: #89fadd;
+        color: #122540;
+      }
+      #draft:focus,
+      #choices button.active {
+        border-color: var(--beam);
+        box-shadow: 0 0 0 3px var(--halo);
+      }
+      #draft,
+      #starters select,
+      #kind,
+      #choices button {
+        color: var(--ink);
+      }
+      #results {
+        border-color: var(--line);
+      }
+      @media (max-width: 760px) {
+        header .group {
+          flex-basis: 100%;
+        }
+        header .appearance {
+          margin-left: 5px;
+        }
+      }
+      @media (min-width: 761px) and (max-width: 980px) {
+        header {
+          padding-inline: 12px;
+        }
+        .tools {
+          gap: 4px;
+        }
+        .tools button {
+          padding-inline: 9px;
+        }
+        #title {
+          padding-left: 7px;
+          margin-left: 7px;
+        }
+      }
+      @media (min-width: 1000px) and (max-width: 1310px),
+        (min-width: 761px) and (max-width: 950px) {
+        .inSpace header .logo {
+          display: none;
+        }
+        .inSpace header .tools {
+          gap: 5px;
+        }
+        .inSpace header .tools button {
+          padding-inline: 9px;
+        }
+        #title {
+          margin-left: 4px;
+          padding-left: 7px;
+        }
+      }
+      @media (min-width: 761px) and (max-width: 825px) {
+        header .logo {
+          display: none;
+        }
+      }
     </style>
     <style>
       <!--space-css-->
@@ -1034,6 +1175,7 @@
             >Pied Piper</span
           >
           <h1 id="title"></h1>
+          <div class="appearance" role="group" aria-label="Appearance"></div>
         </div>
         <div class="tools">
           <button id="spaceToggle" hidden>Space</button
@@ -1167,25 +1309,46 @@
           }
         };
       });
-      const colors = {
-        Idea: "#795411",
-        Question: "#5d50a2",
-        Comment: "#8e3e24",
-        Text: "#485c70",
-        Component: "#216396",
-        API: "#1f6490",
-        Decision: "#196453",
+      const accents = {
+        Idea: "amber",
+        Question: "violet",
+        Comment: "peach",
+        Text: "muted",
+        Component: "teal",
+        API: "blue",
+        Decision: "forest",
       };
-      const tints = {
-        Idea: "#fff2c9",
-        Question: "#efe6ff",
-        Comment: "#ffe2d3",
-        Text: "#eef1ef",
-        Component: "#dff4f3",
-        API: "#e4f4ff",
-        Decision: "#dcf8bd",
-      };
-      const ink = () => "#112f29";
+      const colors = {},
+        tints = {},
+        rimColors = {};
+      let inkColor, paperColor, beamColor;
+      const ink = () => inkColor;
+      function updatePalette() {
+        const style = getComputedStyle(document.documentElement);
+        const token = (name) => style.getPropertyValue("--" + name).trim();
+        inkColor = token("ink");
+        paperColor = token("paper");
+        beamColor = token("beam");
+        // Konva export and the DOM use the same sRGB colors.
+        const mix = (a, b, amount) =>
+          "#" +
+          [1, 3, 5]
+            .map((i) =>
+              Math.round(
+                parseInt(a.slice(i, i + 2), 16) * (1 - amount) +
+                  parseInt(b.slice(i, i + 2), 16) * amount,
+              )
+                .toString(16)
+                .padStart(2, "0"),
+            )
+            .join("");
+        for (const [kind, accent] of Object.entries(accents)) {
+          colors[kind] = token(accent);
+          tints[kind] = mix(paperColor, colors[kind], 0.085);
+          rimColors[kind] = mix(paperColor, colors[kind], 0.4);
+        }
+      }
+      updatePalette();
       const editor = $("editor");
       let placement = null,
         editing = false,
@@ -1404,7 +1567,8 @@
               6
         ) {
           const from =
-            area.getBoundingClientRect().left +
+            area.getBoundingClientRect().left -
+            document.querySelector("main").getBoundingClientRect().left +
             stage.x() +
             current().x * stage.scaleX();
           const to = from + W * stage.scaleX();
@@ -1456,7 +1620,11 @@
         const pos = edit ? c : point || c ? freeSpot(point) : null;
         anchor = pos
           ? {
-              x: box.left + stage.x() + (pos.x + W / 2) * stage.scaleX(),
+              x:
+                box.left -
+                document.querySelector("main").getBoundingClientRect().left +
+                stage.x() +
+                (pos.x + W / 2) * stage.scaleX(),
               y: box.top + stage.y() + (pos.y + H / 2) * stage.scaleY(),
             }
           : null;
@@ -1491,8 +1659,12 @@
       window.addEventListener("resize", positionNote);
       document.addEventListener("keydown", (e) => {
         if (
-          e.target.closest("#spacePanel, #joinSpace, #startSpace") ||
-          (innerWidth <= 1110 && document.body.classList.contains("inSpace"))
+          e.target.closest(
+            "#spacePanel, #joinSpace, #startSpace, #rail, #workspace",
+          ) ||
+          (document.body.classList.contains("inSpace") &&
+            document.body.dataset.view !== "canvas") ||
+          (innerWidth <= 999 && document.body.classList.contains("inSpace"))
         )
           return;
         if (e.key === "Escape" && !editor.hidden && e.target !== draft)
@@ -1661,21 +1833,28 @@
             new Konva.Rect({
               width: W,
               height: H,
-              cornerRadius: 18,
+              cornerRadius: 14,
               fillLinearGradientStartPoint: { x: 0, y: 0 },
               fillLinearGradientEndPoint: { x: W, y: H },
-              fillLinearGradientColorStops: [
-                0,
-                tints[c.kind],
-                1,
-                c.kind === "Decision" ? "#efffda" : "#ffffff",
-              ],
-              stroke: selected === c.id ? "#007451" : "#163f2a2b",
+              fillLinearGradientColorStops: [0, tints[c.kind], 1, paperColor],
+              stroke: selected === c.id ? beamColor : rimColors[c.kind],
               strokeWidth: selected === c.id ? 2 : 1,
-              shadowColor: "#284434",
-              shadowOffsetY: 6,
+              shadowColor: colors[c.kind],
+              shadowOffsetY: 2,
               shadowOpacity: 0.12,
               shadowBlur: 13,
+            }),
+          );
+          group.add(
+            new Konva.Line({
+              points: [32, 0, 99, 0],
+              stroke: colors[c.kind],
+              strokeWidth: 2,
+              lineCap: "round",
+              shadowColor: colors[c.kind],
+              shadowBlur: 8,
+              shadowOpacity: 0.68,
+              listening: false,
             }),
           );
           const glyph = engraving(artwork[Object.keys(colors).indexOf(c.kind)]);
@@ -1737,7 +1916,7 @@
           port.add(
             new Konva.Circle({
               radius: 13,
-              fill: "#ffffff",
+              fill: paperColor,
               stroke: colors[c.kind],
               strokeWidth: 1.5,
             }),
@@ -1789,6 +1968,9 @@
             bezier: true,
             fill: colors[c.kind],
             strokeWidth: 1.65,
+            shadowColor: colors[c.kind],
+            shadowBlur: 6,
+            shadowOpacity: 0.38,
             pointerWidth: 9,
             pointerLength: 10,
             listening: false,
@@ -2255,6 +2437,16 @@
         stage.size({ width: area.clientWidth, height: area.clientHeight });
         if (!manualView) fit();
       }).observe(area);
+      window.addEventListener("piper-theme", () => {
+        updatePalette();
+        for (const button of $("deck").children) {
+          button.style.setProperty("--paint", colors[button.dataset.kind]);
+          button.style.setProperty("--tint", tints[button.dataset.kind]);
+        }
+        editor.style.setProperty("--paint", colors[$("kind").value]);
+        editor.style.setProperty("--tint", tints[$("kind").value]);
+        draw();
+      });
       document.fonts.ready.then(() => layer.batchDraw());
       draw();
       fit();

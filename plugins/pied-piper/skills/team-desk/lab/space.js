@@ -50,28 +50,256 @@
   function status(text) {
     $("spaceStatus").textContent = text;
   }
+  let channel = "general",
+    view = demo ? "run" : "canvas";
+  const drafts = new Map();
+  const compact = matchMedia("(max-width: 999px)");
+  const stageRoot = document.querySelector("main");
+  const views = document.querySelectorAll("[data-view]");
+  const icons = {
+    canvas: "M3 3h7v7H3zM14 5h7v7h-7zM6 14h7v7H6z",
+    run: "M5 4l15 8-15 8z",
+    files: "M4 3h10l6 6v12H4zM14 3v6h6M8 13h8m-8 4h6",
+  };
+  for (const button of views) {
+    const kind = button.dataset.view;
+    button.insertAdjacentHTML(
+      "afterbegin",
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="' +
+        icons[kind] +
+        '"/></svg>',
+    );
+    button.onclick = () => openView(kind);
+  }
+  function layout() {
+    const chatting = !panel.hidden;
+    const small = compact.matches;
+    const active = chatting ? !small && view : view || "canvas";
+    document.body.dataset.view = active || "closed";
+    $("rail").hidden = !chatting || small;
+    $("workspace").hidden = !active || (!chatting && active === "canvas");
+    $("run").hidden = active !== "run";
+    $("files").hidden = active !== "files";
+    stageRoot.inert = active !== "canvas";
+    panel.setAttribute("role", active === "canvas" ? "region" : "main");
+    stageRoot.setAttribute("aria-label", "Shared canvas");
+    $("workspace").setAttribute("role", chatting ? "region" : "main");
+    $("workHeading").hidden = chatting;
+    views.forEach((btn) =>
+      btn.setAttribute("aria-pressed", String(active === btn.dataset.view)),
+    );
+    $("spaceToggle").textContent = chatting
+      ? "Full screen"
+      : "← Chat" + (unread ? " · " + unread : "");
+    $("spaceToggle").setAttribute("aria-expanded", String(chatting));
+    positionNote();
+  }
+  function openView(next) {
+    view = next;
+    toggle(!compact.matches);
+  }
   function toggle(open) {
     panel.hidden = !open;
     document.body.classList.toggle("inSpace", open);
-    if (open) {
-      unread = 0;
-      thread.scrollTop = thread.scrollHeight;
+    if (open) unread = 0;
+    layout();
+    if (open) thread.scrollTop = thread.scrollHeight;
+  }
+  compact.addEventListener("change", () => {
+    if (
+      !compact.matches &&
+      view !== "canvas" &&
+      panel.hidden &&
+      document.body.hasAttribute("data-view")
+    )
+      toggle(true);
+    else layout();
+  });
+  $("closePane").onclick = () => {
+    view = "";
+    toggle(true);
+  };
+  $("returnChat").onclick = () => toggle(true);
+  $("startCanvas").onclick = () => openView("canvas");
+  for (const label of ["general", "implementation", "review"]) {
+    const button = el("button", label);
+    button.dataset.channel = label;
+    button.onclick = () => switchChannel(label);
+    $("channels").append(button);
+    $("channelSelect").add(new Option(label, label));
+  }
+  function switchChannel(next) {
+    if (say.disabled) {
+      $("channelSelect").value = channel;
+      return;
     }
-    $("spaceToggle").textContent = unread ? "Space · " + unread : "Space";
-    $("spaceToggle").setAttribute("aria-expanded", String(open));
-    positionNote();
+    drafts.set(channel, { text: say.value, ref: cardRef });
+    channel = next;
+    $("channelSelect").value = channel;
+    $("channelTitle").textContent = channel;
+    $("channels")
+      .querySelectorAll("button")
+      .forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.channel === channel)),
+      );
+    typingUntil = 0;
+    say.value = drafts.get(channel)?.text || "";
+    say.placeholder = "Message #" + channel;
+    cardRef = drafts.get(channel)?.ref || "";
+    $("quote").hidden = !cardRef;
+    $("quote").querySelector("span").textContent = cardRef;
+    $("activity").textContent = "";
+    if (messages.length) showMessages(messages);
+    thread.scrollTop = thread.scrollHeight;
+  }
+  $("channelSelect").onchange = (e) => switchChannel(e.target.value);
+  switchChannel(channel);
+
+  function artifacts() {
+    $("artifactCount").textContent = board.cards.length;
+    const cards = board.cards.map((card, i) => {
+      const link = el("button", "");
+      link.append(
+        el("small", String(i + 1).padStart(2, "0") + "  /  " + badge(card)),
+        el("span", card.text),
+      );
+      link.onclick = () => {
+        openView("canvas");
+        if (!editor.hidden) return announce("Finish your open card first.");
+        select(card.id);
+        fit();
+      };
+      return link;
+    });
+    $("artifacts").replaceChildren(
+      ...(cards.length
+        ? cards
+        : [
+            el(
+              "p",
+              "Pin a message or create a canvas card to add an artifact.",
+            ),
+          ]),
+    );
+    $("downloadNotes").disabled = !cards.length;
+  }
+  $("downloadNotes").onclick = () => {
+    const note = [
+      "# " + board.title,
+      ...board.cards.map(
+        (c) =>
+          "## " +
+          badge(c) +
+          "\n\n" +
+          c.text
+            .split("\n")
+            .map((line) => "    " + line)
+            .join("\n"),
+      ),
+    ].join("\n\n");
+    const url = URL.createObjectURL(
+      new Blob([note], { type: "text/markdown" }),
+    );
+    saveURL(url, "feature-notes.md");
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+  function resetDemo() {
+    let version = 7;
+    const log = $("requestLog"),
+      tabs = document.querySelector(".tabsDemo");
+    log.replaceChildren();
+    tabs.replaceChildren();
+    $("serverTitle").textContent = "Launch plan";
+    $("versionNo").textContent = "v7";
+    function record(text, style) {
+      const row = el("div", "", style);
+      row.append(el("span", "PATCH /title"), el("strong", text));
+      log.querySelector("p")?.remove();
+      log.prepend(row);
+      if (log.childElementCount > 5) log.lastChild.remove();
+    }
+    ["Maya", "Leo"].forEach((user, i) => {
+      let current = version;
+      const form = el("form", ""),
+        field = el("input", ""),
+        label = el("label", user + "’s tab"),
+        send = el("button", "Save"),
+        info = el("small", "Draft · v7");
+      field.id = "draftTab" + i;
+      label.htmlFor = field.id;
+      field.required = true;
+      field.maxLength = 60;
+      field.value = i ? "Launch checklist" : "Launch plan — Q4";
+      form.append(label, info, field, send);
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        if (current !== version) {
+          info.textContent = "Conflict · draft kept";
+          form.dataset.state = "conflict";
+          record("412  Stale version", "conflict");
+          send.textContent = "Compare";
+          send.type = "button";
+          send.onclick = () => {
+            info.textContent = "Compare with server below";
+            send.textContent = "Use latest";
+            send.onclick = () => {
+              field.value = $("serverTitle").textContent;
+              current = version;
+              info.textContent = "Loaded v" + version;
+              send.textContent = "Save";
+              send.onclick = null;
+              form.dataset.state = "";
+              setTimeout(() => (send.type = "submit"), 0);
+            };
+          };
+          return;
+        }
+        current = ++version;
+        $("serverTitle").textContent = field.value;
+        $("versionNo").textContent = "v" + version;
+        info.textContent = "Saved · v" + version;
+        form.dataset.state = "success";
+        record("200  Saved v" + version, "success");
+      };
+      tabs.append(form);
+    });
+    log.append(el("p", "Save a draft to see the response."));
+  }
+  $("simulation").hidden = !demo;
+  $("appHost").hidden = demo;
+  if (demo) {
+    resetDemo();
+    $("restart").onclick = resetDemo;
+  } else {
+    $("runLabel").textContent = "Local preview";
+    $("restart").textContent = "Disconnect";
+    $("restart").onclick = () => $("frameMount").replaceChildren();
+    $("appForm").onsubmit = (e) => {
+      e.preventDefault();
+      const url = new URL($("appUrl").value);
+      if (
+        url.protocol !== "http:" ||
+        !["localhost", "127.0.0.1"].includes(url.hostname) ||
+        url.username ||
+        url.password ||
+        url.origin === location.origin
+      ) {
+        $("appHint").textContent =
+          "Use an HTTP app on localhost or 127.0.0.1, separate from this Space.";
+        return;
+      }
+      const frame = document.createElement("iframe");
+      frame.title = "Local app";
+      frame.sandbox = "allow-scripts";
+      frame.referrerPolicy = "no-referrer";
+      frame.src = url.href;
+      $("frameMount").replaceChildren(frame);
+      $("appHint").textContent =
+        "Local only. Apps that block frames or require sign-in may need their own tab.";
+    };
   }
   function face(n) {
     const b = el("span", Array.from(n)[0].toUpperCase(), "face");
-    b.style.background = [
-      "#fed2ae",
-      "#d7c8ff",
-      "#caeece",
-      "#ffe298",
-      "#c4e3fa",
-    ][Array.from(n).reduce((s, c) => s + c.codePointAt(0), 0) % 5];
-    if (demo && n === "Maya") b.style.background = "#d7c8ff";
-    if (demo && n === "Leo") b.style.background = "#ffc29e";
     b.title = n;
     return b;
   }
@@ -80,8 +308,26 @@
     $("faces").replaceChildren(...names.slice(0, 5).map(face));
     $("who").textContent = names.join(", ");
     $("who").title = names.join(", ");
+    const members = [...names, ...(enabled ? ["Piper"] : [])];
+    const key = JSON.stringify(members);
+    if ($("roster").dataset.list !== key) {
+      $("roster").dataset.list = key;
+      $("roster").replaceChildren(
+        ...members.map((n) => {
+          const person = el("div", "");
+          if (n === "Piper") {
+            const icon = new Image(24, 24);
+            icon.src = logo;
+            icon.alt = "";
+            icon.dataset.piper = "";
+            person.append(icon, el("span", n), el("small", "AI"));
+          } else person.append(face(n), el("span", n));
+          return person;
+        }),
+      );
+    }
     const typing = state.people
-      .filter((p) => p.typing && !p.me)
+      .filter((p) => p.typing && !p.me && p.channel === channel)
       .map((p) => p.name);
     $("activity").textContent = [
       state.busy ? "Piper is thinking…" : "",
@@ -97,9 +343,10 @@
       thread.scrollHeight - thread.scrollTop - thread.clientHeight < 55;
     if (panel.hidden && rows.length && messages.length) {
       unread++;
-      $("spaceToggle").textContent = "Space · " + unread;
+      $("spaceToggle").textContent = "← Chat · " + unread;
     }
     messages = rows;
+    rows = rows.filter((row) => (row.channel || "general") === channel);
     const content = [];
     if (!rows.length)
       content.push(
@@ -180,7 +427,7 @@
           status("Finish your open card first.");
           return;
         }
-        if (innerWidth <= 1110) toggle(false);
+        openView("canvas");
         const card = linked();
         if (card) {
           select(card.id);
@@ -219,6 +466,7 @@
           ? "View on canvas"
           : "Pin to canvas";
     }
+    artifacts();
     cardOptions();
   };
   function cardOptions() {
@@ -272,6 +520,7 @@
     const payload = {
       sid,
       name,
+      channel,
       revision,
       last: messages.at(-1)?.id,
       typing: Date.now() < typingUntil,
@@ -386,7 +635,14 @@
     if (demo) {
       showMessages([
         ...messages,
-        { name, role: "human", text: message, time: Date.now(), id: uid() },
+        {
+          name,
+          channel,
+          role: "human",
+          text: message,
+          time: Date.now(),
+          id: uid(),
+        },
       ]);
       say.value = "";
       clearRef();
@@ -395,12 +651,19 @@
     } else {
       say.disabled = true;
       $("sendLine").disabled = true;
-      enqueue({ message: say.value.trim() || "Thoughts?", reference: cardRef });
+      enqueue({
+        channel,
+        message: say.value.trim() || "Thoughts?",
+        reference: cardRef,
+      });
     }
   };
   $("spaceToggle").hidden = false;
   $("spaceToggle").onclick = () => toggle(panel.hidden);
-  $("fold").onclick = () => toggle(false);
+  $("fold").onclick = () => {
+    view = "canvas";
+    toggle(false);
+  };
   $("invite").onclick = async () => {
     if (demo) {
       window.open(
@@ -479,7 +742,7 @@
     $("disclosure").textContent =
       "Everyone here sees the conversation and canvas. " +
       (enabled
-        ? "Mention @piper to share the last 12 messages and 12 most recently added cards with the host’s " +
+        ? "Mention @piper to share the last 12 messages in this channel and 12 most recently added cards with the host’s " +
           config.space +
           " model."
         : "The host hasn’t enabled AI.") +

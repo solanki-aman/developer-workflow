@@ -140,7 +140,7 @@ class Space:
         self.cards = data.get("saved", self.cards)
         validate(self.cards)
 
-    def post(self, name, text, role="human", request=None):
+    def post(self, name, text, role="human", request=None, channel="general"):
         self.messages.append(
             dict(
                 id=secrets.token_hex(10),
@@ -148,24 +148,25 @@ class Space:
                 text=text,
                 role=role,
                 request=request,
+                channel=channel,
                 time=int(time.time() * 1000),
             )
         )
         self.messages = self.messages[-100:]
 
-    def respond(self, context, request):
+    def respond(self, context, request, channel):
         try:
             reply = self.generate(self.model, context)
             check(valid(reply, 12000))
             with self.lock:
-                self.post("Piper", reply[:2400], "ai", request)
+                self.post("Piper", reply[:2400], "ai", request, channel)
         except Exception:
             with self.lock:
                 self.post(
                     "Space",
                     "Piper couldn’t reply. Ask the host to check the model.",
                     "notice",
-                    request,
+                    request, channel,
                 )
         finally:
             with self.lock:
@@ -183,7 +184,9 @@ class Space:
                 and name.strip().lower() not in ("piper", "space")
             )
             check(sid in self.people or len(self.people) < 32)
-            self.people[sid] = (name, now, data.get("typing") is True)
+            channel = data.get("channel", "general")
+            check(channel in ("general", "implementation", "review"))
+            self.people[sid] = (name, now, data.get("typing") is True, channel)
             conflict = False
             if "changes" in data:
                 changes = data["changes"]
@@ -224,7 +227,7 @@ class Space:
                 if reference:
                     check(valid(reference, 240))
                     msg = "↳ " + reference + "\n" + msg
-                self.post(name, msg)
+                self.post(name, msg, channel=channel)
                 if ask:
                     request = self.messages[-1]["id"]
                     if self.busy or not self.model:
@@ -236,27 +239,27 @@ class Space:
                                 else "The host hasn’t connected a model."
                             ),
                             "notice",
-                            request,
+                            request, channel,
                         )
                     else:
                         self.busy = True
                         context = dict(
                             feature=self.title,
-                            conversation=self.messages[-12:],
+                            conversation=[m for m in self.messages if m["channel"] == channel][-12:],
                             cards=[
                                 {k: c[k] for k in ("kind", "text", "source")}
                                 for c in self.cards[-12:]
                             ],
                         )
                         threading.Thread(
-                            target=self.respond, args=(context, request), daemon=True
+                            target=self.respond, args=(context, request, channel), daemon=True
                         ).start()
             state = dict(
                 revision=self.revision,
                 conflict=conflict,
                 busy=self.busy,
                 people=[
-                    dict(name=v[0], typing=v[2], me=k == sid)
+                    dict(name=v[0], typing=v[2], channel=v[3], me=k == sid)
                     for k, v in self.people.items()
                 ],
             )

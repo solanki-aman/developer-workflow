@@ -2,6 +2,7 @@ import runpy
 from pathlib import Path
 import threading
 import unittest
+import time
 
 Space = runpy.run_path(
     str(Path(__file__).parent / "plugins/pied-piper/skills/team-desk/scripts/space.py")
@@ -69,6 +70,28 @@ class TestSpace(unittest.TestCase):
             self.assertEqual(len(contexts[0]["conversation"]), 12)
         finally:
             release.set()
+
+    def test_channel_context_and_shared_cards(self):
+        contexts = []
+
+        def generate(model, context):
+            contexts.append(context)
+            return "Review reply"
+
+        room = Space(self.data, "test", generate)
+        room.sync(dict(self.a, message="General message"))
+        room.sync(dict(self.b, message="@piper review this", channel="review"))
+        for _ in range(100):
+            state = room.sync(self.a)
+            if not state["busy"]:
+                break
+            time.sleep(.01)
+        reply = state["messages"][-1]
+        self.assertEqual((reply["role"], reply["channel"]), ("ai", "review"))
+        self.assertEqual([m["channel"] for m in contexts[0]["conversation"]], ["review"])
+        self.assertEqual(len(contexts[0]["cards"]), 2)
+        with self.assertRaises(ValueError):
+            room.sync(dict(self.a, channel="unknown"))
 
     def test_protect_roles_and_card_shape(self):
         with self.assertRaises(ValueError):

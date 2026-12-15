@@ -597,6 +597,14 @@ def server(workspace):
                 "/desk.js": ("desk.js", "text/javascript"),
                 "/desk.css": ("desk.css", "text/css"),
             }
+            shared = {
+                "/press.css": "text/css",
+                "/press.js": "text/javascript",
+                "/sans.woff2": "font/woff2",
+            }
+            if self.path in shared:
+                resource = ASSETS.parent / "lab" / "press" / self.path[1:]
+                return self.reply(resource.read_bytes(), mime=shared[self.path])
             if self.path == "/icon.png":
                 return self.reply(
                     (ASSETS.parents[2] / ".claude-plugin/icon.png").read_bytes(),
