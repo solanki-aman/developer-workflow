@@ -23,7 +23,9 @@ The connected paths draw on [Bencho](https://bencho.dev/) and [Kobra](https://ko
 
 The build versions stylesheet and script URLs by content hash so a new page cannot reuse stale versions of those files. The dependency diagram declares its stroke and fill in SVG as a fallback.
 
-The interactive change map uses a sample save across four repositories. Each file button reveals its own review question or finding.
+The workflow tour has four sections. Each example pairs a prompt with a screenshot or an illustrative output. A link such as [contract checks](https://solanki-aman.github.io/developer-workflow/#review/contract-checks) opens the selected example. The editable [recovery canvas](../examples/conflict/recovery.json) opens through **Open** on the standalone canvas.
+
+The review map uses four fictional repositories. It deliberately marks the agent checkout as unavailable. The contract example mirrors the two fields in [the check profile](../checks/feature.json) and simulates a correction in the browser. The [retry probe](../examples/conflict/probe.py) is a separate in-memory simulation. The slide brief and storyboard illustrate the written deliverables.
 
 The latency chart adapts the polygon geometry and animation of [EvilCharts’ isometric bar chart](https://github.com/legions-developer/evilcharts/blob/main/src/registry/blocks/recharts/b-isometric-bar-chart.tsx) to browser SVG ([MIT notice](evilcharts-MIT.txt)).
 

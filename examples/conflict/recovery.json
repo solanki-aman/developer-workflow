@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "title": "Two-tab saves",
+  "cards": [
+    {"id":"q","parent":null,"kind":"Question","source":"Author","ai":false,"x":0,"y":108,"text":"What if my teammate saves first?"},
+    {"id":"a","parent":"q","kind":"Idea","source":"Author","ai":false,"x":345,"y":0,"text":"Keep my draft here and show a warning."},
+    {"id":"b","parent":"q","kind":"Idea","source":"Author","ai":false,"x":345,"y":216,"text":"Save a separate copy so I can finish later."},
+    {"id":"c","parent":"a","kind":"API","source":"Context","ai":false,"x":690,"y":0,"text":"HTTP 412\ncurrent_version: 8\nNo saved title"},
+    {"id":"d","parent":"b","kind":"Question","source":"Author","ai":false,"x":690,"y":216,"text":"Can I find my copy after closing this tab?"}
+  ]
+}

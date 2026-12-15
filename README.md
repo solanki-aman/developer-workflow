@@ -18,7 +18,7 @@ Pied Piper works inside **Claude Code, Codex and Cursor**. Bring a ticket, a ske
 | [Test a first click against API evidence](#design-from-api-evidence) | [Practice with questions based on your Git history](#learn-from-your-commits) | [Interrogate a PR or challenge your own diff](#use-it-during-a-feature) |
 | [Give design a handoff with real constraints](#hand-a-feature-to-design) | [Find reusable code and challenge duplicate flags](#decide-what-ships-together) | [Draft the PR, demo storyboard and slide brief](#add-optional-tools) |
 
-**Try the two-tab save.** A teammate edits a title while your draft is still open. Does your next save protect their work? [Run the example](examples/conflict/) or [explore the five interactive cards](https://solanki-aman.github.io/developer-workflow/#story).
+**Try the two-tab save.** A teammate edits a title while your draft is still open. Does your next save protect their work? [Run the example](examples/conflict/) or [explore the workflow and copy a prompt](https://solanki-aman.github.io/developer-workflow/#story).
 
 <details>
 <summary>See the workflow from ticket to pull request</summary>

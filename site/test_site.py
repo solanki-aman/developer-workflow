@@ -55,18 +55,36 @@ with sync_playwright() as pw:
             file_button.click()
             expect(file_button).to_have_attribute('aria-pressed','true')
             expect(tab.locator('#finding')).to_contain_text(term)
-        for i in range(3):
-            category=tab.locator('.feature-map button').nth(i)
-            category.click()
-            expect(category).to_have_attribute('aria-pressed','true')
-            expect(tab.locator('#stops a')).to_have_count(4)
+        expect(tab.locator('#reason')).to_contain_text('No agent checkout supplied')
+        for stage,count in [('brainstorm',5),('team',4),('review',6),('ship',4)]:
+            chapter=tab.locator('#'+stage)
+            choices=chapter.locator('.choices button')
+            expect(choices).to_have_count(count)
+            for category in choices.all():
+                category.click()
+                expect(category).to_have_attribute('aria-pressed','true')
+                expect(chapter.locator('.choices [aria-pressed=true]')).to_have_count(1)
+                chapter.locator('.visual img').evaluate_all("imgs=>Promise.all(imgs.map(img=>img.decode()))")
+                assert chapter.locator('.source').get_attribute('href')
+                chapter.locator('.ask button').click()
+                assert tab.evaluate('navigator.clipboard.readText()')==chapter.locator('blockquote').inner_text()
+                assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                if stage=='review' and category.inner_text()=='Cross-repo review':
+                    assert tab.locator('.network').evaluate("""net=>[...net.querySelectorAll('button')].every(b=>
+                        b.getBoundingClientRect().right<=net.parentElement.getBoundingClientRect().right &&
+                        b.scrollWidth<=b.clientWidth)""")
+        tab.goto(url+'/#review/contract-checks')
+        tab.reload()
+        expect(tab.locator('#eventName')).to_have_text("canvas_update")
+        tab.click('#matchEvent')
+        expect(tab.locator('#eventName')).to_have_text("canvas_updated")
+        expect(tab.locator('.verdict')).to_contain_text("still need runtime tests")
+        tab.click('#matchEvent')
+        expect(tab.locator('.verdict')).to_contain_text("Mismatch")
         expect(tab.locator('.samples a')).to_have_count(7)
-        for i in range(5):
-            tab.locator('#fan button').nth(i).click()
-            expect(tab.locator('#count')).to_contain_text(f'0{i+1} /')
-            tab.locator('#figure img').evaluate_all("imgs=>Promise.all(imgs.map(img=>img.decode()))")
-        tab.click('#next')
-        tab.click('#prev')
+        with tab.expect_download() as download:
+            tab.locator('.download').click()
+        recovery=download.value.path().read_bytes()
         for i in range(4):
             tab.locator('#clients button').nth(i).click()
             tab.click('#copyCode')
@@ -78,6 +96,9 @@ with sync_playwright() as pw:
         board.wait_for_load_state()
         expect(board.locator('#deck button')).to_have_count(7)
         assert board.locator(".hero").evaluate('img=>img.naturalWidth>0')
+        board.set_input_files('#file',dict(name='recovery.json',mimeType='application/json',buffer=recovery))
+        expect(board.locator('#list option')).to_have_count(6)
+        expect(board.locator('#title')).to_have_text('Two-tab saves')
         for i,kind in enumerate("Idea Question Comment Text Component API Decision".split()):
             board.goto(url+'/' + tab.locator('.samples a').nth(i).get_attribute("href"))
             expect(board.locator("#kind")).to_have_value(kind)

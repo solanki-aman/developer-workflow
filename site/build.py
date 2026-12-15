@@ -11,9 +11,13 @@ for name in ('site.js','site.css','index.html','evilcharts-MIT.txt'):
     shutil.copy(site/name,out/name)
 
 shutil.copytree(desk/'lab/press',out/'press',ignore=shutil.ignore_patterns('confetti.js','beui-MIT.txt','italic*'))
-for name in ('team-pulse','reviewer','review-context','debate'):
+for name in ('team-pulse','reviewer','review-context','debate','think-aloud','self-review'):
     shutil.copy(root/f'assets/claude-code/{name}.png',out)
-shutil.copy(root/'examples/research/canvas-branches.png',out)
+for name in ('canvas-branches','study','canvas'):
+    shutil.copy(root/f'examples/research/{name}.png',out)
+for name in ('recovery.webp','recovery.json'):
+    shutil.copy(root/'examples/conflict'/name,out)
+shutil.copy(root/'assets/space-canvas.webp',out)
 shutil.copy(root/'assets/space.webp',out)
 logo=out/'piper.png'
 shutil.copy(root/'assets/pied-piper.png',logo)
