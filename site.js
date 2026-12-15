@@ -1,54 +1,5 @@
 const $ = (id) => document.getElementById(id);
 const repo = "https://github.com/solanki-aman/developer-workflow";
-const cases = [
-  [
-    "Plan",
-    "grape",
-    "Should a failed save retry?",
-    "The ticket says to retry automatically. But what if a teammate saved a newer version? Start with the outcome you need and challenge the proposed fix.",
-    "Use Pied Piper to challenge automatic retries for stale saves. Ask me which changes must survive before proposing a solution.",
-    "debate.png",
-    "A developer challenging a ticket assumption",
-  ],
-  [
-    "Explore",
-    "sky",
-    "Give the user a way out.",
-    "Compare “Save a copy” with “Reload latest.” Sketch both paths, label AI suggestions and decide which one protects the draft.",
-    "Open a Pied Piper canvas. Sketch two recovery flows for a rejected save and identify the existing components we can reuse.",
-    "canvas-branches.png",
-    "A different sample board showing branches for a delayed chart",
-  ],
-  [
-    "Build",
-    "lime",
-    "Two edits. One handler.",
-    "Team Pulse surfaces overlapping work on the save handler. Find the other developer, agree on the response contract and record the decision.",
-    "Run the Pied Piper Team Desk demo. Who else is changing the save handler and what do we need to agree on?",
-    "team-pulse.png",
-    "Team Pulse showing overlapping work and a failed check",
-  ],
-  [
-    "Review",
-    "pink",
-    "One save could erase a teammate’s edit.",
-    "Two tabs edited the same title. The server accepted a stale draft with HTTP 200 instead of rejecting it with 412. Follow the save into the unchanged client to see where a retry could overwrite the newer title.",
-    "Run the Pied Piper review demo. Which test proves the newer title survives? Trace the extra database call and check the latency budget.",
-    null,
-    null,
-  ],
-  [
-    "Explain",
-    "sun",
-    "Make the decision reviewable.",
-    "Give the reviewer a failing example, a request and response, and the order of events. Say what remains untested. You decide when to publish.",
-    "Use Pied Piper to draft a private PR for the stale-save fix. Include the sequence diagram, proof that newer edits survive and the rollback risk.",
-    "reviewer.png",
-    "Reviewer prompts in the coding agent",
-  ],
-];
-const pad = (n) => String(n).padStart(2, "0");
-
 function button(parent, label, action) {
   const el = document.createElement("button");
   el.textContent = label;
@@ -82,102 +33,346 @@ function latencyChart() {
 const findings = [
   [
     "Stale draft accepted",
-    "Expected HTTP 412. The API returned 200, risking an overwrite of a newer edit.",
+    "The sample trace shows 200 instead of 412. A stale save can replace a newer edit.",
   ],
   [
     "Check retry behavior",
-    "Does the client keep the original version when it retries a rejected save?",
+    "An earlier incident involved a retry. Check whether this revision keeps the original version after rejection.",
   ],
   [
     "Preserve the local draft",
     "Verify that the dashboard offers a comparison before replacing the user’s text.",
   ],
   [
-    "Inspect the unchanged caller",
-    "Does the agent report the conflict or quietly repeat the write?",
+    "Missing checkout · unchanged caller",
+    "No agent checkout supplied. Provide its revision and inspect tools.py before ruling out a silent retry.",
   ],
 ];
-const nodes = [...document.querySelectorAll(".network button")];
+const examples = repo + "/tree/main/examples/";
+const skills = repo + "/tree/main/plugins/pied-piper/skills/";
+const desk = skills + "team-desk/";
+const tour = {
+  brainstorm: [
+    [
+      "Canvas",
+      "Sketch two ways to save a draft.",
+      "The ticket asks for an automatic retry. Branch a question into two alternatives. Keep a local copy, or ask the user to resolve the conflict. AI suggestions stay labeled as you edit and export.",
+      "Use Pied Piper to open a canvas. Branch from “What if someone else saved first?” Compare an inline warning with saving a separate copy. Ask me to choose and record why.",
+      "recovery.webp",
+      "Two-tab saves with branches for an inline warning and a separate copy",
+      "Open canvas",
+      "canvas.html",
+    ],
+    [
+      "Think Aloud",
+      "Explain the bug in private.",
+      "In Team Desk, type through your reasoning without starting a model turn. A handoff starts blank. Write just the question you want to carry into self-review.",
+      "Use Pied Piper for a private self-review. My question is “Can a retry erase a teammate’s edit?” Show me the smallest failing example. Do not post anything.",
+      "think-aloud.png",
+      "Private Think Aloud in Claude Code",
+      "See what leaves the scratchpad",
+      examples + "workspace",
+    ],
+    [
+      "Debate a ticket",
+      "Defend the opposite choice.",
+      "Override a Jira assumption and explain your reasoning. Piper can ask you to defend the other side, look for an existing solution and record the tradeoff. Your ticket stays unchanged.",
+      "Use Pied Piper to challenge this ticket. It asks for automatic retries. Hear my reasoning first, then have me argue for the opposite approach. Find an existing conflict handler before suggesting new code.",
+      "debate.png",
+      "A developer responding to a challenge in Debate",
+      "Read the decision",
+      examples + "conflict#decision",
+    ],
+    [
+      "Design handoff",
+      "Can the API support this screen?",
+      "A side-by-side comparison needs the saved text. This rejection only returns a version number. Give design the response, reusable components, event order and open questions in Markdown and JSON.",
+      "Use Pied Piper to prepare a design handoff. Trace the save response, find reusable components and show which recovery states need another API call. Leave the UX decision open.",
+      "canvas.png",
+      "A handoff opened on the canvas with API and component cards",
+      "Read a sample design handoff",
+      examples + "handoff",
+    ],
+    [
+      "UX research",
+      "What would someone click first?",
+      "Compare an inline warning with a separate copy. Run a first-action study with consenting participants. Review the choices, time, confidence and uncertainty before picking a design.",
+      "Use Pied Piper to draft a first-action study for recovering a rejected save. Compare “Keep as draft” and “Save a copy”. Keep the success criteria separate from the participant instructions.",
+      "study.png",
+      "First-action study for a rejected save",
+      "Try the study with your team",
+      examples + "research#test-a-first-action",
+    ],
+  ],
+  team: [
+    [
+      "Channels",
+      "Try a save in two tabs.",
+      "Save Maya’s title, then Leo’s. The preview keeps Leo’s draft. The demo can compare titles because it holds both. A real app needs a way to read the saved text. Discuss that gap in a channel and pin the answer to the canvas.",
+      "Start a Pied Piper Space for the save conflict. Help me invite a teammate and put the API question on our shared canvas. Explain who can see each channel.",
+      "space.webp",
+      "Scripted Space with the team discussing a rejected save beside the running example",
+      "Try the scripted Space",
+      "canvas.html?space=demo",
+    ],
+    [
+      "Shared canvas",
+      "Keep the decision next to the discussion.",
+      "In a hosted Space, work on the same cards, mention @piper if a model is enabled, and export feature notes as Markdown. Each teammate can preview a local app. Everyone in the Space can read all channels.",
+      "Help me host a Pied Piper Space for a teammate. Explain how to share the private link, pin a reply, open a local preview and save our decisions before stopping.",
+      "space-canvas.webp",
+      "Channel, conversation and shared canvas shown side by side",
+      "Host a live Space",
+      repo + "#start-a-space",
+    ],
+    [
+      "Team Pulse",
+      "Catch two edits to the same file.",
+      "Team Pulse brings recorded work, failing checks and requests for help into one view. See who is touching the save handler and agree on a contract before writing two fixes.",
+      "Run the Pied Piper Team Desk demo. Who else is changing the save handler? Show the failing check and draft a question for that teammate. Wait before sending.",
+      "team-pulse.png",
+      "Team Pulse in Claude Code with overlapping work and a failing check",
+      "Explore Team Pulse",
+      repo + "#what-needs-my-attention",
+    ],
+    [
+      "Git coaching",
+      "Practice the decision you keep making.",
+      "In a private feature session, Piper can sample your own recent commits in trusted checkouts. If retries keep coming up, expect a harder question. Correct its interpretation, ask for a hint or skip.",
+      "Start a private Pied Piper feature session. Look for recurring decisions in my own recent commits. Ask me one question about failure handling and let me answer before you suggest a solution.",
+      "retryExample",
+      null,
+      "Read how coaching works",
+      desk + "coaching.md",
+    ],
+  ],
+  review: [
+    [
+      "Cross-repo review",
+      "Follow the change beyond the diff.",
+      "Give Piper the checkouts and a comparison base for each. Select a file to see a finding, a question or a missing checkout. This example maps four repos. The agent’s retry behavior is still unknown.",
+      "Use Pied Piper to review the save change privately across my API, client, UI and agent repos. Confirm the comparison bases, trace unchanged callers and list missing checkouts separately from verified findings.",
+      "mapExample",
+      null,
+      "See the review evidence",
+      "review-context.png",
+    ],
+    [
+      "Contract checks",
+      "One letter can break a refresh.",
+      "Map the producer and consumer fields once in a trusted profile. Run the check manually or wire it into an optional hook. Try matching the event names here to see exactly what a pass covers.",
+      "Run the Pied Piper contract example. Show the producer and consumer JSON pointers, how to map them to my checkouts and which runtime behaviors still need tests.",
+      "contractExample",
+      null,
+      "Inspect the setup and profile",
+      repo + "/tree/main/checks#configure-a-feature",
+    ],
+    [
+      "Private self-review",
+      "Try to break your own fix.",
+      "Challenge the failure path before opening a PR. Look for a forgotten caller, a duplicate helper, a vague name or a comment that leaves instructions for another agent. Keep findings in your session.",
+      "Run a private Pied Piper self-review on this branch. Show a counterexample, its file and line, and the smallest test that would catch it. Check reuse and naming. Do not post comments.",
+      "self-review.png",
+      "Self-review inside Claude Code",
+      "See the self-review checklist",
+      skills + "self-review",
+    ],
+    [
+      "Performance",
+      "What did the extra call cost?",
+      "Compare supplied measurements for the same workload. In this sample, database calls doubled and p95 grew by 52 ms against a 5 ms budget. Inspect the trace before assigning a cause.",
+      "Run the Pied Piper review demo. Compare p95 latency, database calls, memory and tokens against their budgets. Separate the measured changes from suspected causes.",
+      "latency",
+      null,
+      "Inspect the sample measurements",
+      desk + "assets/sample.json",
+    ],
+    [
+      "Event order",
+      "Does the user see events in order?",
+      "A slow chart can arrive first and appear last. Compare API arrival, meaningful content on screen and screen reader announcements. A final screenshot alone can hide the problem.",
+      "Use Pied Piper to review the ordered block trace. Compare arrival, visible content and announcements for a slow chart followed by fast text. Tell me which evidence is missing.",
+      "orderExample",
+      null,
+      "See how to check event order",
+      repo + "#preserve-the-order-people-experience",
+    ],
+    [
+      "Reviewer questions",
+      "Ask for the test the PR is missing.",
+      "Review someone else’s change from a pinned revision. Find the two files worth reading first, test the strongest counterexample and draft a precise question for the author.",
+      "Use Pied Piper to review this PR. Which two files should I read first? Show the smallest counterexample and draft one evidence-backed question. Keep the review private.",
+      "retryExample",
+      null,
+      "Read the runnable retry probe",
+      examples + "conflict#reproduce-from-the-repository-root",
+    ],
+  ],
+  ship: [
+    [
+      "Pull request",
+      "Show reviewers where to start.",
+      "Draft the decision, a sequence diagram, sanitized requests and responses, screenshots and open risks. Link each affected repo and say what you verified. You choose when to publish.",
+      "Use Pied Piper to draft a private PR. Include a reading order across repos, a sequence diagram, sanitized HTTP examples, screenshots where available, test evidence and remaining risks. Do not publish.",
+      "prExample",
+      null,
+      "Read the sample PR",
+      examples + "conflict",
+    ],
+    [
+      "Rollout",
+      "Decide what needs its own flag.",
+      "Compare existing controls, audiences and rollback needs. Test both paths, name an owner and set a removal condition. Keep required coverage until the team approves a change.",
+      "Use Pied Piper to review rollout. Which existing flag covers this change? Show the independent rollback case, both test paths and the condition for retiring the flag.",
+      "flagExample",
+      null,
+      "Read the rollout checks",
+      desk + "practice.md",
+    ],
+    [
+      "Annotated demo",
+      "Give teammates a short walkthrough.",
+      "Keep screenshots in the PR. For a new feature, draft a silent demo with captions and a pause on the result. Record the MP4 separately and keep it in the showcase repo under the feature ID.",
+      "Use Pied Piper to draft a 30-second silent demo storyboard for the two-tab save. Include timecodes, captions, the focus of each shot and what must be verified before recording.",
+      "demoExample",
+      null,
+      "Open the demo checklist",
+      skills + "prepare-pr/assets/showcase.md#demo",
+    ],
+    [
+      "Executive slide",
+      "Explain the outcome to leadership.",
+      "Turn a new feature into a one-slide brief. Lead with the benefit, show one example and qualify the evidence. Render the editable slide separately and store it with the demo in the showcase repo.",
+      "Use Pied Piper to draft a one-slide executive brief. Explain the user problem, what changed and what the simulation proves. Label untested outcomes. Keep the brief separate from the PR.",
+      "briefExample",
+      null,
+      "See the slide requirements",
+      skills + "prepare-pr/assets/showcase.md#executive-slide",
+    ],
+  ],
+};
 function selectFile(i) {
+  const nodes = document.querySelectorAll(".network button");
   nodes.forEach((node, k) => node.setAttribute("aria-pressed", i === k));
   $("finding").textContent = findings[i][0];
   $("reason").textContent = findings[i][1];
 }
-nodes.forEach((node, i) => (node.onclick = () => selectFile(i)));
-selectFile(0);
-$("reviewLink").onclick = () => show(3);
-let current = 0;
-cases.forEach(([label, tone], i) => {
-  const pick = button("fan", "", () => {
-    show(i);
-
-    $("caseTitle").focus({ preventScroll: true });
-  });
-  const title = document.createElement("strong");
-  title.textContent = label;
-  const sub = document.createElement("span");
-  sub.textContent = [
-    "Challenge assumptions",
-    "Compare designs",
-    "Coordinate edits",
-    "Check dependencies",
-    "Prepare the PR",
-  ][i];
-  pick.append(engraving(7 + i), title, sub);
-});
-$("caseTitle").tabIndex = -1;
-function show(i) {
-  current = (i + cases.length) % cases.length;
-  const [label, tone, title, desc, prompt, img, alt] = cases[current];
-  $("count").textContent = pad(current + 1) + " / 05";
-  $("caseTitle").textContent = title;
-  $("intro").textContent = desc;
-  $("prompt").textContent = prompt;
-  $("figure").replaceChildren();
-  if (img) {
+function illustrate(figure, img, alt) {
+  if (alt) {
     const shot = new Image();
     shot.src = img;
     shot.alt = alt;
     shot.loading = "lazy";
-    $("figure").append(shot);
-  } else {
-    $("figure").innerHTML =
-      '<div class="trace"><span class="key">Demo · 100 two-tab saves</span><h3>p95 latency rose 63%</h3>' +
-      latencyChart() +
-      "<p><strong>52 ms slower · 5 ms allowed</strong><br>Database calls doubled from one to two per save. Check the trace to see how much time the extra call added.</p></div>";
+    const zoom = document.createElement("a");
+    zoom.href = img;
+    zoom.target = "_blank";
+    zoom.rel = "noopener";
+    zoom.append(shot);
+    figure.append(zoom);
+    return;
   }
-  const link = document.createElement("a");
-  link.href = [
-    repo + "/tree/main/examples/conflict",
-    "canvas.html",
-    repo + "#what-needs-my-attention",
-    "review-context.png",
-    repo + "/tree/main/examples/workspace",
-  ][current];
-  link.textContent =
-    [
-      "Inspect the sample conflict",
-      "Open the interactive canvas",
-      "Try Team Pulse",
-      "See the review evidence",
-      "Read the sample PR",
-    ][current] + " →";
-  link.target = "_blank";
-  link.rel = "noopener";
-  $("figure").append(link);
-  Array.from($("fan").children).forEach((b, k) =>
-    b.setAttribute("aria-pressed", k === current),
-  );
-  animate($("case"));
+  if (img === "latency") {
+    figure.innerHTML =
+      '<div class="trace"><span class="key">Demo · 100 two-tab saves</span><h4>p95 latency rose 63%</h4>' +
+      latencyChart() +
+      "<p>Before &nbsp; 1 database call &nbsp; · &nbsp; After &nbsp; 2 calls</p></div>";
+    return;
+  }
+  figure.append($(img).content.cloneNode(true));
+  if (img === "mapExample") {
+    figure
+      .querySelectorAll(".network button")
+      .forEach((node, i) => (node.onclick = () => selectFile(i)));
+    selectFile(0);
+  }
+  if (img === "contractExample") {
+    const control = $("matchEvent");
+    const result = figure.querySelector(".verdict");
+    const original = result.textContent;
+    control.onclick = () => {
+      const matched = $("eventName").textContent === "canvas_update";
+      $("eventName").textContent = matched ? "canvas_updated" : "canvas_update";
+      result.textContent = matched
+        ? "Identifiers match. Event delivery, refresh and draft retention still need runtime tests."
+        : original;
+      control.textContent = matched ? "Restore mismatch" : "Match the UI event";
+    };
+  }
 }
+
+function renderChapter(id, entries) {
+  const mount = $(id).querySelector(".explorer");
+  const choices = document.createElement("div");
+  choices.className = "choices";
+  choices.setAttribute("role", "group");
+  choices.setAttribute("aria-labelledby", $(id).querySelector("h2").id);
+  const panel = document.createElement("div");
+  panel.id = id + "-case";
+  panel.className = "example";
+  panel.innerHTML =
+    '<div class="explain"><div aria-live="polite"><h3></h3><p></p></div><div class="ask"><span class="key">Try in your coding agent</span><blockquote></blockquote><button type="button">Copy prompt</button></div></div><div class="evidence"><div class="visual"></div><a class="source" target="_blank" rel="noopener"></a></div>';
+  mount.append(choices, panel);
+  const quote = panel.querySelector("blockquote");
+  panel.querySelector("button").onclick = () => copy(quote);
+  const source = panel.querySelector(".source");
+  const figure = panel.querySelector(".visual");
+  const download = document.createElement("a");
+  download.className = "download";
+  download.textContent = "Download editable canvas ↓";
+  download.href = "recovery.json";
+  download.download = "recovery.json";
+  const routes = entries.map(
+    ([label]) =>
+      "#" + id + "/" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  );
+  function choose(i) {
+    const [label, title, desc, prompt, img, alt, caption, url] = entries[i];
+    Array.from(choices.children).forEach((b, k) =>
+      b.setAttribute("aria-pressed", k === i),
+    );
+    panel.querySelector("h3").textContent = title;
+    panel.querySelector("p").textContent = desc;
+    quote.textContent = prompt;
+    source.textContent = caption;
+    const arrow = document.createElement("span");
+    arrow.className = "external";
+    arrow.setAttribute("aria-hidden", "true");
+    source.append(arrow);
+    if (img === "recovery.webp") source.after(download);
+    else download.remove();
+    source.href = url;
+    figure.replaceChildren();
+    illustrate(figure, img, alt);
+    animate(panel);
+  }
+  entries.forEach(([label], i) => {
+    const item = document.createElement("button");
+    item.textContent = label;
+    item.setAttribute("aria-controls", panel.id);
+    item.onclick = () => {
+      choose(i);
+      history.replaceState(null, "", routes[i]);
+    };
+    choices.append(item);
+  });
+  function followLink() {
+    const index = routes.indexOf(location.hash);
+    if (index >= 0) {
+      choose(index);
+      $(id).scrollIntoView({ behavior: "instant" });
+    } else if (location.hash === "#" + id) choose(0);
+  }
+  choose(0);
+  addEventListener("hashchange", followLink);
+  if (routes.includes(location.hash))
+    addEventListener("load", followLink, { once: true });
+}
+Object.entries(tour).forEach(([id, entries]) => renderChapter(id, entries));
 function animate(el) {
   el.classList.remove("swap");
   void el.offsetWidth;
   el.classList.add("swap");
 }
-$("prev").onclick = () => show(current - 1);
-$("next").onclick = () => show(current + 1);
-show(3);
 let timer;
 async function copy(el) {
   try {
@@ -193,7 +388,6 @@ async function copy(el) {
   clearTimeout(timer);
   timer = setTimeout(() => ($("status").textContent = ""), 3000);
 }
-$("try").onclick = () => copy($("prompt"));
 const setups = [
   [
     "Claude Code",
@@ -245,93 +439,6 @@ setups.forEach(([name], i) => button("clients", name, () => setup(i)));
 setup(0);
 $("copyCode").onclick = () => copy($("code"));
 
-const guide = [
-  [
-    [
-      "Challenge a ticket",
-      "Talk through your idea, reverse the argument and record where you disagree with Jira.",
-      "use-it-during-a-feature",
-    ],
-    [
-      "Sketch a few paths",
-      "Branch ideas on the canvas. Choose which labeled AI suggestions to keep.",
-      "canvas",
-    ],
-    [
-      "Test the first click",
-      "Run a first-action study and compare what participants do with what you expected.",
-      "design-from-api-evidence",
-    ],
-    [
-      "Hand off to design",
-      "Give a designer reusable components, API examples and open questions in one packet.",
-      "hand-a-feature-to-design",
-    ],
-  ],
-  [
-    [
-      "Spot a collision",
-      "Use Team Pulse to see when two people are working on the same files.",
-      "what-needs-my-attention",
-    ],
-    [
-      "Start a space",
-      "Chat in channels with teammates and Piper. Open the canvas, preview a local app or export the cards as Markdown.",
-      "start-a-space",
-    ],
-    [
-      "Practice the hard part",
-      "Get a private question based on recurring patterns in your own Git history.",
-      "learn-from-your-commits",
-    ],
-    [
-      "Reuse what works",
-      "Check existing helpers, flag coverage and rollback plans before adding another switch.",
-      "decide-what-ships-together",
-    ],
-  ],
-  [
-    [
-      "Follow a change across repos",
-      "Trace untouched callers and compare supplied latency, query counts and response examples.",
-      "trace-a-change-across-repositories",
-    ],
-    [
-      "Catch events out of order",
-      "Compare API arrival with what people see and what screen readers announce.",
-      "preserve-the-order-people-experience",
-    ],
-    [
-      "Interrogate a PR",
-      "Challenge your own diff or ask for the smallest counterexample in a teammate’s PR.",
-      "use-it-during-a-feature",
-    ],
-    [
-      "Show what changed",
-      "Draft a PR with screenshots and a sequence diagram, plus a demo storyboard and executive slide brief.",
-      "add-optional-tools",
-    ],
-  ],
-];
-const stages = Array.from(document.querySelectorAll("#features button"));
-function explore(index) {
-  stages.forEach((button, i) =>
-    button.setAttribute("aria-pressed", i === index),
-  );
-  $("stops").replaceChildren(
-    ...guide[index].map(([title, description, anchor]) => {
-      const link = document.createElement("a");
-      link.href = anchor === "canvas" ? "canvas.html" : repo + "#" + anchor;
-      const heading = document.createElement("strong");
-      heading.textContent = title + " →";
-      link.append(heading, document.createTextNode(description));
-      return link;
-    }),
-  );
-  animate($("stops"));
-}
-stages.forEach((button, i) => (button.onclick = () => explore(i)));
-explore(0);
 // Keep the example connected while a visitor rearranges it.
 const scene = document.querySelector(".scene"),
   pieces = [...scene.querySelectorAll(".piece")];

@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="Pied Piper helps developers plan features, trace changes across repositories and explain a pull request in their coding agent."
+      content="Brainstorm on a shared canvas, review changes across repositories and draft a pull request with evidence. Pied Piper works in Claude Code, Codex and Cursor."
     />
     <meta name="theme-color" content="#f6f9ff" />
-    <title>Pied Piper — Build together. Ship in sync.</title>
+    <title>Pied Piper — Brainstorm, review and ship in your coding agent</title>
     <link rel="icon" href="piper.png?v=116524d854d4" />
     <link rel="stylesheet" href="press/press.css?v=223250e7b5f2" />
-    <link rel="stylesheet" href="site.css?v=0f116bc4daa9" />
+    <link rel="stylesheet" href="site.css?v=13fa0b3493ce" />
     <script src="press/press.js?v=31ff27317dd1"></script>
 
-    <script defer src="site.js?v=84327c79f881"></script>
+    <script defer src="site.js?v=3e8620613262"></script>
   </head>
   <body>
     <div class="mast">
@@ -23,7 +23,8 @@
           ><img src="piper.png?v=116524d854d4" width="54" height="54" alt="" />Pied Piper</a
         >
         <nav>
-          <a href="#features">Features</a><a href="#story">Workflow</a
+          <a href="#brainstorm">Brainstorm</a><a href="#review">Review</a
+          ><a href="#ship">Ship</a
           ><a href="canvas.html?space=demo" target="_blank" rel="noopener"
             >Spaces<span class="external" aria-hidden="true"></span
           ></a>
@@ -40,14 +41,12 @@
         <div class="overview inner">
           <div class="summary">
             <p class="eyebrow">
-              <span class="light"></span>Open source · Developer workflow
+              <span class="light"></span>Open source · Coding agent plugin
             </p>
-            <h1 class="pressTitle">
-              Build together.<br /><i>Ship in sync.</i>
-            </h1>
+            <h1 class="pressTitle">Brainstorm.<br /><i>Review. Ship.</i></h1>
             <p class="lead">
-              Plan a feature with teammates and AI, trace it across repos, and
-              show reviewers exactly what changed.
+              Turn a rough idea into a pull request your team can verify. Sketch
+              the options, catch risks across repos and show what you tested.
             </p>
             <div class="buttons">
               <a class="pill" href="#install"
@@ -98,8 +97,8 @@
               ></a
             >
             <a class="piece decision" href="canvas.html?space=demo"
-              ><small>Decision</small>Keep the draft. Let the author compare
-              both versions.</a
+              ><small>Decision</small>Keep the draft. Ask before replacing the
+              newer title.</a
             >
             <a class="piece bot" href="canvas.html?space=demo"
               ><small
@@ -110,32 +109,99 @@
           </div>
         </div>
         <div class="under inner">
-          <span>Drag a card or open the example</span
+          <span>Try the two-tab save · Scripted demo</span
           ><a href="canvas.html?space=demo"
-            >Try the Space<span class="external" aria-hidden="true"></span
+            >Open Space<span class="external" aria-hidden="true"></span
           ></a>
         </div>
       </section>
-      <section class="impact inner" aria-labelledby="impactTitle">
-        <div>
-          <p class="eyebrow">Interactive example</p>
-          <h2 class="pressTitle" id="impactTitle">
-            Follow a save <i>across repos.</i>
-          </h2>
-          <p class="lead">
-            Two teammates edit the same title. The API accepts an outdated
-            version. Follow the change through each file to see where a draft
-            could be lost.
-          </p>
+
+      <div id="features">
+        <div class="inner journey" aria-label="Workflow" role="group">
+          <a href="#brainstorm"
+            ><small>01 &nbsp; Brainstorm</small>Explore a decision</a
+          >
+          <a href="#review"
+            ><small>02 &nbsp; Review</small>Find the missed caller</a
+          >
+          <a href="#ship"
+            ><small>03 &nbsp; Ship</small>See the PR and slide brief</a
+          >
         </div>
-        <div
+      </div>
+      <div id="story">
+        <section class="chapter" id="brainstorm" aria-labelledby="planHeading">
+          <div class="inner">
+            <p class="eyebrow">01 &nbsp; / &nbsp; Brainstorm</p>
+            <h2 class="pressTitle" id="planHeading">
+              What if the <i>ticket is wrong?</i>
+            </h2>
+            <div class="explorer"></div>
+            <div class="samples">
+              <strong>Try a canvas card</strong
+              ><a href="canvas.html?card=Idea" target="_blank" rel="noopener"
+                >Idea</a
+              ><a
+                href="canvas.html?card=Question"
+                target="_blank"
+                rel="noopener"
+                >Question</a
+              ><a href="canvas.html?card=Comment" target="_blank" rel="noopener"
+                >Comment</a
+              ><a href="canvas.html?card=Text" target="_blank" rel="noopener"
+                >Text</a
+              ><a
+                href="canvas.html?card=Component"
+                target="_blank"
+                rel="noopener"
+                >Component</a
+              ><a href="canvas.html?card=API" target="_blank" rel="noopener"
+                >API</a
+              ><a
+                href="canvas.html?card=Decision"
+                target="_blank"
+                rel="noopener"
+                >Decision</a
+              >
+            </div>
+          </div>
+        </section>
+        <section class="chapter" id="team" aria-labelledby="teamHeading">
+          <div class="inner">
+            <p class="eyebrow">Spaces &nbsp; / &nbsp; Collaboration</p>
+            <h2 class="pressTitle" id="teamHeading">
+              Work through it <i>together.</i>
+            </h2>
+            <div class="explorer"></div>
+          </div>
+        </section>
+        <section class="chapter" id="review" aria-labelledby="reviewHeading">
+          <div class="inner">
+            <p class="eyebrow">02 &nbsp; / &nbsp; Review</p>
+            <h2 class="pressTitle" id="reviewHeading">
+              Which caller <i>could still break?</i>
+            </h2>
+            <div class="explorer"></div>
+          </div>
+        </section>
+        <section class="chapter" id="ship" aria-labelledby="shipHeading">
+          <div class="inner">
+            <p class="eyebrow">03 &nbsp; / &nbsp; Ship</p>
+            <h2 class="pressTitle" id="shipHeading">
+              One change. <i>Three audiences.</i>
+            </h2>
+            <div class="explorer"></div>
+          </div>
+        </section>
+      </div>
+      <template id="mapExample"
+        ><div
           class="reviewPreview"
           role="group"
           aria-label="Interactive review example"
         >
           <div class="previewTop">
-            <strong>Change impact</strong
-            ><span>CAN-203 &nbsp; / &nbsp; Sample</span>
+            <strong>Review coverage</strong><span>CAN-203 · Example</span>
           </div>
           <div class="network">
             <svg
@@ -155,107 +221,154 @@
             <button aria-pressed="true"><small>API</small>save.py</button>
             <button aria-pressed="false"><small>Client</small>editor.ts</button>
             <button aria-pressed="false"><small>UI</small>dashboard.tsx</button>
-            <button aria-pressed="false"><small>Agent</small>tools.py</button>
+            <button aria-pressed="false">
+              <small>Unavailable</small>tools.py
+            </button>
           </div>
           <div class="detail" aria-live="polite">
             <strong id="finding"></strong>
             <p id="reason"></p>
           </div>
           <div class="previewFoot">
-            <span>4 repositories</span
-            ><a href="#story" id="reviewLink"
-              >View review<span class="external" aria-hidden="true"></span
+            <span>4 repos mapped · Agent checkout missing</span
+            ><a
+              href="https://github.com/solanki-aman/developer-workflow/blob/main/plugins/pied-piper/skills/team-desk/assets/sample.json"
+              >View map<span class="external" aria-hidden="true"></span
             ></a>
           </div>
         </div>
-      </section>
-      <section id="features" class="inner" aria-labelledby="mapTitle">
-        <p class="eyebrow">Capabilities</p>
-        <h2 id="mapTitle" class="pressTitle">
-          From first sketch <i>to PR.</i>
-        </h2>
-        <p>
-          Select a stage to explore the tools available in your coding agent.
-        </p>
-        <div class="feature-map" role="group" aria-label="Explore features">
-          <button aria-controls="stops" aria-pressed="true">
-            <span>01</span> Shape the idea
-          </button>
-          <button aria-controls="stops" aria-pressed="false">
-            <span>02</span> Build together
-          </button>
-          <button aria-controls="stops" aria-pressed="false">
-            <span>03</span> Review and ship
+      </template>
+      <template id="contractExample">
+        <div class="proof">
+          <span class="key">Mapped fields · Interactive example</span>
+          <h4>Will the dashboard refresh?</h4>
+          <dl>
+            <dt>API · events.json · /saved/event</dt>
+            <dd><code>canvas_updated</code></dd>
+            <dt>UI · subscriptions.json · /refresh/on</dt>
+            <dd><code id="eventName">canvas_update</code></dd>
+          </dl>
+          <p class="verdict" aria-live="polite">
+            Mismatch. The UI listens for a different event.
+          </p>
+          <button class="pill pale" type="button" id="matchEvent">
+            Match the UI event
           </button>
         </div>
-        <div id="stops" aria-live="polite"></div>
-        <div class="spaceInvite">
-          <div>
-            <strong>Keep the build next to the conversation.</strong>
-            <p>
-              Discuss the change in a channel, try it in Preview and pin a reply to the shared canvas.
-            </p>
+      </template>
+      <template id="orderExample">
+        <div class="proof">
+          <span class="key">Example · Streaming report</span>
+          <h4>Same final page. Different first impression.</h4>
+          <dl>
+            <dt>Received from the API</dt>
+            <dd>Chart → Explanation → Total</dd>
+            <dt>Shown to the reader</dt>
+            <dd class="warning">Explanation → Total → Chart</dd>
+            <dt>What to verify</dt>
+            <dd>
+              Reveal the chart first. Update it in place and announce each block
+              in order.
+            </dd>
+          </dl>
+        </div>
+      </template>
+      <template id="prExample">
+        <div class="proof">
+          <span class="key">Draft PR &nbsp; / &nbsp; CAN-203</span>
+          <h4>Keep a teammate’s saved title when edits collide</h4>
+          <p>
+            Maya saved version 8 while my tab still had version 7. The editor
+            now keeps my draft when the server rejects it.
+          </p>
+          <div class="exchange">
+            <code>PATCH &nbsp; If-Match: "7"</code
+            ><code>412 &nbsp; current_version: 8</code>
           </div>
-          <a
-            class="pill"
-            href="canvas.html?space=demo"
-            target="_blank"
-            rel="noopener"
-            >Try a sample space<span class="external" aria-hidden="true"></span
-          ></a>
-        </div>
-        <a class="spacePreview" href="canvas.html?space=demo" target="_blank" rel="noopener">
-          <img loading="lazy" width="1440" height="900" src="space.webp?v=033222021983" alt="Open the example Space with channels, a conversation with Piper and a two-tab save preview" />
-        </a>
-        <div class="samples">
-          <strong>Try a canvas card</strong
-          ><a href="canvas.html?card=Idea" target="_blank" rel="noopener"
-            >Idea</a
-          ><a href="canvas.html?card=Question" target="_blank" rel="noopener"
-            >Question</a
-          ><a href="canvas.html?card=Comment" target="_blank" rel="noopener"
-            >Comment</a
-          ><a href="canvas.html?card=Text" target="_blank" rel="noopener"
-            >Text</a
-          ><a href="canvas.html?card=Component" target="_blank" rel="noopener"
-            >Component</a
-          ><a href="canvas.html?card=API" target="_blank" rel="noopener">API</a
-          ><a href="canvas.html?card=Decision" target="_blank" rel="noopener"
-            >Decision</a
+          <p>
+            <strong>Review first</strong> &nbsp; Can any client retry with
+            version 8 before I confirm?
+          </p>
+          <p class="fine">
+            Four simulation tests pass. Real client retries and concurrent
+            writes remain unverified.
+          </p>
+        </div></template
+      >
+      <template id="briefExample"
+        ><div class="proof brief">
+          <span class="key"
+            >Executive slide brief &nbsp; / &nbsp; Prototype</span
           >
-        </div>
-      </section>
-      <section id="story">
-        <div class="inner">
-          <div
-            id="fan"
-            role="group"
-            aria-label="Explore a workflow stage"
-          ></div>
-          <div class="bar">
-            <p class="eyebrow">Workflow example &nbsp; / &nbsp; CAN-203</p>
-            <div class="stepper">
-              <button id="prev" aria-label="Previous step">←</button
-              ><span id="count"></span
-              ><button id="next" aria-label="Next step">→</button>
-            </div>
-          </div>
-          <div id="case">
-            <div id="copy" aria-live="polite">
-              <h2 id="caseTitle"></h2>
-              <p id="intro"></p>
-              <blockquote id="prompt"></blockquote>
-              <button class="pill" id="try">Copy prompt</button>
-            </div>
-            <div id="figure"></div>
-          </div>
-        </div>
-      </section>
+          <h4>Two people can edit a title without losing the first save.</h4>
+          <p>
+            Maya saves first. Leo’s older tab warns him and keeps his draft so
+            he can decide what to do next.
+          </p>
+          <p class="fine">
+            <strong>Verified in a simulation</strong> &nbsp; The first save
+            survives a rejected update. Before rollout, confirm every app waits
+            for the person to retry.
+          </p>
+        </div></template
+      >
+      <template id="demoExample"
+        ><div class="proof">
+          <span class="key">Silent demo &nbsp; / &nbsp; Storyboard</span>
+          <h4>Two tabs, one title</h4>
+          <ol class="timeline">
+            <li><code>00:00</code>Open the same plan in two tabs.</li>
+            <li><code>00:08</code>Save Maya’s title. Highlight version 8.</li>
+            <li>
+              <code>00:16</code>Save Leo’s older draft. Pause on the conflict.
+            </li>
+            <li>
+              <code>00:24</code>Show both the saved title and Leo’s intact
+              draft.
+            </li>
+          </ol>
+          <p class="fine">Suggested cut · 32 seconds · On-screen captions</p>
+        </div></template
+      >
+      <template id="retryExample"
+        ><div class="proof">
+          <span class="key">Retry probe &nbsp; / &nbsp; Simulated</span>
+          <h4>Four tests pass. One retry still loses work.</h4>
+          <dl>
+            <dt>First save</dt>
+            <dd>Maya’s title is stored at version 8.</dd>
+            <dt>Retry with version 7</dt>
+            <dd>Rejected. Maya’s title survives.</dd>
+            <dt>Client silently switches to version 8</dt>
+            <dd class="warning">
+              Accepted. The old draft replaces Maya’s title.
+            </dd>
+          </dl>
+        </div></template
+      >
+      <template id="flagExample"
+        ><div class="proof">
+          <span class="key">Rollout decision &nbsp; / &nbsp; Example</span>
+          <h4>Can we undo the UI change alone?</h4>
+          <dl>
+            <dt>Before enabling</dt>
+            <dd>Check how every client handles a rejected save.</dd>
+            <dt>UI rollback</dt>
+            <dd>Keep the server’s version check in place.</dd>
+            <dt>Separate flag?</dt>
+            <dd>
+              Reuse the existing control if the audience and rollback plan
+              match. Record who retires it.
+            </dd>
+          </dl>
+        </div></template
+      >
       <section id="install" class="inner">
         <p class="eyebrow"><span class="light"></span> Installation</p>
-        <h2 class="pressTitle">Install in <i>your editor.</i></h2>
+        <h2 class="pressTitle">Bring Piper <i>into your workflow.</i></h2>
         <p>
-          Use the model you already work with. Pick a client to see its setup.
+          Use your coding agent’s model. Choose a client to get started. For
+          reviews across local checkouts, use a local coding agent.
         </p>
         <div id="clients" role="group" aria-label="Installation options"></div>
         <div class="guide">
@@ -277,7 +390,7 @@
           >
           before installing. Local tools use Python 3.10+. The interactive
           canvas requires a one-time npm setup. Team imports depend on admin
-          access.
+          access. Managed ChatGPT and Cursor imports are unverified.
         </p>
         <details>
           <summary>What do I ask first?</summary>
