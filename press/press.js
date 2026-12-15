@@ -1,3 +1,68 @@
+// Apply the preference before the first paint, including in the offline canvas.
+(() => {
+  const key = "pied-piper.appearance";
+  const media = matchMedia("(prefers-color-scheme: dark)");
+  const icons = {
+    system: "M3 4h18v13H3zM8 21h8m-4-4v4",
+    light:
+      "M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5",
+    dark: "M21 14a9 9 0 0 1-11-11A9.15 9.15 0 1 0 21 14Z",
+  };
+  let preference;
+  function apply(choice) {
+    preference = Object.hasOwn(icons, choice) ? choice : "system";
+    const scheme =
+      preference === "system" ? (media.matches ? "dark" : "light") : preference;
+    document.querySelectorAll("[data-mode]").forEach((button) => {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.mode === preference),
+      );
+    });
+    if (document.documentElement.dataset.theme === scheme) return;
+    document.documentElement.dataset.theme = scheme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", scheme === "dark" ? "#0b1730" : "#f6f9ff");
+    window.dispatchEvent(new Event("piper-theme"));
+  }
+  try {
+    preference = localStorage.getItem(key);
+  } catch {}
+  apply(preference);
+  media.addEventListener("change", () => apply(preference));
+  window.addEventListener("storage", (e) => {
+    if (e.key === key || e.key === null) apply(e.newValue);
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".appearance").forEach((group) => {
+      for (const [mode, path] of Object.entries(icons)) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.mode = mode;
+        button.title =
+          mode === "system"
+            ? "Use device theme"
+            : mode === "dark"
+              ? "Dark mode"
+              : "Light mode";
+        button.setAttribute("aria-label", button.title);
+        button.innerHTML =
+          '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+          path +
+          '"/></svg>';
+        button.onclick = () => {
+          apply(mode);
+          try {
+            localStorage.setItem(key, mode);
+          } catch {}
+        };
+        group.append(button);
+      }
+    });
+    apply(preference);
+  });
+})();
 function engraving(i) {
   const paths = [
     "M5 5h14M12 5v15m-3 0h6",

@@ -7,14 +7,14 @@
       name="description"
       content="Pied Piper helps developers plan features, trace changes across repositories and explain a pull request in their coding agent."
     />
-    <meta name="theme-color" content="#fafaf5" />
+    <meta name="theme-color" content="#f6f9ff" />
     <title>Pied Piper — Build together. Ship in sync.</title>
     <link rel="icon" href="piper.png?v=116524d854d4" />
-    <link rel="stylesheet" href="press/press.css?v=af51bfe3a02d" />
-    <link rel="stylesheet" href="site.css?v=b54d0da4adcb" />
-    <script defer src="press/press.js?v=9c37b4daee86"></script>
+    <link rel="stylesheet" href="press/press.css?v=223250e7b5f2" />
+    <link rel="stylesheet" href="site.css?v=0f116bc4daa9" />
+    <script src="press/press.js?v=31ff27317dd1"></script>
 
-    <script defer src="site.js?v=b03e42a1d527"></script>
+    <script defer src="site.js?v=84327c79f881"></script>
   </head>
   <body>
     <div class="mast">
@@ -31,6 +31,7 @@
             >GitHub<span class="external" aria-hidden="true"></span
           ></a>
         </nav>
+        <div class="appearance" role="group" aria-label="Appearance"></div>
         <a class="pill" href="#install">Install <span>↓</span></a>
       </header>
     </div>
@@ -74,9 +75,18 @@
               fill="none"
               aria-hidden="true"
             >
-              <path />
-              <path />
-              <path />
+              <g>
+                <path />
+                <path pathLength="100" class="pulse" />
+              </g>
+              <g>
+                <path />
+                <path pathLength="100" class="pulse" />
+              </g>
+              <g>
+                <path />
+                <path pathLength="100" class="pulse" />
+              </g>
             </svg>
             <a class="piece question" href="canvas.html?space=demo"
               ><small>Question</small>What if we both edit the same title?</a
@@ -97,8 +107,6 @@
                 <b>AI</b></small
               >Test a save from two tabs before you ship.</a
             >
-            <span class="cursor maya" aria-hidden="true">Maya</span
-            ><span class="cursor leo" aria-hidden="true">Leo</span>
           </div>
         </div>
         <div class="under inner">
@@ -183,10 +191,9 @@
         <div id="stops" aria-live="polite"></div>
         <div class="spaceInvite">
           <div>
-            <strong>One space for the whole feature.</strong>
+            <strong>Keep the build next to the conversation.</strong>
             <p>
-              Talk it through with a teammate, ask @piper a question and pin the
-              answer to your canvas.
+              Discuss the change in a channel, try it in Preview and pin a reply to the shared canvas.
             </p>
           </div>
           <a
@@ -197,6 +204,9 @@
             >Try a sample space<span class="external" aria-hidden="true"></span
           ></a>
         </div>
+        <a class="spacePreview" href="canvas.html?space=demo" target="_blank" rel="noopener">
+          <img loading="lazy" width="1440" height="900" src="space.webp?v=033222021983" alt="Open the example Space with channels, a conversation with Piper and a two-tab save preview" />
+        </a>
         <div class="samples">
           <strong>Try a canvas card</strong
           ><a href="canvas.html?card=Idea" target="_blank" rel="noopener"

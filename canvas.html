@@ -7,6 +7,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; font-src data:; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'"
     />
+    <meta name="theme-color" content="#f6f9ff" />
     <title>Pied Piper · Canvas</title>
     <style>[hidden] {
   display: none !important;
@@ -118,16 +119,66 @@ a {
   font-display: swap;
 }
 :root {
-  --ink: #112f29;
-  --paper: #fff;
-  --forest: #007451;
-  --berry: #91374f;
-  --line: #d6dfd9;
-  --soft: #f2f6f2;
+  color-scheme: light;
+  --ink: #102441;
+  --muted: #48617b;
+  --paper: #ffffff;
+  --base: #f6f9ff;
+  --soft: #edf3fb;
+  --line: #d2deeb;
+  --forest: #006951;
+  --berry: #a62951;
+  --signal: #04dba6;
+  --beam: #009775;
+  --active: #d9faf1;
+  --primary: #112e4d;
+  --on-primary: #f6faff;
+  --violet: #6a49bb;
+  --blue: #10629e;
+  --amber: #865206;
+  --peach: #9b4619;
+  --teal: #006d77;
+  --halo: #40f2be28;
+  --mist: #5e95ff1f;
+  --grid: #5986a33b;
+  --depth: 0 3px 8px #20466a09, 0 16px 35px #20466a0c;
+  --float: 0 2px 4px #173a5b09, 0 12px 36px -10px #15467426;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #eef5ff;
+  --muted: #abc1dc;
+  --paper: #142644;
+  --base: #0b1730;
+  --soft: #10203d;
+  --line: #30496c;
+  --forest: #62f4cf;
+  --berry: #ff96b5;
+  --signal: #55f4cd;
+  --beam: #34e6bb;
+  --active: #133947;
+  --primary: #6ff6d1;
+  --on-primary: #0b2339;
+  --violet: #b8a4ff;
+  --blue: #71ceff;
+  --amber: #ffd585;
+  --peach: #ffae8f;
+  --teal: #6de3ec;
+  --halo: #14efb91c;
+  --mist: #537cff33;
+  --grid: #81a3d737;
+  --depth: 0 5px 18px #03153736, 0 16px 40px #06143350;
+  --float: 0 12px 40px #04112c5c, inset 0 1px 0 #d5ecff0b;
+}
+:root {
+  --dots: radial-gradient(var(--grid) 0.9px, transparent 1.12px) center/22px
+    22px;
+  --wash:
+    radial-gradient(ellipse 48% 78% at 77% 55%, var(--halo), transparent),
+    radial-gradient(ellipse 49% 94% at 100% 4%, var(--mist), transparent),
+    var(--base);
   --green: var(--forest);
   --wine: var(--berry);
-  --muted: #49635d;
-  --depth: 0 2px 5px #17395d08, 0 12px 28px #17395d0b;
 }
 body {
   margin: 0;
@@ -136,7 +187,7 @@ body {
     Arial,
     sans-serif;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--base);
 }
 button,
 select,
@@ -147,7 +198,7 @@ summary {
 }
 .logo {
   font:
-    750 21px DM,
+    700 21px DM,
     Arial,
     sans-serif;
   letter-spacing: -0.9px;
@@ -161,37 +212,133 @@ summary {
 .pressTitle {
   line-height: 1.07;
   letter-spacing: -0.055em;
-  font-weight: 680;
+  font-weight: 640;
 }
 .pressTitle i {
-  font-style: normal;
+  font: inherit;
+  letter-spacing: inherit;
   color: var(--forest);
 }
-
-@font-face {
-  font-family: Instrument;
-  font-style: italic;
-  font-weight: 400;
-  src: url("data:font/woff2;base64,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") format("woff2");
-  font-display: swap;
+[data-theme="dark"] :is(img[data-piper], .logo img, .bot img, #thread .ai img) {
+  filter: brightness(1.85) saturate(1.35) hue-rotate(18deg)
+    drop-shadow(0 0 7px #42ffc327);
 }
-.pressTitle i {
-  font:
-    italic 400 1.13em/0.92 Instrument,
-    Georgia,
-    serif;
-  letter-spacing: -0.035em;
+.appearance {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+}
+.appearance button[data-mode] {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 29px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+  cursor: pointer;
+}
+.appearance button[data-mode]:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--base);
+}
+.appearance button[data-mode][aria-pressed="true"] {
   color: var(--forest);
+  background: var(--paper);
+  box-shadow:
+    0 1px 5px #112a4617,
+    inset 0 0 0 1px var(--line);
 }
-:root {
-  --cream: #fafaf5;
-  --lime: #cbf582;
-  --float:
-    0 1px 2px #102e2511, 0 6px 12px -4px #102e2512, 0 20px 42px -12px #1444351a;
-  --dots: radial-gradient(#2960492b 0.92px, transparent 1.1px) center / 21px
-    21px;
+.appearance button:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 1px;
 }
-</style><script>function engraving(i) {
+@media (max-width: 520px) {
+  .appearance {
+    padding: 2px;
+    gap: 0;
+  }
+  .appearance button[data-mode] {
+    width: 26px;
+    height: 28px;
+  }
+  .appearance svg {
+    width: 15px;
+  }
+}
+</style><script>// Apply the preference before the first paint, including in the offline canvas.
+(() => {
+  const key = "pied-piper.appearance";
+  const media = matchMedia("(prefers-color-scheme: dark)");
+  const icons = {
+    system: "M3 4h18v13H3zM8 21h8m-4-4v4",
+    light:
+      "M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5",
+    dark: "M21 14a9 9 0 0 1-11-11A9.15 9.15 0 1 0 21 14Z",
+  };
+  let preference;
+  function apply(choice) {
+    preference = Object.hasOwn(icons, choice) ? choice : "system";
+    const scheme =
+      preference === "system" ? (media.matches ? "dark" : "light") : preference;
+    document.querySelectorAll("[data-mode]").forEach((button) => {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.mode === preference),
+      );
+    });
+    if (document.documentElement.dataset.theme === scheme) return;
+    document.documentElement.dataset.theme = scheme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", scheme === "dark" ? "#0b1730" : "#f6f9ff");
+    window.dispatchEvent(new Event("piper-theme"));
+  }
+  try {
+    preference = localStorage.getItem(key);
+  } catch {}
+  apply(preference);
+  media.addEventListener("change", () => apply(preference));
+  window.addEventListener("storage", (e) => {
+    if (e.key === key || e.key === null) apply(e.newValue);
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".appearance").forEach((group) => {
+      for (const [mode, path] of Object.entries(icons)) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.mode = mode;
+        button.title =
+          mode === "system"
+            ? "Use device theme"
+            : mode === "dark"
+              ? "Dark mode"
+              : "Light mode";
+        button.setAttribute("aria-label", button.title);
+        button.innerHTML =
+          '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+          path +
+          '"/></svg>';
+        button.onclick = () => {
+          apply(mode);
+          try {
+            localStorage.setItem(key, mode);
+          } catch {}
+        };
+        group.append(button);
+      }
+    });
+    apply(preference);
+  });
+})();
+function engraving(i) {
   const paths = [
     "M5 5h14M12 5v15m-3 0h6",
     "M9.3 9a2.9 2.9 0 1 1 4.6 2.3c-1.3.9-1.9 1.2-1.9 2.7m0 3h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
@@ -243,7 +390,7 @@ summary {
       }
       header {
         padding: 10px 22px;
-        background: white;
+        background: var(--paper);
         border-bottom: 1px solid var(--line);
         justify-content: space-between;
         z-index: 4;
@@ -282,7 +429,7 @@ summary {
       button,
       summary {
         border: 1px solid var(--line);
-        background: white;
+        background: var(--paper);
         color: var(--ink);
         border-radius: 7px;
         padding: 9px 13px;
@@ -293,7 +440,7 @@ summary {
       }
       button:hover:not(:disabled),
       summary:hover {
-        background: #f1f6f7;
+        background: var(--soft);
       }
       button:focus-visible,
       summary:focus-visible,
@@ -308,12 +455,12 @@ summary {
       #edit {
         background: var(--forest);
         border-color: var(--forest);
-        color: white;
+        color: var(--on-primary);
       }
       .primary:hover:not(:disabled),
       #add:hover,
       #edit:hover {
-        background: #004c38;
+        background: var(--primary);
       }
       .tools {
         position: relative;
@@ -334,7 +481,7 @@ summary {
         border-radius: 10px;
         padding: 16px;
         box-shadow: var(--depth);
-        background: white;
+        background: var(--paper);
         max-height: 68dvh;
         overflow: auto;
       }
@@ -348,7 +495,7 @@ summary {
         overflow-wrap: anywhere;
       }
       #remove {
-        color: #91374f;
+        color: var(--berry);
       }
       #paper {
         position: relative;
@@ -377,7 +524,7 @@ summary {
         text-align: center;
         background: radial-gradient(
           ellipse closest-side,
-          #f7f9fb 36%,
+          var(--base),
           transparent
         );
       }
@@ -442,7 +589,7 @@ summary {
       }
       .seed:hover:not(:disabled) {
         border-color: #8ab9aa;
-        background: #fff;
+        background: var(--paper);
         box-shadow: var(--depth);
       }
       #stats,
@@ -462,7 +609,7 @@ summary {
         right: 20px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: white;
+        background: var(--paper);
         padding: 3px;
         gap: 3px;
         box-shadow: 0 2px 5px #26435908;
@@ -485,7 +632,7 @@ summary {
         position: relative;
         justify-content: safe center;
         padding: 12px;
-        background: white;
+        background: var(--paper);
         gap: 6px;
         border-top: 1px solid var(--line);
         overflow: auto;
@@ -505,8 +652,8 @@ summary {
       }
       #deck button:hover,
       #deck button:focus-visible {
-        background: color-mix(in srgb, var(--paint) 7%, white);
-        border-color: color-mix(in srgb, var(--paint) 25%, white);
+        background: color-mix(in srgb, var(--paint) 7%, var(--paper));
+        border-color: color-mix(in srgb, var(--paint) 25%, var(--paper));
       }
       #deck b {
         display: none;
@@ -524,7 +671,7 @@ summary {
         padding: 18px;
         width: 185px;
         height: 110px;
-        background: #ffffffdf;
+        background: var(--paper);
         border-radius: 10px;
         transform: translate(-50%, -50%);
         color: var(--paint);
@@ -538,8 +685,8 @@ summary {
         bottom: 100px;
         left: 50%;
         transform: translateX(-50%);
-        background: var(--ink);
-        color: white;
+        background: var(--primary);
+        color: var(--on-primary);
         padding: 11px 17px;
         border-radius: 8px;
         font-size: 14px;
@@ -552,12 +699,12 @@ summary {
         box-shadow:
           0 4px 10px #2039510b,
           0 18px 54px #2039511c;
-        background: white;
+        background: var(--paper);
       }
       .sheet,
       #results {
-        border: 1px solid #cbd6e0;
-        background: white;
+        border: 1px solid var(--line);
+        background: var(--paper);
         border-radius: inherit;
         padding: 17px;
       }
@@ -576,7 +723,7 @@ summary {
         flex: none;
         display: grid;
         place-items: center;
-        background: color-mix(in srgb, var(--paint) 9%, white);
+        background: color-mix(in srgb, var(--paint) 9%, var(--paper));
         color: var(--paint);
         border-radius: 9px;
       }
@@ -620,7 +767,7 @@ summary {
         border-radius: 8px;
       }
       #draft::placeholder {
-        color: #617487;
+        color: var(--muted);
       }
       #draft:focus {
         outline: none;
@@ -652,7 +799,7 @@ summary {
         color: var(--forest);
       }
       #ideas[aria-expanded="true"] {
-        background: #e9f7f0;
+        background: var(--active);
       }
       #hint {
         padding-top: 11px;
@@ -715,14 +862,14 @@ summary {
       }
       #choices button.active {
         border-color: #62a794;
-        background: #eef9f5;
+        background: var(--active);
       }
       .tag,
       #draftMark {
         color: var(--forest);
       }
       .library {
-        color: #3c6095;
+        color: var(--blue);
       }
       @media (prefers-reduced-motion: no-preference) {
         .sheet,
@@ -883,20 +1030,17 @@ summary {
 
       body,
       main {
-        background: var(--cream);
+        background: var(--base);
         color: var(--ink);
       }
       main {
-        background:
-          radial-gradient(ellipse at 80% 95%, #d9efdf, transparent 60%),
-          radial-gradient(ellipse at 0% 36%, #f5f1df, transparent 46%),
-          var(--cream);
+        background: var(--wash);
       }
       #paper {
         background: var(--dots);
       }
       header {
-        background: #fffffbc9;
+        background: var(--soft);
         backdrop-filter: blur(18px);
         padding-block: 9px;
       }
@@ -904,21 +1048,21 @@ summary {
       summary,
       .toolbar button,
       #spaceToggle {
-        border-radius: 40px;
+        border-radius: 11px;
       }
       #save,
       #edit,
       #add,
       button.primary {
-        background: var(--ink);
+        background: var(--primary);
         border-color: transparent;
-        color: white;
-        border-radius: 30px;
+        color: var(--on-primary);
+        border-radius: 11px;
       }
       #spaceToggle {
-        border-color: #c5e7d2;
-        background: #def6e7;
-        color: #075939;
+        border-color: var(--line);
+        background: var(--active);
+        color: var(--forest);
       }
       #spaceToggle:before {
         content: "";
@@ -927,7 +1071,7 @@ summary {
         height: 7px;
         border-radius: 100%;
         margin-right: 7px;
-        background: #09845b;
+        background: var(--beam);
       }
       #menu .panel,
       .toolbar,
@@ -939,7 +1083,7 @@ summary {
       #empty {
         background: radial-gradient(
           ellipse closest-side,
-          #fafaf5 15%,
+          var(--base),
           transparent
         );
       }
@@ -957,15 +1101,15 @@ summary {
       #start {
         padding: 10px 16px;
         margin: 16px 0 36px;
-        border: 1px solid #c0d5c9;
-        color: #104d37;
-        background: #fff;
-        border-radius: 30px;
+        border: 1px solid var(--line);
+        color: var(--forest);
+        background: var(--paper);
+        border-radius: 11px;
         font-weight: 600;
         font-size: 14px;
       }
       #start:hover {
-        background: #e1f8cd;
+        background: var(--active);
         text-decoration: none;
       }
       .art {
@@ -983,7 +1127,7 @@ summary {
       .seed {
         position: relative;
         border-radius: 18px;
-        border-color: #183c2424;
+        border-color: var(--line);
         padding: 20px;
         min-height: 116px;
         transition: transform 0.24s;
@@ -992,16 +1136,18 @@ summary {
         letter-spacing: -0.02em;
       }
       .seed.left {
-        background: linear-gradient(128deg, #fff1c6, #fff9e6);
+        background: var(--paper);
+        --accent: var(--amber);
       }
       .seed.right {
-        background: linear-gradient(128deg, #eee4ff, #faf7ff);
+        background: var(--paper);
+        --accent: var(--violet);
       }
       .seed.left b {
-        color: #835710;
+        color: var(--amber);
       }
       .seed.right b {
-        color: #603a97;
+        color: var(--violet);
       }
       .seed b {
         font:
@@ -1012,13 +1158,13 @@ summary {
       }
       .seed:hover:not(:disabled) {
         transform: translateY(-4px);
-        background-color: white;
+        background-color: var(--paper);
         box-shadow: var(--float);
       }
       #stats {
-        background: #ffffffbe;
+        background: var(--paper);
         border: 1px solid var(--line);
-        border-radius: 40px;
+        border-radius: 11px;
         padding: 7px 12px;
         margin: 0;
         left: 16px;
@@ -1033,7 +1179,7 @@ summary {
         max-width: 98%;
         margin: 0 auto 16px;
         isolation: isolate;
-        background: white;
+        background: var(--paper);
         border: 1px solid var(--line);
         border-radius: 23px;
         box-shadow: var(--float);
@@ -1069,9 +1215,9 @@ summary {
         border-radius: 22px;
       }
       .sheet {
-        background: linear-gradient(170deg, var(--tint), white 45%);
+        background: linear-gradient(170deg, var(--tint), var(--paper) 56%);
         padding: 19px;
-        border-color: #193f271a;
+        border-color: var(--line);
       }
       #editor .address {
         margin-bottom: 16px;
@@ -1082,19 +1228,19 @@ summary {
         background-color: transparent;
       }
       #stamp {
-        background: white;
+        background: var(--paper);
         border-radius: 14px;
         box-shadow: 0 2px 8px #12342c12;
       }
       #new {
         border-radius: 100%;
-        background: #ffffffb8;
+        background: var(--paper);
       }
       #draft {
-        background: #ffffffdb;
+        background: var(--soft);
         border-radius: 13px;
         line-height: 1.44;
-        border: 1px solid #234e3829;
+        border: 1px solid var(--line);
         padding: 13px;
       }
       #draft:focus {
@@ -1108,8 +1254,8 @@ summary {
         border-radius: 22px;
       }
       #ideas {
-        background: #edf6ec;
-        color: #0a543f;
+        background: var(--active);
+        color: var(--forest);
       }
       #results {
         border-radius: 19px;
@@ -1227,632 +1373,984 @@ summary {
           transition: none !important;
         }
       }
+
+      header .appearance {
+        margin-left: 12px;
+      }
+      header .group {
+        flex: 1;
+        flex-wrap: nowrap;
+      }
+      #title {
+        flex: 1;
+      }
+      button,
+      textarea,
+      input,
+      select,
+      summary {
+        border-color: var(--line);
+        color: var(--ink);
+      }
+      textarea,
+      input,
+      select,
+      option {
+        background: var(--paper);
+      }
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      #start,
+      #deck,
+      .seed,
+      .toolbar,
+      #editor,
+      .panel {
+        border-radius: 15px;
+      }
+      #empty h2 i {
+        font: inherit;
+        letter-spacing: inherit;
+      }
+      #empty h2 {
+        font-weight: 620;
+        letter-spacing: -0.06em;
+      }
+      .hero {
+        mix-blend-mode: normal;
+      }
+      .seed {
+        border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+      }
+      .seed:before {
+        content: "";
+        width: 25%;
+        height: 2px;
+        position: absolute;
+        left: 15%;
+        top: -1px;
+        background: var(--accent);
+        box-shadow: 0 0 9px var(--accent);
+      }
+      #deck button:hover:not(:disabled) {
+        border-color: var(--paint);
+        background: var(--tint);
+      }
+      #deck button .etch {
+        border: 1px solid color-mix(in srgb, var(--paint) 25%, transparent);
+      }
+      #spaceToggle:before {
+        box-shadow: 0 0 7px var(--signal);
+      }
+      #add,
+      #edit,
+      #save {
+        box-shadow: 0 0 18px var(--halo);
+      }
+      #add:hover,
+      #edit:hover,
+      #save:hover,
+      .primary:hover:not(:disabled) {
+        background: #89fadd;
+        color: #122540;
+      }
+      #draft:focus,
+      #choices button.active {
+        border-color: var(--beam);
+        box-shadow: 0 0 0 3px var(--halo);
+      }
+      #draft,
+      #starters select,
+      #kind,
+      #choices button {
+        color: var(--ink);
+      }
+      #results {
+        border-color: var(--line);
+      }
+      @media (max-width: 760px) {
+        header .group {
+          flex-basis: 100%;
+        }
+        header .appearance {
+          margin-left: 5px;
+        }
+      }
+      @media (min-width: 761px) and (max-width: 980px) {
+        header {
+          padding-inline: 12px;
+        }
+        .tools {
+          gap: 4px;
+        }
+        .tools button {
+          padding-inline: 9px;
+        }
+        #title {
+          padding-left: 7px;
+          margin-left: 7px;
+        }
+      }
+      @media (min-width: 1000px) and (max-width: 1310px),
+        (min-width: 761px) and (max-width: 950px) {
+        .inSpace header .logo {
+          display: none;
+        }
+        .inSpace header .tools {
+          gap: 5px;
+        }
+        .inSpace header .tools button {
+          padding-inline: 9px;
+        }
+        #title {
+          margin-left: 4px;
+          padding-left: 7px;
+        }
+      }
+      @media (min-width: 761px) and (max-width: 825px) {
+        header .logo {
+          display: none;
+        }
+      }
     </style>
     <style>
-      #spacePanel,
-#joinSpace {
-  color: #172a3e;
-  font:
-    14px/1.45 DM,
-    sans-serif;
-}
-#joinSpace {
-  width: min(400px, 92vw);
-  border: 0;
-  padding: 27px;
-  border-radius: 9px;
-  box-shadow: 0 24px 90px #18305a29;
-}
-#joinSpace::backdrop {
-  background: #264f7c49;
-  backdrop-filter: blur(9px);
-}
-#joinForm {
-  display: grid;
-  gap: 14px;
-}
-#joinForm small {
-  letter-spacing: 2px;
-  font-weight: 700;
-  color: #007557;
-}
-#joinForm h2 {
-  font-size: 28px;
-  line-height: 1.12;
-  letter-spacing: -1px;
-  overflow-wrap: anywhere;
-}
-#joinForm input {
-  width: 100%;
-  margin-top: 6px;
-}
-#joinForm button {
-  padding: 12px;
-  border-radius: 9px;
-}
-#joinError:empty {
-  display: none;
-}
-#spacePanel {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: var(--rail);
-  display: flex;
-  flex-direction: column;
-  z-index: 20;
-  background: #fff;
-  border-left: 1px solid #dbe2e8;
-  box-shadow: -12px 0 34px #23447709;
-}
+      /* The channel, conversation and work surface share the current Space. */
 body {
-  --rail: clamp(350px, 29vw, 430px);
+  --sidebar: clamp(190px, 15.4vw, 256px);
+  --work: 44vw;
+}
+body[data-view="closed"] {
+  --work: 0px;
+}
+body[data-view]:not([data-view="canvas"]) main {
+  visibility: hidden;
 }
 body.inSpace main {
-  width: calc(100% - var(--rail));
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: var(--work);
+  padding-top: 60px;
 }
-.spaceRow {
+body.inSpace[data-view="closed"] main {
+  width: 44vw;
+}
+#rail,
+#spacePanel,
+#workspace {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  font:
+    14px/1.48 DM,
+    sans-serif;
+  color: var(--ink);
+}
+#rail {
+  left: 0;
+  width: var(--sidebar);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  background: var(--soft);
+  overflow: auto;
+}
+.wordmark,
+.railFoot,
+#rail button,
+#roster > div,
+.spaceRow,
+.compact,
+.workBar,
+.workBar button,
+.workTitle,
+.saved,
+#appForm > div {
   display: flex;
   align-items: center;
   gap: 9px;
 }
-.spaceHead {
-  padding: 19px 19px 12px;
+.wordmark {
+  height: 60px;
+  flex: none;
+  padding: 0 16px;
+  letter-spacing: -0.85px;
+  font-size: 20px;
+  font-weight: 720;
   border-bottom: 1px solid var(--line);
 }
-.spaceHead strong {
-  font-size: 24px;
-  letter-spacing: -1.2px;
+#rail h2,
+.project small,
+.saved small,
+#artifacts small,
+.events h3 {
+  font:
+    650 10.5px/1.45 DM,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  color: var(--muted);
 }
-.spark {
-  font-size: 26px;
-  color: #006b50;
+.project {
+  padding: 20px 19px 18px;
+  border-bottom: 1px solid var(--line);
 }
-#invite {
-  margin-left: auto;
-  background: white;
-  border-radius: 9px;
-  padding: 7px 12px;
+.project strong {
+  display: block;
+  font-size: 16px;
+  letter-spacing: -0.4px;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
 }
-#fold,
-#quote button {
-  background: none;
+#rail section {
+  padding: 22px 11px 0;
+}
+#rail h2 {
+  margin: 0 9px 9px;
+}
+#rail section button,
+.compact button,
+.workBar button,
+#fold {
+  font-size: 14px;
+  letter-spacing: -0.15px;
+  background: transparent;
   border: 0;
-  font-size: 22px;
-  padding: 4px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-weight: 500;
+  padding: 9px 10px;
 }
-#faces {
-  display: flex;
-  margin: 10px 0 4px 6px;
+#rail section button {
+  width: 100%;
+  gap: 11px;
 }
-.face {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  color: #172a3e;
+#channels button:before {
+  content: "#";
+  font:
+    500 18px/16px DM,
+    sans-serif;
+  width: 16px;
+  text-align: center;
+}
+#rail section button:hover,
+.workBar button:hover,
+.compact button:hover,
+#fold:hover {
+  color: var(--ink);
+  background: var(--line);
+}
+#rail section button[aria-pressed="true"] {
+  background: var(--active);
+  color: var(--forest);
+  font-weight: 650;
+}
+#artifactCount {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.members {
+  margin-bottom: 20px;
+}
+#roster > div {
+  padding: 6px 9px;
+  font-weight: 530;
   font-size: 13px;
-  font-weight: 800;
-  flex: none;
 }
-#faces .face {
-  margin-left: -6px;
-  border: 2px solid white;
-}
-#who {
-  font-size: 13px;
+#roster > div > span:not(.face) {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+#roster > div:after {
+  content: "";
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--beam);
+  box-shadow: 0 0 5px var(--halo);
+}
+#roster small,
+#thread mark {
+  font-size: 12px;
+  background: var(--active);
+  color: var(--forest);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.railFoot {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+#spacePanel {
+  left: var(--sidebar);
+  right: var(--work);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  min-width: 0;
+}
+.spaceHead {
+  border-bottom: 1px solid var(--line);
+  padding: 0 22px;
+}
+.spaceHead .spaceRow:first-of-type {
+  height: 59px;
+}
+.hash {
+  color: var(--muted);
+  font-size: 22px;
+}
+#channelTitle {
+  font-size: 18px;
+  letter-spacing: -0.45px;
+}
+#invite {
+  margin-left: auto;
+  font-size: 12px;
+  padding: 7px 11px;
+  border-radius: 7px;
+}
+#fold {
+  font-size: 19px;
+  padding: 3px 6px;
+}
+#channelSelect,
+.compact,
+#spacePanel .appearance {
+  display: none;
+}
+#faces {
+  display: flex;
+  margin-left: 5px;
+}
+.face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+#roster .face {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+#faces .face {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 1px solid var(--paper);
+  margin-left: -5px;
+  font-size: 10px;
+}
+#who {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 12px;
+}
+.info {
+  padding-bottom: 13px;
+}
+#spacePanel > *:not(.spaceHead) {
+  width: min(100%, 850px);
+  margin-inline: auto;
+}
 #thread {
+  padding: 0 clamp(16px, 2vw, 36px);
   flex: 1;
   min-height: 0;
-  padding: 5px 18px;
-  overflow-y: auto;
+  overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 #thread article {
   display: flex;
+  gap: 13px;
+  margin: 24px 0;
   align-items: flex-start;
-  gap: 10px;
-  margin: 18px 0;
   overflow-wrap: anywhere;
 }
 #thread article > div {
   min-width: 0;
   flex: 1;
 }
-#thread p {
-  white-space: pre-wrap;
-  margin: 4px 0;
-  font-size: 15px;
-  line-height: 1.45;
+#thread strong {
+  font-weight: 680;
 }
 #thread time {
+  margin-left: 10px;
   font-size: 11px;
-  color: #576987;
-  margin-left: 9px;
+  color: var(--muted);
 }
-#thread button {
-  border: 0;
-  background: none;
-  padding: 4px 0;
-  font-size: 12px;
-  color: #006b50;
-}
-#thread button:hover {
-  text-decoration: underline;
+#thread p {
+  font:
+    400 15px/1.55 DM,
+    sans-serif;
+  letter-spacing: -0.12px;
+  white-space: pre-wrap;
+  margin: 4px 0;
 }
 #thread .ai {
-  background: #eef7f3;
+  background: linear-gradient(
+    103deg,
+    color-mix(in srgb, var(--active) 60%, var(--paper)),
+    var(--soft)
+  );
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--beam);
+  padding: 15px 14px;
   border-radius: 9px;
-  padding: 14px;
-  margin: 12px -4px;
+  margin-inline: -5px;
+}
+#thread .ai strong {
+  color: var(--forest);
 }
 #thread .ai img {
-  background: white;
-  border-radius: 9px;
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+#thread .ai .notice {
+  border-left: 2px solid var(--line);
+  padding-left: 8px;
+  margin: 7px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#thread button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+}
+#thread button:hover {
+  color: var(--forest);
+  text-decoration: underline;
 }
 #thread .notice,
 #activity,
-#spaceStatus {
+#spaceStatus,
+.welcome {
   font-size: 12px;
-  color: #495d84;
+  color: var(--muted);
 }
 #activity {
-  padding: 6px 20px;
-  min-height: 29px;
+  padding: 4px 24px;
+  min-height: 25px;
 }
-#speak {
-  margin: 0 14px;
-  background: white;
-  border: 1px solid #ccdbef;
-  border-radius: 9px;
+#spacePanel #speak {
+  width: min(calc(100% - 36px), 810px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--base);
   padding: 12px;
-  box-shadow: 0 4px 0 #17344a08;
+  box-shadow: var(--depth);
 }
 #speak:focus-within {
-  border-color: #6085c9;
+  border-color: var(--beam) !important;
 }
 #say {
+  display: block;
   width: 100%;
+  padding: 4px;
   resize: none;
+  outline: none;
   background: none;
   border: 0;
-  padding: 4px;
-  outline: none;
+  color: var(--ink);
   font:
-    16px/1.35 DM,
+    15px/1.4 DM,
     sans-serif;
+  margin: 0 0 12px;
+}
+#say::placeholder {
+  color: var(--muted);
 }
 #askPiper,
-#refer {
-  font-size: 13px;
-  font-weight: 700;
-  border: 0;
-  border-radius: 9px;
-  padding: 7px 10px;
-  background: #e9f6f1;
-  color: #006246;
+#refer,
+#startCanvas {
+  border: 1px solid var(--line);
+  font-size: 12px;
+  padding: 6px 9px;
+  line-height: 18px;
+  border-radius: 7px;
+  font-weight: 550;
+  background: var(--paper);
+}
+#askPiper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--forest);
 }
 #refer {
-  width: 95px;
-  background: #f0f4f7;
-  color: #345168;
+  width: 78px;
 }
 #sendLine {
   margin-left: auto;
-  border-radius: 50%;
-  background: #172a3e;
-  color: white;
-  font: 22px Arial;
-  width: 38px;
-  height: 38px;
+  background: var(--primary);
+  color: var(--on-primary);
+  width: 32px;
+  height: 32px;
+  font: 21px Arial;
   padding: 0;
 }
 #spaceStatus {
-  padding: 12px 14px calc(13px + env(safe-area-inset-bottom));
+  padding: 9px 12px 13px;
   text-align: center;
+  font-size: 11px;
 }
-#quote,
-#recovery {
-  background: #fff2c7;
-  padding: 6px 12px;
-  border-radius: 9px;
+#recovery,
+#quote {
+  background: var(--soft);
+  padding: 9px;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 #quote {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
 }
-#thread .welcome {
-  margin: 22px 0;
-  color: #506182;
+#workspace {
+  right: 0;
+  width: var(--work);
+  background: var(--soft);
+  border-left: 1px solid var(--line);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+}
+body[data-view="canvas"] #workspace {
+  bottom: auto;
+  height: 60px;
+}
+.workBar {
+  padding: 0 14px;
+  min-height: 60px;
+  gap: 5px;
+  background: var(--base);
+  border-bottom: 1px solid var(--line);
+}
+.workBar button {
+  font-size: 13px;
+}
+.workBar button[aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+.workBar #closePane {
+  margin-left: auto;
+  font-size: 20px;
+}
+#returnChat {
+  display: none;
+}
+.surface {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 5% 28px;
+}
+.surface h2 {
+  font-size: 23px;
+  letter-spacing: -0.8px;
+  margin: 24px 0 4px;
+}
+.surface p {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+.workTitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+.workTitle button {
+  margin-left: auto;
+  font-size: 12px;
+  padding: 7px 11px;
+}
+.indicator {
+  width: 7px;
+  height: 7px;
+  background: var(--beam);
+  border-radius: 50%;
+  box-shadow: 0 0 7px var(--signal);
+}
+.tabsDemo form,
+.saved,
+#artifacts button {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.tabsDemo form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.tabsDemo label {
+  font-weight: 650;
+}
+.tabsDemo small {
+  justify-self: end;
+}
+.tabsDemo input {
+  min-width: 0;
   font-size: 14px;
+  background: var(--base);
 }
-#spaceToggle {
-  color: #007557;
+#simulation .tabsDemo button,
+#appForm button {
+  background: var(--primary);
+  color: var(--on-primary);
+  height: 100%;
 }
-@media (max-width: 1110px) {
-  body.inSpace main {
-    width: 100%;
-  }
-  #spacePanel {
-    width: min(100%, 410px);
-    box-shadow: -20px 0 80px #172a3e38;
-  }
+.tabsDemo [data-state="conflict"] {
+  border-color: var(--peach);
 }
-@media (max-width: 500px) {
-  body:has(#spaceToggle:not([hidden])) #png {
-    display: none;
-  }
+[data-state="conflict"] small,
+.conflict strong {
+  color: var(--peach);
 }
-
+[data-state="success"] small,
+.success strong {
+  color: var(--forest);
+}
+.saved {
+  flex-wrap: wrap;
+  background: var(--active);
+  border-color: transparent;
+  margin-top: 21px;
+}
+.saved strong {
+  overflow-wrap: anywhere;
+}
+#versionNo {
+  margin-left: auto;
+  font: 13px monospace;
+}
+.events h3 {
+  margin-top: 30px;
+}
+#requestLog div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+  font: 12px monospace;
+}
+#requestLog p {
+  font-size: 13px;
+}
+#artifacts button {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#artifacts button span {
+  white-space: pre-wrap;
+}
+#artifacts button:hover {
+  border-color: var(--beam);
+}
+#appForm {
+  margin-top: 22px;
+}
+#appForm label {
+  font-weight: 650;
+}
+#appForm input {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  margin: 8px 0;
+}
+#appHint {
+  font-size: 12px;
+}
+#frameMount iframe {
+  width: 100%;
+  min-height: 55dvh;
+  border: 1px solid var(--line);
+  background: white;
+}
+body.inSpace main header .group {
+  display: none;
+}
+body.inSpace main header {
+  padding: 8px 12px;
+  justify-content: flex-end;
+}
+body.inSpace main .tools {
+  gap: 6px;
+}
+body.inSpace main header button,
+body.inSpace summary {
+  font-size: 12px;
+  border-radius: 7px;
+  padding: 7px 10px;
+}
+body.inSpace #deck {
+  position: relative;
+  transform: none;
+  flex-direction: row;
+  left: auto;
+  top: auto;
+  margin: 0 auto 10px;
+  max-width: 99%;
+  padding: 4px;
+  gap: 1px;
+}
+body.inSpace #deck button {
+  min-width: 0;
+  width: auto;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  font-size: 10px;
+}
+body.inSpace #deck .etch {
+  width: 30px;
+  height: 30px;
+}
+body.inSpace #empty {
+  padding: 12px;
+}
+body.inSpace #empty h2 {
+  font-size: 32px;
+}
+body.inSpace .seed {
+  font-size: 14px;
+  padding: 12px;
+}
+body.inSpace #editor {
+  max-width: 95%;
+  overflow: auto;
+}
+body.inSpace #editor #results {
+  position: relative;
+  inset: auto !important;
+  width: 100%;
+  max-height: 25dvh;
+}
+#joinSpace,
 #startSpace {
-  color: #172a3e;
-  background: #fff;
-  width: min(436px, 93vw);
-  border: 0;
-  border-radius: 9px;
-  padding: 28px;
-  font:
-    15px/1.48 DM,
-    sans-serif;
+  width: min(410px, 92vw);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 25px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
 }
+#joinSpace::backdrop,
 #startSpace::backdrop {
-  background: #172a3e44;
-  backdrop-filter: blur(6px);
+  background: #0b173088;
+  backdrop-filter: blur(7px);
 }
+#joinForm {
+  display: grid;
+  gap: 14px;
+}
+#joinForm input {
+  width: 100%;
+  margin-top: 8px;
+}
+#joinSpace h2,
 #startSpace h2 {
-  font-size: 28px;
-  letter-spacing: -1.2px;
+  font-size: 24px;
+  letter-spacing: -0.6px;
   margin: 12px 0;
 }
-#startSpace blockquote {
-  margin: 15px 0;
-  background: white;
-  padding: 15px;
-  border-radius: 9px;
+#startSpace p,
+#disclosure {
+  margin: 12px 0;
+  color: var(--muted);
 }
-#startSpace p {
-  margin: 10px 0;
+#startSpace blockquote {
+  padding: 14px;
+  margin: 14px 0;
+  background: var(--soft);
+  border-radius: 8px;
 }
 #startSpace a {
-  color: #172a3e;
+  color: var(--forest);
   display: inline-block;
   margin: 8px;
 }
 #closeSpace {
   float: right;
-  border-radius: 50%;
-  padding: 6px 11px;
+  border: 0;
 }
-@media (max-width: 1110px) {
-  .inSpace main {
-    pointer-events: none;
+@media (min-width: 1000px) and (max-width: 1150px) {
+  body {
+    --sidebar: 170px;
   }
-}
-@media (max-width: 520px) {
-  body:has(#spaceToggle:not([hidden])) .tools {
+  #rail section {
+    padding-inline: 8px;
+  }
+  .workBar {
+    padding-inline: 8px;
+    gap: 2px;
+  }
+  .workBar button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  #speak .spaceRow {
     gap: 4px;
   }
-  body:has(#spaceToggle:not([hidden])) .tools > button {
-    padding: 9px 7px;
+  #speak .spaceRow button,
+  #refer {
     font-size: 12px;
+    padding-inline: 6px;
   }
 }
-
-#featureName {
-  font-size: 19px;
-  letter-spacing: -0.7px;
-  line-height: 1.2;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-#invite {
-  white-space: nowrap;
-  font-size: 13px;
-}
-#thread .notice {
-  overflow-wrap: anywhere;
-}
-#thread article {
-  position: relative;
-}
-#thread article:not(.ai) button {
-  color: #45665a;
-}
-@media (max-width: 1110px) {
+@media (max-width: 999px) {
+  #spacePanel {
+    inset: 0;
+  }
+  .spaceHead {
+    padding: 0 14px;
+  }
+  .compact,
+  #spacePanel .appearance {
+    display: flex;
+  }
+  .compact {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .compact button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 9px 5px;
+  }
+  .info {
+    padding: 0;
+  }
+  #spacePanel .appearance {
+    margin-left: auto;
+  }
+  #channelTitle,
+  #fold,
+  .workBar #closePane {
+    display: none;
+  }
+  #channelSelect {
+    display: block;
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    font-weight: 650;
+    background: var(--paper);
+  }
+  #workspace {
+    width: 100%;
+    border: none;
+  }
+  #returnChat {
+    display: block;
+  }
+  .workBar {
+    gap: 1px;
+    padding: 0 6px;
+    justify-content: space-between;
+  }
+  .workBar button {
+    gap: 4px;
+    font-size: 12px;
+    padding: 8px 5px;
+  }
   body.inSpace main {
+    width: 100%;
     visibility: hidden;
   }
-  body.inSpace #spacePanel {
-    width: 100%;
-  }
-}
-@media (min-width: 761px) and (max-width: 1110px) {
-  body.inSpace main {
-    visibility: visible;
-  }
-  body.inSpace #spacePanel {
-    width: 400px;
-  }
-}
-@media (max-width: 520px) {
-  #spacePanel {
-    height: 100dvh;
-  }
   #thread article {
-    margin: 12px 0;
+    margin: 16px 0;
   }
-  .spaceHead {
-    padding: 14px 16px 6px;
+  #speak .spaceRow {
+    gap: 5px;
   }
-}
-
-#spacePanel {
-  background: white;
-  box-shadow: none;
-}
-#thread .ai {
-  background: #eff8f4;
-  border: 1px solid #cce6dd;
-}
-#thread p {
-  font-size: 14px;
-}
-#speak {
-  border-color: #c8d4df;
-  box-shadow: 0 2px 6px #1830470a;
-}
-#sendLine {
-  border-radius: 7px;
-  background: var(--forest);
-  width: 34px;
-  height: 34px;
-}
-#startSpace blockquote {
-  background: var(--soft);
-}
-.spaceHead {
-  background: #f8fafb;
-}
-#faces .face {
-  border-color: #f8fafb;
-}
-#spacePanel button:focus-visible {
-  outline: 2px solid var(--forest);
-}
-#spacePanel {
-  background: #fffefa;
-  color: var(--ink);
-  border: 1px solid #cfded5;
-  box-shadow: var(--float);
-  overflow: hidden;
-}
-@media (min-width: 1111px) {
-  #spacePanel {
-    inset: 11px 12px 11px auto;
-    width: calc(var(--rail) - 12px);
-    height: auto;
-    border-radius: 25px;
+  #askPiper,
+  #refer,
+  #startCanvas {
+    font-size: 11px;
+    padding: 5px;
   }
-  body.inSpace {
-    background: #e3f1e6;
-  }
-  body.inSpace main {
-    border-radius: 0 18px 18px 0;
+  #spacePanel #speak {
+    width: calc(100% - 22px);
+    padding: 9px;
   }
 }
-.spaceHead {
-  background: linear-gradient(115deg, #f4f9e5, #e0f4ec);
-  position: relative;
-  isolation: isolate;
-  padding: 19px 18px 13px;
-}
-.spaceHead:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--dots);
-  mask-image: linear-gradient(110deg, transparent, black);
-  z-index: -1;
-}
-.spaceHead .spark {
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-}
-.spaceHead strong {
-  font-size: 21px;
-  font-weight: 650;
-  letter-spacing: -0.8px;
-  overflow-wrap: anywhere;
-}
-#invite {
-  color: var(--ink);
-  border: 1px solid #19392821;
-  border-radius: 30px;
-  font-size: 12px;
-  padding: 8px 11px;
-  flex-shrink: 0;
-}
-#who {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 550;
-}
-#faces .face {
-  border: 2px solid #f6faf2;
-}
-.face {
-  border-radius: 45% 55% 50% 46%;
-  font-weight: 650;
-  color: #1f3532;
-}
-#thread {
-  padding: 4px 19px;
-  scrollbar-width: thin;
-}
-#thread article {
-  gap: 11px;
-  margin: 19px 0;
-}
-#thread article > div > strong {
-  font-weight: 720;
-  letter-spacing: -0.2px;
-}
-#thread p {
-  font-size: 14px;
-  line-height: 1.46;
-  color: #1e3e36;
-}
-#thread time {
-  font:
-    11px DM,
-    sans-serif;
-  color: #546963;
-}
-#thread button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: #41675b;
-  font-size: 11.5px;
-  padding: 3px 1px;
-  font-weight: 550;
-}
-#thread .ai {
-  background: linear-gradient(135deg, #e3f6e8, #eff8e8);
-  border: 1px solid #c4e4d2;
-  box-shadow: 0 6px 18px #19432409;
-  margin: 14px -6px;
-  padding: 14px 12px;
-  border-radius: 18px;
-}
-#thread .ai img {
-  background: transparent;
-  width: 32px;
-  flex: none;
-}
-#thread .ai .notice {
-  border-left: 2px solid #7bb99b;
-  padding-left: 7px;
-  color: #3e5f53;
-  margin: 5px auto 9px;
-}
-#thread .ai button {
-  background: #ffffffb5;
-  border: 1px solid #2e745322;
-  padding: 5px 9px;
-  border-radius: 16px;
-  margin-top: 4px;
-  color: #0d563e;
-}
-#thread mark {
-  color: #076445;
-  background: #e1f6e7;
-  padding: 0 3px;
-  border-radius: 4px;
-  font-weight: 600;
-}
-#activity,
-#spaceStatus {
-  color: var(--muted);
-}
-#spaceStatus {
-  padding: 9px 10px 14px;
-  font-size: 11.5px;
-}
-#speak {
-  border-radius: 19px;
-  border: 1px solid #cedcd4;
-  box-shadow: 0 4px 18px #1239250c;
-  padding: 12px;
-}
-#speak:focus-within {
-  border-color: #499479;
-  box-shadow: 0 0 0 3px #1f765718;
-}
-#say {
-  font-size: 15px;
-}
-#say::placeholder {
-  color: #526960;
-}
-#askPiper,
-#refer {
-  font-size: 12px;
-  border-radius: 20px;
-  font-weight: 600;
-}
-#askPiper {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: #e1f4df;
-  color: #09583b;
-}
-#refer {
-  background: #f0f3f1;
-  color: #264737;
-}
-#sendLine {
-  background: var(--ink);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-}
-#sendLine:hover {
-  background: var(--forest);
-}
-#joinSpace,
-#startSpace {
-  border-radius: 24px;
-  color: var(--ink);
-  background: linear-gradient(140deg, #edf8e6, #fff 64%);
-}
-#joinSpace button,
-#startSpace button {
-  border-radius: 30px;
-}
-#startSpace blockquote {
-  border-radius: 14px;
-  background: #eff6ef;
+@media (max-width: 390px) {
+  .workBar svg,
+  #askPiper img {
+    display: none;
+  }
+  #refer {
+    width: 68px;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #spacePanel {
-    animation: enter 0.22s ease-out both;
+  .surface,
+  .saved strong {
+    animation: enter 0.22s ease-out;
   }
 }
 
-#thread .ai .notice {
+.spaceHeading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  clip-path: inset(50%);
 }
-@media (max-width: 1260px) and (min-width: 1111px), (max-width: 380px) {
-  .spaceHead {
-    padding: 14px 13px 8px;
+@media (prefers-reduced-motion: no-preference) {
+  #requestLog div:first-child {
+    animation: responseIn 0.26s ease-out;
   }
-  .spaceHead .spaceRow {
-    gap: 6px;
-  }
-  #featureName {
-    font-size: 17px;
-  }
-  #invite {
-    padding: 7px 9px;
-    font-size: 11px;
-  }
-  #thread article {
-    margin: 13px 0;
+  @keyframes responseIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
   }
 }
 
@@ -1898,26 +2396,127 @@ body.inSpace main {
     <p id="joinError" role="alert"></p>
   </form>
 </dialog>
-<aside id="spacePanel" aria-label="Feature space" hidden>
+<aside id="rail" hidden aria-label="Space navigation">
+  <div class="wordmark">
+    <img width="36" height="36" alt="" data-piper />Pied Piper
+  </div>
+  <div class="project">
+    <small>FEATURE SPACE</small><strong id="featureName"></strong>
+  </div>
+  <section>
+    <h2>Channels</h2>
+    <nav id="channels" aria-label="Channels"></nav>
+  </section>
+  <section>
+    <h2>Workspace</h2>
+    <button data-view="canvas">Canvas</button>
+    <button data-view="run">Preview</button>
+    <button data-view="files">
+      Artifacts <span id="artifactCount"></span>
+    </button>
+  </section>
+  <section class="members">
+    <h2>In this space</h2>
+    <div id="roster"></div>
+  </section>
+  <div class="railFoot">
+    <span>Theme</span>
+    <div class="appearance" role="group" aria-label="Appearance"></div>
+  </div>
+</aside>
+<div id="workspace" role="region" aria-label="Workspace" hidden>
+  <div class="workBar">
+    <h1 id="workHeading" class="spaceHeading">Workspace</h1>
+    <button id="returnChat" aria-label="Back to chat">← Chat</button>
+    <button data-view="canvas">Canvas</button>
+    <button data-view="run">Preview</button>
+    <button data-view="files">Artifacts</button>
+    <button id="closePane" aria-label="Close workspace" title="Close workspace">
+      ×
+    </button>
+  </div>
+  <div id="run" class="surface" hidden>
+    <div class="workTitle">
+      <span class="indicator"></span
+      ><span id="runLabel">Interactive example</span
+      ><button id="restart">Reset</button>
+    </div>
+    <div id="simulation">
+      <h2>Two-tab save</h2>
+      <p>Edit a title in both tabs. Save one, then try the other.</p>
+      <div class="tabsDemo"></div>
+      <div class="saved">
+        <small>SERVER VERSION</small><strong id="serverTitle"></strong
+        ><span id="versionNo"></span>
+      </div>
+      <section class="events">
+        <h3>Requests</h3>
+        <div id="requestLog" role="log"></div>
+      </section>
+    </div>
+    <div id="appHost" hidden>
+      <form id="appForm">
+        <label for="appUrl">Local app URL</label>
+        <div>
+          <input
+            id="appUrl"
+            type="url"
+            placeholder="http://localhost:3000"
+            required
+          /><button>Open</button>
+        </div>
+        <p id="appHint" role="status">
+          Use a preview server on this device. This address stays in your
+          browser.
+        </p>
+      </form>
+      <div id="frameMount"></div>
+    </div>
+  </div>
+  <div id="files" class="surface" hidden>
+    <div class="workTitle">
+      <span>Shared canvas</span
+      ><button id="downloadNotes">Export Markdown ↓</button>
+    </div>
+    <h2>Artifacts</h2>
+    <p>Open a shared card on the canvas or export the current feature notes.</p>
+    <div id="artifacts"></div>
+  </div>
+</div>
+<div role="main" id="spacePanel" aria-label="Feature space" hidden>
   <div class="spaceHead">
+    <h1 class="spaceHeading">Feature discussion</h1>
     <div class="spaceRow">
-      <span class="spark" aria-hidden="true"
-        ><svg
-          viewBox="0 0 24 24"
-          width="23"
-          height="23"
+      <span class="hash">#</span><strong id="channelTitle">general</strong>
+      <select id="channelSelect" aria-label="Switch channel"></select>
+      <button id="invite">Invite</button>
+      <button
+        id="fold"
+        aria-label="Full screen canvas"
+        title="Full screen canvas"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 20 20"
           fill="none"
           stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+          stroke-width="1.5"
+          aria-hidden="true"
         >
-          <path d="M4 16H2V4h15v4M7 9h15v11h-3v3l-5-3H7z" /></svg></span
-      ><strong id="featureName">Space</strong
-      ><button id="invite">Invite +</button
-      ><button id="fold" aria-label="Hide conversation">×</button>
+          <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" />
+        </svg>
+      </button>
     </div>
-    <div class="spaceRow"><span id="faces"></span><span id="who"></span></div>
+    <div class="spaceRow info">
+      <span id="faces"></span><span id="who"></span>
+      <div class="appearance" role="group" aria-label="Appearance"></div>
+    </div>
+    <div class="compact">
+      <button data-view="canvas">Canvas</button
+      ><button data-view="run">Preview</button
+      ><button data-view="files">Artifacts</button>
+    </div>
   </div>
   <div id="thread" role="log" aria-label="Shared discussion" tabindex="0"></div>
   <div id="recovery" hidden role="alert">
@@ -1945,11 +2544,13 @@ body.inSpace main {
         <img width="19" height="19" alt="" data-piper />@piper</button
       ><select id="refer" aria-label="Discuss a card">
         <option value="">+ Card</option></select
+      ><button id="startCanvas" type="button" title="Open the shared canvas">
+        Canvas</button
       ><button id="sendLine" aria-label="Send to space">↑</button>
     </div>
   </form>
   <small id="spaceStatus" role="status"></small>
-</aside>
+</div>
 
     <main>
       <header>
@@ -1958,6 +2559,7 @@ body.inSpace main {
             >Pied Piper</span
           >
           <h1 id="title"></h1>
+          <div class="appearance" role="group" aria-label="Appearance"></div>
         </div>
         <div class="tools">
           <button id="spaceToggle" hidden>Space</button
@@ -2002,100 +2604,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
-
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded,
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-&quot;Font Software&quot; refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-&quot;Reserved Font Name&quot; refers to any names specified as such after the
-copyright statement(s).
-
-&quot;Original Version&quot; refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-&quot;Author&quot; refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION &amp; CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
-
-Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif) InstrumentSerif-Italic.ttf: Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -2354,25 +2862,46 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           }
         };
       });
-      const colors = {
-        Idea: "#795411",
-        Question: "#5d50a2",
-        Comment: "#8e3e24",
-        Text: "#485c70",
-        Component: "#216396",
-        API: "#1f6490",
-        Decision: "#196453",
+      const accents = {
+        Idea: "amber",
+        Question: "violet",
+        Comment: "peach",
+        Text: "muted",
+        Component: "teal",
+        API: "blue",
+        Decision: "forest",
       };
-      const tints = {
-        Idea: "#fff2c9",
-        Question: "#efe6ff",
-        Comment: "#ffe2d3",
-        Text: "#eef1ef",
-        Component: "#dff4f3",
-        API: "#e4f4ff",
-        Decision: "#dcf8bd",
-      };
-      const ink = () => "#112f29";
+      const colors = {},
+        tints = {},
+        rimColors = {};
+      let inkColor, paperColor, beamColor;
+      const ink = () => inkColor;
+      function updatePalette() {
+        const style = getComputedStyle(document.documentElement);
+        const token = (name) => style.getPropertyValue("--" + name).trim();
+        inkColor = token("ink");
+        paperColor = token("paper");
+        beamColor = token("beam");
+        // Konva export and the DOM use the same sRGB colors.
+        const mix = (a, b, amount) =>
+          "#" +
+          [1, 3, 5]
+            .map((i) =>
+              Math.round(
+                parseInt(a.slice(i, i + 2), 16) * (1 - amount) +
+                  parseInt(b.slice(i, i + 2), 16) * amount,
+              )
+                .toString(16)
+                .padStart(2, "0"),
+            )
+            .join("");
+        for (const [kind, accent] of Object.entries(accents)) {
+          colors[kind] = token(accent);
+          tints[kind] = mix(paperColor, colors[kind], 0.085);
+          rimColors[kind] = mix(paperColor, colors[kind], 0.4);
+        }
+      }
+      updatePalette();
       const editor = $("editor");
       let placement = null,
         editing = false,
@@ -2591,7 +3120,8 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
               6
         ) {
           const from =
-            area.getBoundingClientRect().left +
+            area.getBoundingClientRect().left -
+            document.querySelector("main").getBoundingClientRect().left +
             stage.x() +
             current().x * stage.scaleX();
           const to = from + W * stage.scaleX();
@@ -2643,7 +3173,11 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         const pos = edit ? c : point || c ? freeSpot(point) : null;
         anchor = pos
           ? {
-              x: box.left + stage.x() + (pos.x + W / 2) * stage.scaleX(),
+              x:
+                box.left -
+                document.querySelector("main").getBoundingClientRect().left +
+                stage.x() +
+                (pos.x + W / 2) * stage.scaleX(),
               y: box.top + stage.y() + (pos.y + H / 2) * stage.scaleY(),
             }
           : null;
@@ -2678,8 +3212,12 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       window.addEventListener("resize", positionNote);
       document.addEventListener("keydown", (e) => {
         if (
-          e.target.closest("#spacePanel, #joinSpace, #startSpace") ||
-          (innerWidth <= 1110 && document.body.classList.contains("inSpace"))
+          e.target.closest(
+            "#spacePanel, #joinSpace, #startSpace, #rail, #workspace",
+          ) ||
+          (document.body.classList.contains("inSpace") &&
+            document.body.dataset.view !== "canvas") ||
+          (innerWidth <= 999 && document.body.classList.contains("inSpace"))
         )
           return;
         if (e.key === "Escape" && !editor.hidden && e.target !== draft)
@@ -2848,21 +3386,28 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
             new Konva.Rect({
               width: W,
               height: H,
-              cornerRadius: 18,
+              cornerRadius: 14,
               fillLinearGradientStartPoint: { x: 0, y: 0 },
               fillLinearGradientEndPoint: { x: W, y: H },
-              fillLinearGradientColorStops: [
-                0,
-                tints[c.kind],
-                1,
-                c.kind === "Decision" ? "#efffda" : "#ffffff",
-              ],
-              stroke: selected === c.id ? "#007451" : "#163f2a2b",
+              fillLinearGradientColorStops: [0, tints[c.kind], 1, paperColor],
+              stroke: selected === c.id ? beamColor : rimColors[c.kind],
               strokeWidth: selected === c.id ? 2 : 1,
-              shadowColor: "#284434",
-              shadowOffsetY: 6,
+              shadowColor: colors[c.kind],
+              shadowOffsetY: 2,
               shadowOpacity: 0.12,
               shadowBlur: 13,
+            }),
+          );
+          group.add(
+            new Konva.Line({
+              points: [32, 0, 99, 0],
+              stroke: colors[c.kind],
+              strokeWidth: 2,
+              lineCap: "round",
+              shadowColor: colors[c.kind],
+              shadowBlur: 8,
+              shadowOpacity: 0.68,
+              listening: false,
             }),
           );
           const glyph = engraving(artwork[Object.keys(colors).indexOf(c.kind)]);
@@ -2924,7 +3469,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           port.add(
             new Konva.Circle({
               radius: 13,
-              fill: "#ffffff",
+              fill: paperColor,
               stroke: colors[c.kind],
               strokeWidth: 1.5,
             }),
@@ -2976,6 +3521,9 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
             bezier: true,
             fill: colors[c.kind],
             strokeWidth: 1.65,
+            shadowColor: colors[c.kind],
+            shadowBlur: 6,
+            shadowOpacity: 0.38,
             pointerWidth: 9,
             pointerLength: 10,
             listening: false,
@@ -3442,6 +3990,16 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
         stage.size({ width: area.clientWidth, height: area.clientHeight });
         if (!manualView) fit();
       }).observe(area);
+      window.addEventListener("piper-theme", () => {
+        updatePalette();
+        for (const button of $("deck").children) {
+          button.style.setProperty("--paint", colors[button.dataset.kind]);
+          button.style.setProperty("--tint", tints[button.dataset.kind]);
+        }
+        editor.style.setProperty("--paint", colors[$("kind").value]);
+        editor.style.setProperty("--tint", tints[$("kind").value]);
+        draw();
+      });
       document.fonts.ready.then(() => layer.batchDraw());
       draw();
       fit();
@@ -3501,28 +4059,256 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
   function status(text) {
     $("spaceStatus").textContent = text;
   }
+  let channel = "general",
+    view = demo ? "run" : "canvas";
+  const drafts = new Map();
+  const compact = matchMedia("(max-width: 999px)");
+  const stageRoot = document.querySelector("main");
+  const views = document.querySelectorAll("[data-view]");
+  const icons = {
+    canvas: "M3 3h7v7H3zM14 5h7v7h-7zM6 14h7v7H6z",
+    run: "M5 4l15 8-15 8z",
+    files: "M4 3h10l6 6v12H4zM14 3v6h6M8 13h8m-8 4h6",
+  };
+  for (const button of views) {
+    const kind = button.dataset.view;
+    button.insertAdjacentHTML(
+      "afterbegin",
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="' +
+        icons[kind] +
+        '"/></svg>',
+    );
+    button.onclick = () => openView(kind);
+  }
+  function layout() {
+    const chatting = !panel.hidden;
+    const small = compact.matches;
+    const active = chatting ? !small && view : view || "canvas";
+    document.body.dataset.view = active || "closed";
+    $("rail").hidden = !chatting || small;
+    $("workspace").hidden = !active || (!chatting && active === "canvas");
+    $("run").hidden = active !== "run";
+    $("files").hidden = active !== "files";
+    stageRoot.inert = active !== "canvas";
+    panel.setAttribute("role", active === "canvas" ? "region" : "main");
+    stageRoot.setAttribute("aria-label", "Shared canvas");
+    $("workspace").setAttribute("role", chatting ? "region" : "main");
+    $("workHeading").hidden = chatting;
+    views.forEach((btn) =>
+      btn.setAttribute("aria-pressed", String(active === btn.dataset.view)),
+    );
+    $("spaceToggle").textContent = chatting
+      ? "Full screen"
+      : "← Chat" + (unread ? " · " + unread : "");
+    $("spaceToggle").setAttribute("aria-expanded", String(chatting));
+    positionNote();
+  }
+  function openView(next) {
+    view = next;
+    toggle(!compact.matches);
+  }
   function toggle(open) {
     panel.hidden = !open;
     document.body.classList.toggle("inSpace", open);
-    if (open) {
-      unread = 0;
-      thread.scrollTop = thread.scrollHeight;
+    if (open) unread = 0;
+    layout();
+    if (open) thread.scrollTop = thread.scrollHeight;
+  }
+  compact.addEventListener("change", () => {
+    if (
+      !compact.matches &&
+      view !== "canvas" &&
+      panel.hidden &&
+      document.body.hasAttribute("data-view")
+    )
+      toggle(true);
+    else layout();
+  });
+  $("closePane").onclick = () => {
+    view = "";
+    toggle(true);
+  };
+  $("returnChat").onclick = () => toggle(true);
+  $("startCanvas").onclick = () => openView("canvas");
+  for (const label of ["general", "implementation", "review"]) {
+    const button = el("button", label);
+    button.dataset.channel = label;
+    button.onclick = () => switchChannel(label);
+    $("channels").append(button);
+    $("channelSelect").add(new Option(label, label));
+  }
+  function switchChannel(next) {
+    if (say.disabled) {
+      $("channelSelect").value = channel;
+      return;
     }
-    $("spaceToggle").textContent = unread ? "Space · " + unread : "Space";
-    $("spaceToggle").setAttribute("aria-expanded", String(open));
-    positionNote();
+    drafts.set(channel, { text: say.value, ref: cardRef });
+    channel = next;
+    $("channelSelect").value = channel;
+    $("channelTitle").textContent = channel;
+    $("channels")
+      .querySelectorAll("button")
+      .forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.channel === channel)),
+      );
+    typingUntil = 0;
+    say.value = drafts.get(channel)?.text || "";
+    say.placeholder = "Message #" + channel;
+    cardRef = drafts.get(channel)?.ref || "";
+    $("quote").hidden = !cardRef;
+    $("quote").querySelector("span").textContent = cardRef;
+    $("activity").textContent = "";
+    if (messages.length) showMessages(messages);
+    thread.scrollTop = thread.scrollHeight;
+  }
+  $("channelSelect").onchange = (e) => switchChannel(e.target.value);
+  switchChannel(channel);
+
+  function artifacts() {
+    $("artifactCount").textContent = board.cards.length;
+    const cards = board.cards.map((card, i) => {
+      const link = el("button", "");
+      link.append(
+        el("small", String(i + 1).padStart(2, "0") + "  /  " + badge(card)),
+        el("span", card.text),
+      );
+      link.onclick = () => {
+        openView("canvas");
+        if (!editor.hidden) return announce("Finish your open card first.");
+        select(card.id);
+        fit();
+      };
+      return link;
+    });
+    $("artifacts").replaceChildren(
+      ...(cards.length
+        ? cards
+        : [
+            el(
+              "p",
+              "Pin a message or create a canvas card to add an artifact.",
+            ),
+          ]),
+    );
+    $("downloadNotes").disabled = !cards.length;
+  }
+  $("downloadNotes").onclick = () => {
+    const note = [
+      "# " + board.title,
+      ...board.cards.map(
+        (c) =>
+          "## " +
+          badge(c) +
+          "\n\n" +
+          c.text
+            .split("\n")
+            .map((line) => "    " + line)
+            .join("\n"),
+      ),
+    ].join("\n\n");
+    const url = URL.createObjectURL(
+      new Blob([note], { type: "text/markdown" }),
+    );
+    saveURL(url, "feature-notes.md");
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+  function resetDemo() {
+    let version = 7;
+    const log = $("requestLog"),
+      tabs = document.querySelector(".tabsDemo");
+    log.replaceChildren();
+    tabs.replaceChildren();
+    $("serverTitle").textContent = "Launch plan";
+    $("versionNo").textContent = "v7";
+    function record(text, style) {
+      const row = el("div", "", style);
+      row.append(el("span", "PATCH /title"), el("strong", text));
+      log.querySelector("p")?.remove();
+      log.prepend(row);
+      if (log.childElementCount > 5) log.lastChild.remove();
+    }
+    ["Maya", "Leo"].forEach((user, i) => {
+      let current = version;
+      const form = el("form", ""),
+        field = el("input", ""),
+        label = el("label", user + "’s tab"),
+        send = el("button", "Save"),
+        info = el("small", "Draft · v7");
+      field.id = "draftTab" + i;
+      label.htmlFor = field.id;
+      field.required = true;
+      field.maxLength = 60;
+      field.value = i ? "Launch checklist" : "Launch plan — Q4";
+      form.append(label, info, field, send);
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        if (current !== version) {
+          info.textContent = "Conflict · draft kept";
+          form.dataset.state = "conflict";
+          record("412  Stale version", "conflict");
+          send.textContent = "Compare";
+          send.type = "button";
+          send.onclick = () => {
+            info.textContent = "Compare with server below";
+            send.textContent = "Use latest";
+            send.onclick = () => {
+              field.value = $("serverTitle").textContent;
+              current = version;
+              info.textContent = "Loaded v" + version;
+              send.textContent = "Save";
+              send.onclick = null;
+              form.dataset.state = "";
+              setTimeout(() => (send.type = "submit"), 0);
+            };
+          };
+          return;
+        }
+        current = ++version;
+        $("serverTitle").textContent = field.value;
+        $("versionNo").textContent = "v" + version;
+        info.textContent = "Saved · v" + version;
+        form.dataset.state = "success";
+        record("200  Saved v" + version, "success");
+      };
+      tabs.append(form);
+    });
+    log.append(el("p", "Save a draft to see the response."));
+  }
+  $("simulation").hidden = !demo;
+  $("appHost").hidden = demo;
+  if (demo) {
+    resetDemo();
+    $("restart").onclick = resetDemo;
+  } else {
+    $("runLabel").textContent = "Local preview";
+    $("restart").textContent = "Disconnect";
+    $("restart").onclick = () => $("frameMount").replaceChildren();
+    $("appForm").onsubmit = (e) => {
+      e.preventDefault();
+      const url = new URL($("appUrl").value);
+      if (
+        url.protocol !== "http:" ||
+        !["localhost", "127.0.0.1"].includes(url.hostname) ||
+        url.username ||
+        url.password ||
+        url.origin === location.origin
+      ) {
+        $("appHint").textContent =
+          "Use an HTTP app on localhost or 127.0.0.1, separate from this Space.";
+        return;
+      }
+      const frame = document.createElement("iframe");
+      frame.title = "Local app";
+      frame.sandbox = "allow-scripts";
+      frame.referrerPolicy = "no-referrer";
+      frame.src = url.href;
+      $("frameMount").replaceChildren(frame);
+      $("appHint").textContent =
+        "Local only. Apps that block frames or require sign-in may need their own tab.";
+    };
   }
   function face(n) {
     const b = el("span", Array.from(n)[0].toUpperCase(), "face");
-    b.style.background = [
-      "#fed2ae",
-      "#d7c8ff",
-      "#caeece",
-      "#ffe298",
-      "#c4e3fa",
-    ][Array.from(n).reduce((s, c) => s + c.codePointAt(0), 0) % 5];
-    if (demo && n === "Maya") b.style.background = "#d7c8ff";
-    if (demo && n === "Leo") b.style.background = "#ffc29e";
     b.title = n;
     return b;
   }
@@ -3531,8 +4317,26 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
     $("faces").replaceChildren(...names.slice(0, 5).map(face));
     $("who").textContent = names.join(", ");
     $("who").title = names.join(", ");
+    const members = [...names, ...(enabled ? ["Piper"] : [])];
+    const key = JSON.stringify(members);
+    if ($("roster").dataset.list !== key) {
+      $("roster").dataset.list = key;
+      $("roster").replaceChildren(
+        ...members.map((n) => {
+          const person = el("div", "");
+          if (n === "Piper") {
+            const icon = new Image(24, 24);
+            icon.src = logo;
+            icon.alt = "";
+            icon.dataset.piper = "";
+            person.append(icon, el("span", n), el("small", "AI"));
+          } else person.append(face(n), el("span", n));
+          return person;
+        }),
+      );
+    }
     const typing = state.people
-      .filter((p) => p.typing && !p.me)
+      .filter((p) => p.typing && !p.me && p.channel === channel)
       .map((p) => p.name);
     $("activity").textContent = [
       state.busy ? "Piper is thinking…" : "",
@@ -3548,9 +4352,10 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
       thread.scrollHeight - thread.scrollTop - thread.clientHeight < 55;
     if (panel.hidden && rows.length && messages.length) {
       unread++;
-      $("spaceToggle").textContent = "Space · " + unread;
+      $("spaceToggle").textContent = "← Chat · " + unread;
     }
     messages = rows;
+    rows = rows.filter((row) => (row.channel || "general") === channel);
     const content = [];
     if (!rows.length)
       content.push(
@@ -3631,7 +4436,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           status("Finish your open card first.");
           return;
         }
-        if (innerWidth <= 1110) toggle(false);
+        openView("canvas");
         const card = linked();
         if (card) {
           select(card.id);
@@ -3670,6 +4475,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
           ? "View on canvas"
           : "Pin to canvas";
     }
+    artifacts();
     cardOptions();
   };
   function cardOptions() {
@@ -3723,6 +4529,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
     const payload = {
       sid,
       name,
+      channel,
       revision,
       last: messages.at(-1)?.id,
       typing: Date.now() < typingUntil,
@@ -3837,7 +4644,14 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
     if (demo) {
       showMessages([
         ...messages,
-        { name, role: "human", text: message, time: Date.now(), id: uid() },
+        {
+          name,
+          channel,
+          role: "human",
+          text: message,
+          time: Date.now(),
+          id: uid(),
+        },
       ]);
       say.value = "";
       clearRef();
@@ -3846,12 +4660,19 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
     } else {
       say.disabled = true;
       $("sendLine").disabled = true;
-      enqueue({ message: say.value.trim() || "Thoughts?", reference: cardRef });
+      enqueue({
+        channel,
+        message: say.value.trim() || "Thoughts?",
+        reference: cardRef,
+      });
     }
   };
   $("spaceToggle").hidden = false;
   $("spaceToggle").onclick = () => toggle(panel.hidden);
-  $("fold").onclick = () => toggle(false);
+  $("fold").onclick = () => {
+    view = "canvas";
+    toggle(false);
+  };
   $("invite").onclick = async () => {
     if (demo) {
       window.open(
@@ -3930,7 +4751,7 @@ function qi(){this.r=0,this.g=0,this.b=0,this.a=0,this.next=null}ji.prototype.cl
     $("disclosure").textContent =
       "Everyone here sees the conversation and canvas. " +
       (enabled
-        ? "Mention @piper to share the last 12 messages and 12 most recently added cards with the host’s " +
+        ? "Mention @piper to share the last 12 messages in this channel and 12 most recently added cards with the host’s " +
           config.space +
           " model."
         : "The host hasn’t enabled AI.") +
