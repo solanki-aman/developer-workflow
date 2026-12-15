@@ -291,7 +291,9 @@ class Space:
             return state
 
 
-def server(page, data, model=None, port=0, origin=None, generate=answer, shared=None):
+def server(page, data, model=None, port=0, origin=None, generate=answer, shared=None, vault=None):
+    if vault:
+        check(not (origin or model or shared))
     if origin:
         check(re.fullmatch(r"https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?", origin))
     if model:
@@ -332,15 +334,30 @@ def server(page, data, model=None, port=0, origin=None, generate=answer, shared=
                 return self.reply(403)
             if self.path == "/enter":
                 return self.reply(200, page.encode(), "text/html; charset=utf-8")
-            if self.path != "/sync":
+            if self.path != "/sync" and not (self.path=="/devices" and vault):
                 return self.reply(404)
             try:
                 size = int(self.headers.get("Content-Length", 0))
-                check(0 < size <= 1048576)
+                check(0 < size <= (2100000 if vault else 1048576))
                 self.connection.settimeout(5)
                 data = json.loads(self.rfile.read(size))
                 check(isinstance(data, dict))
-                result = space.sync(data)
+                if vault:
+                    try:
+                        result = vault.control(data) if self.path=="/devices" else vault.sync(space,data)
+                    except Exception as error:
+                        message = "Invalid request, wrong key or damaged update."
+                        if isinstance(error,ValueError) and str(error) in (
+                            "Invitation already used","Invitation expired or used","Pairing code expired or invalid",
+                            "Update already imported","Unpaired or revoked device","Already paired or device limit reached",
+                            "Resolve conflicting edits before sharing","Resolve concurrent versions in Devices first.",
+                            "Space changed in another process. Reopen before editing.","Cards changed. Review again.",
+                            "Versions changed. Review again.","Too large. Send a smaller selection.",
+                            "Space history full. Create a new Space."):
+                            message=str(error)
+                        return self.reply(400,json.dumps(dict(error=message)).encode())
+                else:
+                    result = space.sync(data)
             except (
                 ValueError,
                 TypeError,
@@ -361,12 +378,23 @@ def server(page, data, model=None, port=0, origin=None, generate=answer, shared=
 
 
 def serve(page, data, model, args):
-    shared = (args.home / "desk.sqlite", args.feature) if args.feature else None
-    http, url = server(page, data, model, args.port, args.origin, shared=shared)
+    vault = None
+    shutdown=threading.Event()
+    if data.get("secure"):
+        module=runpy.run_path(str(Path(__file__).with_name("vault.py")))
+        path,key,salt=module["unlock"](args.home/"secure",args.feature,args.unlock)
+        vault=module["Vault"](path,key,args.feature,args.name,validate,salt)
+        if args.direct:
+            vault.configure(args.direct)
+            threading.Thread(target=vault.worker,args=(shutdown,),daemon=True).start()
+    shared = (args.home / "desk.sqlite", args.feature) if args.feature and not vault else None
+    http, url = server(page, data, model, args.port, args.origin, shared=shared,vault=vault)
     print(
         "Private space · Keep this link secret · Ctrl+C ends the space", url, flush=True
     )
-    if not args.origin:
+    if vault:
+        print("Local access only. Never share this URL. Pair from Devices inside the Space.",flush=True)
+    elif not args.origin:
         print(
             "This device only. Use --origin with your private HTTPS proxy for teammates.",
             flush=True,
@@ -378,3 +406,5 @@ def serve(page, data, model, args):
             http.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            shutdown.set()

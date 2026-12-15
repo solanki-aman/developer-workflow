@@ -274,7 +274,17 @@ def build(args):
             ],
         }
     else:
+        secure = getattr(args,"secure",False)
+        if secure:
+            require(args.space and args.feature and args.name and re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}",args.feature),
+                    "Use --secure with --space, --feature ID and --name NAME")
+            require(not any((args.origin,args.claude,args.model,args.room,args.handoff,args.from_canvas,args.components,args.suggestions)),
+                    "Secure Spaces disable AI, proxies, external previews and external seeds")
+        else:
+            require(not getattr(args,"direct",None),"Direct mode requires a secure Space")
         data = seed(args)
+        if secure:
+            data.update(secure=True,device=args.name,feature=args.feature,title=args.feature,suggestions=[])
         require(args.model != "claude-cli", "Choose --space --claude explicitly for Claude")
         if args.from_canvas:
             require(args.space and not (args.room or args.handoff), "Use --from-canvas in a space without other seeds")
@@ -282,7 +292,7 @@ def build(args):
             require(saved["version"] == 1 and isinstance(saved["title"], str), "Expected a saved canvas")
             data["title"] = saved["title"][:160]
             data["saved"] = saved["cards"]
-        if args.feature is not None:
+        if args.feature is not None and not secure:
             require(args.space and re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}",args.feature), "Use --space with a feature ID")
             os.umask(0o077)
             args.home.mkdir(mode=0o700,parents=True,exist_ok=True)
@@ -315,8 +325,11 @@ def build(args):
         for ext in ("js", "css"):
             source = source.replace("<!--flow-" + ext + "-->", (ROOT / "assets" / ("flow." + ext)).read_text())
         for name in ("html", "js", "css"):
-            source = source.replace("<!--space-" + name + "-->", (LAB / ("space." + name)).read_text())
-        if args.space:
+            section = (LAB / ("space." + name)).read_text()
+            if secure and name in ("js", "css"):
+                section += "\n" + (LAB / ("devices." + name)).read_text()
+            source = source.replace("<!--space-" + name + "-->", section)
+        if args.space and not secure:
             source = source.replace("connect-src 'self';", "connect-src 'self'; frame-src http://localhost:* http://127.0.0.1:*;")
         press = LAB / "press"
         css = (press / "press.css").read_text()
@@ -364,6 +377,10 @@ def main():
             p.add_argument("--home", type=Path, default=Path.home() / ".pied-piper")
         if action == "canvas":
             p.add_argument("--from-canvas", type=Path, help="Start a space from saved canvas JSON")
+            p.add_argument("--secure",action="store_true", help="Isolate this encrypted Space from the ordinary journal")
+            p.add_argument("--name",help="Local display name for this device")
+            p.add_argument("--unlock",choices=("keychain","passphrase"),default="keychain")
+            p.add_argument("--direct",nargs=4,metavar=("ROLE","LOCAL_IP","PEER_IP","PORT"),help="Allow a single approved private route after pairing")
             p.add_argument("--feature", help="Sync this Space with a local Team Desk feature ID")
             p.add_argument("--space", action="store_true", help="Host an invite-only shared canvas")
             p.add_argument("--claude", action="store_true", help="Let everyone invoke Claude Code in bare print mode")

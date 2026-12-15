@@ -210,6 +210,16 @@ Ask **“Open a UX research room for CAN-203. Compare inline recovery with a ver
 
 The [runnable research example](examples/research/) captures only approved response shapes and state metadata. A rejected save reports a version number. Comparing drafts also needs a way to retrieve saved content. The [design guide](plugins/pied-piper/skills/team-desk/design.md) shows how to explore both options and record a human decision. Rooms are local. The application hook stays off until explicitly enabled.
 
+## Work together without a server
+
+[![Two test devices sharing a decision in an encrypted Space](assets/secure.webp)](plugins/pied-piper/skills/team-desk/secure.md)
+
+**Different time zones?** Pair devices in **Devices**, compare the verification code over a trusted call and send a teammate only the cards you choose in an encrypted file. Each person can edit offline. When two edits disagree, you get both versions.
+
+**Working at the same time?** With an approved private route, both people can start live chat and share the whole canvas. Existing chat stays local. The screenshot shows two local test processes.
+
+[Set up a secure Space](plugins/pied-piper/skills/team-desk/secure.md) · Experimental and offline by default. Uses separate encrypted storage. Hosted AI and automatic Team Desk sync are disabled.
+
 ## Start a space
 
 [![Channels, team chat with Piper and an interactive two-tab save preview](assets/space.webp)](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo)

@@ -190,6 +190,7 @@ const PiperFlow = (() => {
         const popup = dialog(btn.textContent);
         const text = markdown(data, btn === brief);
         const save = element("button", "Download Markdown ↓", "flowPrimary");
+        save.hidden = typeof config !== "undefined" && !!config.secure;
         save.onclick = () =>
           download(
             text,

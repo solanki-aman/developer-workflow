@@ -53,6 +53,8 @@
   let channel = "general",
     view = demo ? "run" : "canvas";
   const drafts = new Map();
+  let audience = "",
+    draftAudience = "";
   const compact = matchMedia("(max-width: 999px)");
   const stageRoot = document.querySelector("main");
   const views = document.querySelectorAll("[data-view]");
@@ -133,7 +135,7 @@
       $("channelSelect").value = channel;
       return;
     }
-    drafts.set(channel, { text: say.value, ref: cardRef });
+    drafts.set(channel, { text: say.value, ref: cardRef, draftAudience });
     channel = next;
     $("channelSelect").value = channel;
     $("channelTitle").textContent = channel;
@@ -144,7 +146,11 @@
       );
     typingUntil = 0;
     say.value = drafts.get(channel)?.text || "";
-    say.placeholder = "Message #" + channel;
+    draftAudience =
+      say.value || drafts.get(channel)?.ref
+        ? drafts.get(channel).draftAudience
+        : audience;
+    if (!config.secure) say.placeholder = "Message #" + channel;
     cardRef = drafts.get(channel)?.ref || "";
     $("quote").hidden = !cardRef;
     $("quote").querySelector("span").textContent = cardRef;
@@ -430,6 +436,7 @@
     $("copies").hidden = false;
     const row = el("div", "", "flowBar");
     const download = el("button", "Download copy");
+    download.hidden = !!config.secure;
     download.onclick = () => PiperFlow.download(copy.text, "draft.txt");
     row.append(
       el("span", user + " · v" + current + " · " + copy.text),
@@ -672,6 +679,8 @@
           }),
         ),
       );
+      if (config.secure && row.audience)
+        body.append(el("small", row.audience, "chatAudience"));
       if (from)
         body.append(
           el(
@@ -801,6 +810,12 @@
     toggle(true);
   }
   $("backup").onclick = () => {
+    if (config.secure) {
+      const popup = PiperFlow.dialog("Unsynced copy");
+      popup.append(el("pre", JSON.stringify(backup?.cards, null, 2)));
+      popup.showModal();
+      return;
+    }
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(backup)], { type: "application/json" }),
     );
@@ -838,6 +853,22 @@
       });
       if (!r.ok) throw Error(String(r.status));
       const state = await r.json();
+      if (config.secure) {
+        audience = state.session;
+        if (!say.value && !cardRef) draftAudience = audience;
+        $("say").placeholder = state.mode.startsWith("Live")
+          ? "Send to " + state.mode.slice(7) + "…"
+          : state.mode === "Connecting"
+            ? "Waiting for connection…"
+            : "Write a local note…";
+        $("say").readOnly = state.mode === "Connecting";
+        $("sendLine").ariaLabel = state.mode.startsWith("Live")
+          ? "Send to paired device"
+          : "Save local note";
+        $("invite").textContent = state.conflicts
+          ? "Devices (" + state.conflicts + ")"
+          : "Devices";
+      }
       if (action) queue.shift();
       if (join.open) {
         join.close();
@@ -858,6 +889,7 @@
       }
       if (action?.message) {
         say.value = "";
+        draftAudience = audience;
         say.disabled = false;
         $("sendLine").disabled = false;
         clearRef();
@@ -866,7 +898,12 @@
       status(
         state.cards && deferred
           ? "Canvas updates waiting for your edit"
-          : (config.feature ? config.feature + " · Synced · " : "") + agent,
+          : config.secure
+            ? state.mode +
+              (state.conflicts
+                ? " · " + state.conflicts + " conflicts · Open Devices"
+                : " · Encrypted locally")
+            : (config.feature ? config.feature + " · Synced · " : "") + agent,
       );
       if (queue.length) wait = 0;
     } catch (err) {
@@ -917,6 +954,7 @@
     say.focus();
   };
   say.oninput = () => {
+    if (!say.value && !cardRef) draftAudience = audience;
     typingUntil = say.value ? Date.now() + 3200 : 0;
   };
   say.onkeydown = (e) => {
@@ -927,7 +965,7 @@
   };
   $("speak").onsubmit = (e) => {
     e.preventDefault();
-    if (say.disabled) return;
+    if (say.disabled || say.readOnly) return;
     const message = (cardRef ? "↳ " + cardRef + "\n" : "") + say.value.trim();
     if (!message.trim()) return;
     if (message.length > 1200) {
@@ -952,10 +990,20 @@
       if (message.toLowerCase().includes("@piper"))
         status("Preview only · Start a hosted space for live AI.");
     } else {
+      if (
+        config.secure &&
+        audience &&
+        draftAudience !== audience &&
+        !confirm(
+          "This draft was written before the current live session. Share it with the connected teammate?",
+        )
+      )
+        return;
       say.disabled = true;
       $("sendLine").disabled = true;
       enqueue({
         channel,
+        ...(config.secure ? { session: audience } : {}),
         message: say.value.trim() || "Thoughts?",
         reference: cardRef,
       });
@@ -968,6 +1016,7 @@
     toggle(false);
   };
   $("invite").onclick = async () => {
+    if (config.secure) return;
     if (demo) {
       window.open(
         "https://github.com/solanki-aman/developer-workflow#start-a-space",
@@ -1042,10 +1091,17 @@
     $("load").hidden = true;
     $("undo").hidden = true;
     $("joinTitle").textContent = config.title;
-    if(config.feature) $("saveFeature").parentElement.nextElementSibling.textContent =
-       "Linked to Team Desk · " + config.feature + ". Shared cards sync automatically. Save feature downloads an extra copy.";
+    if (config.feature)
+      $("saveFeature").parentElement.nextElementSibling.textContent =
+        "Linked to Team Desk · " +
+        config.feature +
+        ". Shared cards sync automatically. Save feature downloads an extra copy.";
     $("disclosure").textContent =
-      (config.feature ? "Linked to " + config.feature + ". The host retains shared cards, their history and editor names. " : "") +
+      (config.feature
+        ? "Linked to " +
+          config.feature +
+          ". The host retains shared cards, their history and editor names. "
+        : "") +
       "Everyone here sees the conversation and canvas. " +
       (enabled
         ? "Mention @piper to share the last 12 messages in this channel and 12 most recently added cards with the host’s " +

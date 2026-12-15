@@ -116,6 +116,16 @@ const tour = {
       "canvas.html?space=demo",
     ],
     [
+      "Secure Space",
+      "Send one decision across time zones.",
+      "Pair two devices, compare a code and send only the cards you choose in an encrypted file. If both teammates edit a decision, review both versions. An approved private route also lets you share the full canvas and new messages live.",
+      "Help me start an offline secure Space for CAN-203. Show me how to pair one teammate and share a selected card. Keep my chat local and leave live networking off.",
+      "secure.webp",
+      "Two test devices connected over loopback with Maya and Aman discussing a shared decision",
+      "Set up a secure Space",
+      desk + "secure.md",
+    ],
+    [
       "Shared canvas",
       "Keep the decision next to the discussion.",
       "Pin decisions, questions and actions from chat. Teammates can preview their local apps and attach test evidence to the same decision. Link a feature ID to sync cards and evidence with the host’s Team Desk. Everyone in a Space can read all channels.",

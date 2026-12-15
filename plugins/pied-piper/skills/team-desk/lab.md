@@ -43,6 +43,10 @@ Append `--audit` when building either page to run axe-core with Python Playwrigh
 
 The [lockfile](lab/package-lock.json) pins the optional tools. Generated pages include license notices for [Konva](https://github.com/konvajs/konva) or [jsPsych and its plugins](https://github.com/jspsych/jsPsych) and bundled dependencies. [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0) runs only in the local audit browser.
 
+## Collaborate without a server
+
+Use a [secure Space](secure.md) for an encrypted local canvas and a selected-card handoff. Pair verified devices, transfer a file using an approved company method and choose between competing versions. Live chat requires a permitted private route. The ordinary host mode below has different storage and access controls.
+
 ## Start a space
 
 **Linked mode.** Add `--feature CAN-203` to a hosted canvas to restore its cards and sync with Team Desk on the host. Share only with people allowed to see this feature. The host retains card edits and editor names locally. Without a feature ID the space is temporary. [Feature memory and privacy](journey.md)

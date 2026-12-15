@@ -1,0 +1,94 @@
+.protectedSpace :is(#save, #png, #downloadNotes, #askPiper, [data-view="run"]) {
+  display: none !important;
+}
+.protectedSpace #invite {
+  color: var(--forest);
+  border: 1px solid var(--beam);
+  background: var(--active);
+}
+.devices {
+  width: min(580px, 94vw);
+}
+.devices .secureSummary {
+  padding: 18px 20px;
+  background:
+    radial-gradient(ellipse at 95% 5%, #165858, transparent 75%), #102545;
+  color: white;
+  border-radius: 14px;
+  margin: 6px 0 16px;
+}
+.devices .secureSummary h3 {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+  margin: 6px 0;
+}
+.devices .secureSummary p {
+  color: #d1e2ed;
+  margin: 6px 0;
+}
+.devices .secureSummary small {
+  color: #86f2d3;
+  letter-spacing: 1px;
+}
+.devices .deviceContent > h3 {
+  margin: 22px 0 10px;
+}
+.devices .matchCode {
+  display: block;
+  text-align: center;
+  letter-spacing: 1px;
+  background: var(--active);
+  color: var(--forest);
+  padding: 16px 4px;
+  font: bold clamp(15px, 4vw, 22px) monospace;
+  border-radius: 12px;
+}
+.devices .peerCard {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.devices .peerCard small {
+  display: block;
+  color: var(--muted);
+  margin: 5px 0 12px;
+}
+.devices .checkCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--ink);
+  background: var(--base);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+.devices .checkCard input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  appearance: auto;
+  accent-color: var(--forest);
+  margin: 1px 0;
+}
+.devices textarea {
+  font: 12px/1.5 monospace;
+  margin: 10px 0;
+}
+.devices [role="alert"] {
+  color: var(--berry);
+  margin: 8px 0 0;
+}
+.devices .pickCards {
+  max-height: 40vh;
+  overflow: auto;
+  margin-bottom: 10px;
+}
+
+.protectedSpace .chatAudience {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--forest);
+  font-size: 11px;
+  font-weight: 600;
+}
