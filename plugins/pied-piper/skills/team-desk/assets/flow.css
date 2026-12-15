@@ -1,0 +1,143 @@
+.flowDialog {
+  width: min(540px, 94vw);
+  max-height: 88dvh;
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--float);
+  border-radius: 16px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 26px);
+  font:
+    14px/1.5 DM,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.flowDialog::backdrop {
+  background: #06143199;
+  backdrop-filter: blur(4px);
+}
+.flowDialog h2 {
+  font-size: 21px;
+  margin: 0;
+  letter-spacing: -0.6px;
+}
+.flowDialog textarea,
+.flowDialog select,
+.flowDialog input {
+  display: block;
+  width: 100%;
+  background: var(--base);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px;
+  font: inherit;
+  margin: 9px 0 15px;
+}
+.flowDialog textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+.flowDialog #privateNotes {
+  min-height: 128px;
+}
+.flowDialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    14px/1.6 DM,
+    sans-serif;
+  color: var(--ink);
+  background: var(--base);
+  padding: 16px;
+  border-radius: 10px;
+  max-height: 50dvh;
+  overflow: auto;
+}
+.flowBar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.flowDialog .flowBar:first-child {
+  margin-bottom: 16px;
+}
+.flowDialog p,
+.flowSummary p {
+  color: var(--muted);
+  margin: 10px 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.flowDialog button.flowPrimary,
+.flowDialog button.flowPrimary:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.flowDialog button:disabled {
+  opacity: 0.5;
+}
+.flowSummary {
+  overflow-wrap: anywhere;
+  font:
+    14px/1.5 DM,
+    sans-serif;
+  margin: 16px 0;
+}
+.flowCounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.flowCounts div {
+  display: grid;
+  gap: 3px;
+  background: var(--base);
+  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.flowCounts strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.flowCounts .verified {
+  color: var(--forest);
+}
+.flowCounts .failed {
+  color: var(--berry);
+}
+.flowCounts .untested {
+  color: var(--amber);
+}
+.flowSummary details {
+  margin-bottom: 16px;
+}
+.flowSummary summary {
+  cursor: pointer;
+  color: var(--forest);
+  font-weight: 600;
+  display: block;
+  white-space: normal;
+  padding: 0 0 6px;
+}
+.flowSummary ul {
+  padding-left: 20px;
+}
+.flowSummary .flowBar {
+  justify-content: flex-start;
+}
+@media (max-width: 460px) {
+  .flowCounts div {
+    padding: 8px;
+    font-size: 11px;
+  }
+  .flowSummary button {
+    font-size: 12px;
+  }
+}

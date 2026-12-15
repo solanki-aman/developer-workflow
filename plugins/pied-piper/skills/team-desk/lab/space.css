@@ -835,3 +835,118 @@ body.inSpace #editor #results {
     }
   }
 }
+#quiet {
+  margin-left: auto;
+  font-size: 12px;
+  padding: 6px 9px;
+  color: var(--forest);
+  white-space: nowrap;
+}
+#quiet + #invite {
+  margin-left: 0;
+}
+#thread .pinKind {
+  display: inline-block;
+  padding: 3px;
+  margin-left: 8px;
+  color: var(--muted);
+  background: transparent;
+  font:
+    500 12px DM,
+    sans-serif;
+  border: none;
+  width: 92px;
+  min-width: 0;
+}
+#thread .pinKind:focus,
+#thread .pinKind:hover {
+  background: var(--base);
+  color: var(--forest);
+}
+.tabsDemo .compareBox {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.compareBox strong {
+  color: var(--forest);
+  font-size: 12px;
+}
+#simulation .compareBox button {
+  justify-self: start;
+  background: var(--base);
+  color: var(--ink);
+}
+#simulation .compareBox p,
+#probeResult p,
+#copies {
+  font-size: 13px;
+  margin: 5px 0;
+}
+#copies .flowBar {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#probeResult:not(:empty) {
+  margin-top: 14px;
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 14px;
+}
+#reviewResults,
+#probeRetry {
+  margin-top: 12px;
+}
+#reviewResults {
+  color: var(--forest);
+}
+#artifacts .artifactItem {
+  margin-bottom: 12px;
+  background: var(--paper);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+#artifacts .artifactItem button {
+  margin: 0;
+  border: 0;
+}
+#artifacts .artifactItem .cardTool {
+  display: inline-block;
+  width: auto;
+  color: var(--forest);
+  font-size: 12px;
+  padding: 7px 12px;
+  margin: 0 12px 12px;
+  background: var(--soft);
+}
+#artifacts .artifactItem p {
+  padding: 0 14px;
+  overflow-wrap: anywhere;
+}
+#files .flowBar button {
+  font-size: 12px;
+}
+#files .flowBar h3 {
+  font:
+    600 16px DM,
+    sans-serif;
+  margin-right: auto;
+}
+@media (max-width: 530px) {
+  #quiet,
+  #quiet + #invite {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .spaceHead .spaceRow {
+    gap: 5px;
+  }
+  .spaceHead {
+    padding-inline: 9px;
+  }
+}

@@ -70,6 +70,13 @@ function reviewLab() {
             "</strong><br>"
           : "") +
           esc(f.text) +
+          '<div class="findingActions">' +
+          button("Think aloud", "think", f.key) +
+          (f.case_index !== undefined
+            ? button("Replay case", "reproduce", f.key)
+            : "") +
+          button("Track check", "recordTest", f.key) +
+          "</div>" +
           "<small>" +
           esc(f.source) +
           "</small>" +
@@ -152,6 +159,11 @@ function reviewLab() {
       findings ||
         empty("No configured check raised a finding. Check coverage below."),
       button("Report a miss", "miss"),
+    ) +
+    box(
+      "Verification",
+      '<div id="releaseSummary"></div>',
+      button("Continue to Ship", "Ship"),
     ) +
     evidence +
     box(
@@ -433,6 +445,8 @@ function coach() {
   );
 }
 function customAction(act, id) {
+  if (["think", "reproduce", "recordTest", "detach"].includes(act))
+    return handleFinding(act, id);
   if (act === "roast") {
     labState.roast = !labState.roast;
     render();
@@ -517,4 +531,188 @@ function customAction(act, id) {
       $("submit").disabled = false;
     }
   };
+}
+let importedCanvas, replayEvidence;
+function currentRelease() {
+  const record = state.release;
+  const checks = Object.entries(record.evidence).flatMap(([status, items]) =>
+    items.map((text) => ({ status, text })),
+  );
+  if (replayEvidence?.snapshot === state.report?.snapshot && replayEvidence)
+    checks.push({ status: "Failed", text: replayEvidence.text });
+  const cards = importedCanvas?.cards || [];
+  const texts = (kind) =>
+    cards
+      .filter((c) => c.kind === kind)
+      .map((c) => (c.ai ? "AI suggestion · " : "") + c.text);
+  const scope = [
+    state.demo ? "Simulation only" : "Local checks and supplied evidence",
+    state.report?.snapshot?.slice(0, 12),
+    record.canvas,
+    importedCanvas?.title,
+  ].filter(Boolean);
+  return PiperFlow.summary(
+    state.feature,
+    [...new Set([...record.decisions, ...texts("Decision")])],
+    [...new Set([...record.questions, ...texts("Question")])],
+    [...checks, ...PiperFlow.actionRows(cards)],
+    scope.join(" · "),
+  );
+}
+function shipping() {
+  const data = currentRelease();
+  const section = (title, items) =>
+    box(
+      title,
+      items
+        .map((t) =>
+          row(badge(title === "Decisions" ? "Choice" : "Open"), esc(t)),
+        )
+        .join("") || empty("None recorded."),
+    );
+  return (
+    '<div class="hero"><div><span class="small">' +
+    esc(state.feature) +
+    " · RELEASE REVIEW</span><h1>Ready to share?</h1><p>" +
+    esc(data.conclusion) +
+    "</p></div>" +
+    button("Review", "Review") +
+    "</div>" +
+    '<div class="grid"><div>' +
+    box("Evidence", '<div id="releaseSummary"></div>') +
+    box("Next check", empty(data.next), button("Record a check", "check")) +
+    "</div><div>" +
+    section("Decisions", data.decisions) +
+    section("Open questions", data.questions) +
+    box(
+      "Bring in a saved canvas",
+      empty(
+        "Import decisions, questions and actions for this tab. The journal stays unchanged. Review the feature name before combining evidence.",
+      ) +
+        '<input type="file" accept=".json" aria-label="Import canvas" id="receiveBoard">' +
+        (importedCanvas ? button("Detach canvas", "detach") : ""),
+    ) +
+    "</div></div>"
+  );
+}
+function mountRelease() {
+  if ($("releaseSummary"))
+    $("releaseSummary").replaceChildren(PiperFlow.overview(currentRelease()));
+  if (!$("receiveBoard")) return;
+  $("receiveBoard").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 1000000) throw Error();
+      const data = JSON.parse(await file.text());
+      if (
+        data.version !== 1 ||
+        typeof data.title !== "string" ||
+        data.title.length > 160 ||
+        !Array.isArray(data.cards) ||
+        data.cards.length > 100
+      )
+        throw Error();
+      const ids = new Set();
+      for (const c of data.cards) {
+        if (
+          !c ||
+          typeof c.text !== "string" ||
+          !c.text.trim() ||
+          c.text.length > 850 ||
+          typeof c.id !== "string" ||
+          ids.has(c.id) ||
+          (c.parent !== null && !ids.has(c.parent)) ||
+          typeof c.ai !== "boolean" ||
+          c.ai !== (c.source === "AI")
+        )
+          throw Error();
+        PiperFlow.readCheck(c.kind, c.result, c.proof);
+        ids.add(c.id);
+      }
+      if (
+        !confirm(
+          "Combine “" +
+            data.title +
+            "” with " +
+            state.feature +
+            " in this tab? This replaces any previous tab import. Only decisions, questions and action checks enter release drafts.",
+        )
+      )
+        return;
+      importedCanvas = data;
+      render();
+    } catch {
+      alert(
+        "Could not read this canvas. Choose a saved Pied Piper canvas JSON.",
+      );
+    }
+  };
+}
+function handleFinding(act, id) {
+  const finding = state.report?.findings?.find((f) => f.key === id);
+  if (act === "detach") {
+    importedCanvas = null;
+    render();
+    return;
+  }
+  if (act === "think") {
+    const context = finding
+      ? finding.source + " · " + finding.text
+      : find(id)?.text || state.feature;
+    PiperFlow.think(context, "Draft a local question", (question) => {
+      edit("question");
+      $("fields").querySelector('[name="text"]').value = question;
+    });
+    return;
+  }
+  if (!finding) return;
+  if (act === "recordTest") {
+    edit("check");
+    $("fields").querySelector('[name="text"]').value =
+      finding.source + " · " + finding.text;
+    return;
+  }
+  const dialog = PiperFlow.dialog("Reproduce finding");
+  const el = PiperFlow.element,
+    record = state.report.cases[finding.case_index];
+  dialog.append(el("p", finding.source + " · " + finding.text));
+  if (record) {
+    const same = sameJson(record.expected, record.observed);
+    dialog.append(
+      el(
+        "strong",
+        same
+          ? "Recorded comparison passed"
+          : "Mismatch reproduced from recorded data",
+      ),
+      el("pre", JSON.stringify(record, null, 2)),
+    );
+  }
+  dialog.append(
+    el(
+      "p",
+      "Local only. No network requests or code from the profile are executed.",
+    ),
+  );
+  if (state.demo && record) {
+    const test = el("button", "Run silent retry", "flowPrimary");
+    test.onclick = () => {
+      const results = PiperFlow.retryProbe();
+      replayEvidence = {
+        snapshot: state.report.snapshot,
+        text: results[1] + " · simulated retry",
+      };
+      test.replaceWith(el("pre", results.join("\n\n")));
+      dialog.append(
+        el(
+          "p",
+          "This unsafe client policy loses work in the simulation. Check real callers before drawing conclusions.",
+        ),
+      );
+      mountRelease();
+    };
+    dialog.append(test);
+  }
+  dialog.showModal();
 }

@@ -73,3 +73,11 @@ Choose **general**, **implementation** or **review**. All participants can read 
 Type normally to speak to the current channel. Use **+ Card** to quote a card. Mention `@piper` to send the feature title, last 12 messages from that channel and last 12 added cards to the configured model. This can include past messages from other people. Unsent drafts stay in the browser. AI replies appear in the conversation with an AI label. Pin a reply to make an AI card. Piper can advise and ask questions. It has no checkout, shell or autonomous editing access here.
 
 The host keeps up to 100 messages across all channels and 100 cards in memory. Tabs poll about once a second. Presence expires after 20 seconds without a heartbeat. The canvas refresh waits for your open edit or drag to finish. Independent card changes merge. On a conflicting edit save your local copy before reapplying it. Shared undo and replacing the whole canvas are disabled. Export your canvas before stopping. Messages are excluded from the export. The model provider may have its own retention rules.
+
+## Keep decisions and evidence together
+
+Use **Think aloud** for private notes. Closing it clears the notes. Only a separately typed question can enter the chat composer. Review it before sending. To keep an answer, choose a type in **Pin as…** and pin the message. AI messages retain their label.
+
+In **Artifacts**, add a follow-up action to a decision. State what to test and record the outcome. A pass or failure requires evidence. Editing the action text clears its previous result. Recorded results are participant reports. A hosted preview never inspects or runs checks on your local app automatically.
+
+**Save feature** exports the shared cards, including evidence and links between actions and decisions. The demo adds its simulated checks. The file excludes private notes, unpinned chat and recovery copies. Download any recovery copy you need before closing the tab. [Continue in Team Desk](review.md#carry-a-feature-into-review).

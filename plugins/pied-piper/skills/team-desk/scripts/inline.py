@@ -224,6 +224,10 @@ def build(args, core):
                 + " · "
                 + candidate["symbol"]
             )
+        for label, checks in report["evidence"].items():
+            append(label + " (" + str(len(checks)) + ") · " + (" · ".join(checks[:3]) or "None recorded"))
+        if args.demo:
+            append("Reproduce · desk.py --demo --probe · isolated retry simulation")
         for f in report["findings"][:5]:
             append(f["topic"].title() + " · " + f["text"] + " · " + f["source"])
         for a, b in report["routes"][:3]:

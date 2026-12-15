@@ -86,6 +86,10 @@
       <h2>Two-tab save</h2>
       <p>Edit a title in both tabs. Save one, then try the other.</p>
       <div class="tabsDemo"></div>
+      <div id="copies" hidden>
+        <h3>Private copies · This tab</h3>
+        <div id="copyList"></div>
+      </div>
       <div class="saved">
         <small>SERVER VERSION</small><strong id="serverTitle"></strong
         ><span id="versionNo"></span>
@@ -93,6 +97,9 @@
       <section class="events">
         <h3>Requests</h3>
         <div id="requestLog" role="log"></div>
+        <button id="probeRetry">Test a silent retry</button>
+        <div id="probeResult" role="status"></div>
+        <button id="reviewResults">Review &amp; ship →</button>
       </section>
     </div>
     <div id="appHost" hidden>
@@ -119,8 +126,17 @@
       <span>Shared canvas</span
       ><button id="downloadNotes">Export Markdown ↓</button>
     </div>
-    <h2>Artifacts</h2>
-    <p>Open a shared card on the canvas or export the current feature notes.</p>
+    <h2>Review &amp; ship</h2>
+    <div id="featureReport"></div>
+    <div class="flowBar">
+      <h3>Shared cards</h3>
+      <button id="addCheck">+ Action</button
+      ><button id="saveFeature">Save feature ↓</button>
+    </div>
+    <p>
+      Save the canvas with its decisions and checks for Team Desk. Unpinned chat
+      and private drafts stay out.
+    </p>
     <div id="artifacts"></div>
   </div>
 </div>
@@ -130,7 +146,8 @@
     <div class="spaceRow">
       <span class="hash">#</span><strong id="channelTitle">general</strong>
       <select id="channelSelect" aria-label="Switch channel"></select>
-      <button id="invite">Invite</button>
+      <button id="quiet" title="Open a private scratchpad">Think aloud</button
+      ><button id="invite">Invite</button>
       <button
         id="fold"
         aria-label="Full screen canvas"

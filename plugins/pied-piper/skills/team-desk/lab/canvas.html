@@ -1164,6 +1164,7 @@
     </style>
     <style>
       <!--space-css-->
+      <!--flow-css-->
     </style>
   </head>
   <body>
@@ -1317,6 +1318,7 @@
         Component: "teal",
         API: "blue",
         Decision: "forest",
+        Action: "blue",
       };
       const colors = {},
         tints = {},
@@ -1353,7 +1355,7 @@
       let placement = null,
         editing = false,
         anchor = null;
-      const artwork = [2, 1, 4, 0, 3, 5, 6];
+      const artwork = [2, 1, 4, 0, 3, 5, 6, 7];
       const prompts = {
         Idea: "What if we…",
         Question: "What do we still need to know?",
@@ -1362,6 +1364,7 @@
         Component: "Name a component to reuse…",
         API: "Which event or response matters?",
         Decision: "We chose this because…",
+        Action: "What must we verify?",
       };
       const cardStarters = {
         Idea: [
@@ -1393,6 +1396,11 @@
           ["Request", "Request: "],
           ["Response", "Response: "],
           ["Error", "Error: "],
+        ],
+        Action: [
+          ["Check", "Verify "],
+          ["Owner", "Owner: "],
+          ["Expected", "Expect "],
         ],
         Decision: [
           ["Choice", "We chose "],
@@ -1452,6 +1460,7 @@
       }
       for (const [index, kind] of Object.keys(colors).entries()) {
         $("kind").add(new Option(kind, kind));
+        if (kind === "Action") continue;
         const button = document.createElement("button"),
           mark = document.createElement("b");
         button.className = "print";
@@ -1660,7 +1669,7 @@
       document.addEventListener("keydown", (e) => {
         if (
           e.target.closest(
-            "#spacePanel, #joinSpace, #startSpace, #rail, #workspace",
+            ".flowDialog, #spacePanel, #joinSpace, #startSpace, #rail, #workspace",
           ) ||
           (document.body.classList.contains("inSpace") &&
             document.body.dataset.view !== "canvas") ||
@@ -1771,6 +1780,7 @@
         return (
           (c.ai ? "AI · " : "") +
           c.kind +
+          (c.kind === "Action" ? " · " + PiperFlow.status(c.result) : "") +
           (c.source === "Context" ? " · Context" : "") +
           (c.edited ? " · edited" : "")
         );
@@ -2300,6 +2310,13 @@
       $("edit").onclick = () => {
         if (current() && draft.value.trim()) {
           snapshot();
+          if (
+            current().text !== draft.value.trim() ||
+            $("kind").value !== current().kind
+          ) {
+            delete current().result;
+            delete current().proof;
+          }
           Object.assign(current(), {
             kind: $("kind").value,
             text: draft.value.trim(),
@@ -2338,9 +2355,9 @@
           y: Math.round(point.y - H / 2),
         });
       });
-      $("save").onclick = () => {
+      function saveBoard(data) {
         const url = URL.createObjectURL(
-          new Blob([JSON.stringify(board, null, 2)], {
+          new Blob([JSON.stringify(data, null, 2)], {
             type: "application/json",
           }),
         );
@@ -2348,7 +2365,8 @@
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         dirty = false;
         announce("Editable canvas exported.");
-      };
+      }
+      $("save").onclick = () => saveBoard(board);
       $("png").onclick = () => {
         finishArrival();
         const b = bounds(),
@@ -2380,7 +2398,19 @@
           )
             throw Error();
           const cards = obj.cards.map(
-            ({ id, parent, x, y, kind, text, ai, source, edited }) => {
+            ({
+              id,
+              parent,
+              x,
+              y,
+              kind,
+              text,
+              ai,
+              source,
+              edited,
+              result,
+              proof,
+            }) => {
               if (
                 typeof id !== "string" ||
                 !id ||
@@ -2409,6 +2439,7 @@
                 ai,
                 source,
                 edited: !!edited,
+                ...PiperFlow.readCheck(kind, result, proof),
               };
             },
           );
@@ -2454,6 +2485,7 @@
       const initialKind = new URLSearchParams(location.search).get("card");
       if (!board.cards.length && Object.hasOwn(colors, initialKind))
         openNote(initialKind);
+      <!--flow-js-->
       <!--space-js-->
     </script>
   </body>

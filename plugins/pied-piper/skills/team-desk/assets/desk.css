@@ -400,3 +400,24 @@ button.primary:hover {
   background: #2f305a;
   color: var(--violet);
 }
+.findingActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.findingActions button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+#receiveBoard {
+  max-width: 100%;
+}
+@media (max-width: 620px) {
+  .row {
+    flex-wrap: wrap;
+  }
+  .row .body {
+    min-width: 50%;
+  }
+}

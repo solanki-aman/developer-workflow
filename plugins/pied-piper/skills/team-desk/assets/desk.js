@@ -12,6 +12,7 @@ const pages = [
   "Memory",
   "Replay",
   "Room",
+  "Ship",
 ];
 const token = location.hash.slice(1);
 const titles = {
@@ -235,7 +236,10 @@ function brief() {
           e.kind === "check" ? "Update" : "Resolve",
           e.kind === "check" ? "check" : "answer",
           e.id,
-        ),
+        ) +
+          (e.kind === "check" && e.feature === state.feature
+            ? button("Think aloud", "think", e.id)
+            : ""),
       ),
     )
     .join("");
@@ -513,7 +517,9 @@ function room() {
       ) +
         '<div class="actions">' +
         button("Local note", "chat") +
-        (state.peer.status === "Live" ? button("Send to the room", "say") : "") +
+        (state.peer.status === "Live"
+          ? button("Send to the room", "say")
+          : "") +
         "</div>",
     ) +
     '<div class="grid"><div>' +
@@ -582,7 +588,9 @@ function render() {
     Memory: () => history(false),
     Replay: () => history(true),
     Room: room,
+    Ship: shipping,
   }[page]();
+  mountRelease();
   if ($("filter")) {
     $("filter").oninput = () => {
       for (let el of document.querySelectorAll("#history .row"))
@@ -792,7 +800,7 @@ $("add").onclick = () => state && palette(true);
 document.addEventListener("keydown", (e) => {
   if (state && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
-    palette();
+    if (!document.querySelector(".flowDialog[open]")) palette();
   }
 });
 refresh();

@@ -169,7 +169,27 @@
         select(card.id);
         fit();
       };
-      return link;
+      const block = el("div", "", "artifactItem");
+      block.append(link);
+      if (["Decision", "Action"].includes(card.kind)) {
+        const tool = el(
+          "button",
+          card.kind === "Decision"
+            ? "+ Follow-up action"
+            : PiperFlow.status(card.result) + " · Record check",
+          "cardTool",
+        );
+        tool.onclick = () =>
+          editAction(
+            card.kind === "Action" ? card : null,
+            card.kind === "Decision"
+              ? card
+              : board.cards.find((c) => c.id === card.parent),
+          );
+        block.append(tool);
+      }
+      if (card.proof) block.append(el("p", card.proof));
+      return block;
     });
     $("artifacts").replaceChildren(
       ...(cards.length
@@ -181,11 +201,12 @@
             ),
           ]),
     );
+    updateReport();
     $("downloadNotes").disabled = !cards.length;
   }
   $("downloadNotes").onclick = () => {
     const note = [
-      "# " + board.title,
+      PiperFlow.markdown(report()),
       ...board.cards.map(
         (c) =>
           "## " +
@@ -203,10 +224,225 @@
     saveURL(url, "feature-notes.md");
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
+  const observations = new Map();
+  const copies = [];
+  function think(context) {
+    PiperFlow.think(context, "Draft in chat", (question) => {
+      say.value += (say.value ? "\n" : "") + question;
+      if (panel.hidden) toggle(true);
+      say.focus();
+      status("Unsent · Review your question before sending.");
+    });
+  }
+  $("quiet").onclick = () => think(board.title + " · #" + channel);
+  function previewChecks() {
+    const checks = [];
+    if (demo) {
+      for (const [id, text] of [
+        ["save", "Save a current draft"],
+        ["guard", "Reject an older version and keep the draft"],
+        ["retry", "Try a silent retry with the latest version"],
+      ])
+        checks.push(observations.get(id) || { status: "Untested", text });
+      checks.push({
+        status: "Untested",
+        text: "Real clients, persistence and concurrent writes",
+      });
+    }
+    return checks;
+  }
+  function report() {
+    const checks = [...PiperFlow.actionRows(board.cards), ...previewChecks()];
+    const cards = (kind) =>
+      board.cards
+        .filter((c) => c.kind === kind)
+        .map((c) => (c.ai ? "AI suggestion · " : "") + c.text);
+    return PiperFlow.summary(
+      board.title,
+      cards("Decision"),
+      cards("Question"),
+      checks,
+      demo
+        ? "Simulation only · Save feature includes these checks and shared cards."
+        : "Shared actions are participant reports. Confirm evidence before publishing.",
+    );
+  }
+  function updateReport() {
+    $("featureReport").replaceChildren(PiperFlow.overview(report()));
+  }
+  function observe(id, status, text) {
+    observations.set(id, { status, text });
+    updateReport();
+  }
+  function appendPin(kind, text, ai = false, parent = null) {
+    if (!editor.hidden) {
+      status("Finish your open card first.");
+      return;
+    }
+    select(parent);
+    const count = board.cards.length;
+    add(kind, text, ai);
+    return board.cards.length > count ? board.cards.at(-1) : null;
+  }
+  function editAction(card, parent) {
+    const popup = PiperFlow.dialog(card ? "Record check" : "+ Action");
+    const action = el("textarea", "");
+    action.placeholder = "What must be verified? Include the owner if known.";
+    action.maxLength = 850;
+    action.setAttribute("aria-label", "Action");
+    action.value = card?.text || "";
+    const outcome = el("select", "");
+    outcome.setAttribute("aria-label", "Result");
+    for (const [name, id] of [
+      ["Untested", ""],
+      ["Verified", "pass"],
+      ["Failed", "fail"],
+    ])
+      outcome.add(new Option(name, id));
+    outcome.value = card?.result || "";
+    const proof = el("textarea", "");
+    proof.maxLength = 350;
+    proof.value = card?.proof || "";
+    proof.placeholder = "Test, observation or evidence link";
+    proof.setAttribute("aria-label", "Evidence");
+    const save = el("button", "Save shared action", "flowPrimary");
+    const error = el("p", "");
+    error.setAttribute("role", "alert");
+    function change() {
+      proof.hidden = !outcome.value;
+      save.disabled =
+        !action.value.trim() || (!!outcome.value && !proof.value.trim());
+    }
+    change();
+    action.oninput = proof.oninput = outcome.onchange = change;
+    const before = JSON.stringify(card);
+    save.onclick = () => {
+      if (!editor.hidden) {
+        error.textContent = "Finish your open canvas card first.";
+        return;
+      }
+      if (
+        (card &&
+          JSON.stringify(board.cards.find((c) => c.id === card.id)) !==
+            before) ||
+        (parent && !board.cards.some((c) => c.id === parent.id))
+      ) {
+        error.textContent =
+          "The card changed. Reopen it to review the latest version.";
+        return;
+      }
+      if (card) {
+        snapshot();
+        const current = board.cards.find((c) => c.id === card.id);
+        current.text = action.value.trim();
+        current.edited = true;
+        delete current.result;
+        delete current.proof;
+        if (outcome.value)
+          Object.assign(current, {
+            result: outcome.value,
+            proof: proof.value.trim(),
+          });
+        draw();
+      } else {
+        const added = appendPin("Action", action.value, false, parent?.id);
+        if (!added) {
+          error.textContent = "Canvas full. Save or remove a card first.";
+          return;
+        }
+        if (outcome.value)
+          Object.assign(added, {
+            result: outcome.value,
+            proof: proof.value.trim(),
+          });
+        draw();
+      }
+      popup.close();
+    };
+    popup.append(
+      el(
+        "p",
+        parent
+          ? "For “" + parent.text + "”"
+          : "Visible on the shared canvas. Verified and failed checks require evidence.",
+      ),
+      action,
+      outcome,
+      proof,
+      error,
+      save,
+    );
+    popup.showModal();
+    action.focus();
+  }
+  $("addCheck").onclick = () => editAction();
+  $("saveFeature").onclick = () => {
+    const checks = previewChecks();
+    if (board.cards.length + checks.length > 100) {
+      alert(
+        "Make room for four preview checks or use Save on the canvas to export just your cards.",
+      );
+      return;
+    }
+    const top = Math.min(
+      49000,
+      Math.max(0, ...board.cards.map((c) => c.y)) + 210,
+    );
+    const cards = checks.map(({ text, status }, i) => ({
+      id: uid(),
+      parent: null,
+      kind: "Action",
+      ai: false,
+      source: "Context",
+      text: "Simulation only · " + text,
+      x: 295 * (i % 2),
+      y: top + 210 * Math.floor(i / 2),
+      ...(status === "Untested"
+        ? {}
+        : {
+            result: status === "Verified" ? "pass" : "fail",
+            proof: "Scripted preview in Space",
+          }),
+    }));
+    saveBoard({ ...board, cards: [...board.cards, ...cards] });
+  };
+  $("reviewResults").onclick = () => openView("files");
+  $("probeRetry").onclick = () => {
+    const results = PiperFlow.retryProbe();
+    const ask = el("button", "Think aloud");
+    ask.onclick = () => think(results[1]);
+    $("probeResult").replaceChildren(
+      el("strong", "Isolated example · No live writes"),
+      ...results.map((s) => el("p", s)),
+      ask,
+    );
+    observe("retry", "Failed", results[1] + " (simulated unsafe client)");
+  };
+  function preserveDraft(user, field, current) {
+    const copy = { user, text: field.value, current };
+    if (
+      copies.some(
+        (c) => c.user === user && c.text === copy.text && c.current === current,
+      )
+    )
+      return;
+    copies.push(copy);
+    $("copies").hidden = false;
+    const row = el("div", "", "flowBar");
+    const download = el("button", "Download copy");
+    download.onclick = () => PiperFlow.download(copy.text, "draft.txt");
+    row.append(
+      el("span", user + " · v" + current + " · " + copy.text),
+      download,
+    );
+    $("copyList").prepend(row);
+  }
   function resetDemo() {
     let version = 7;
     const log = $("requestLog"),
       tabs = document.querySelector(".tabsDemo");
+    observations.clear();
+    $("probeResult").replaceChildren();
     log.replaceChildren();
     tabs.replaceChildren();
     $("serverTitle").textContent = "Launch plan";
@@ -219,39 +455,80 @@
       if (log.childElementCount > 5) log.lastChild.remove();
     }
     ["Maya", "Leo"].forEach((user, i) => {
-      let current = version;
+      let current = version,
+        compared;
       const form = el("form", ""),
         field = el("input", ""),
         label = el("label", user + "’s tab"),
         send = el("button", "Save"),
-        info = el("small", "Draft · v7");
+        info = el("small", "Draft · v7"),
+        comparison = el("div", "", "compareBox");
+      comparison.hidden = true;
       field.id = "draftTab" + i;
       label.htmlFor = field.id;
       field.required = true;
       field.maxLength = 60;
       field.value = i ? "Launch checklist" : "Launch plan — Q4";
-      form.append(label, info, field, send);
+      form.append(label, info, field, send, comparison);
+      function compare() {
+        compared = version;
+        comparison.hidden = false;
+        const keep = el("button", "Keep a copy");
+        keep.type = "button";
+        keep.onclick = () => {
+          preserveDraft(user, field, current);
+          info.textContent = "Private copy kept";
+        };
+        comparison.replaceChildren(
+          el("strong", "Saved · v" + version),
+          el("span", $("serverTitle").textContent),
+          el("strong", "Your draft · v" + current),
+          el("span", field.value),
+          el(
+            "p",
+            "Use latest keeps a private copy in this tab before replacing your draft. This demo has both titles. A 412 alone gives only the version.",
+          ),
+          keep,
+        );
+        send.textContent = "Use latest";
+      }
+      field.oninput = () => {
+        if (!comparison.hidden)
+          comparison.querySelectorAll("span")[1].textContent = field.value;
+        else if (current === version) info.textContent = "Draft · v" + current;
+      };
       form.onsubmit = (e) => {
         e.preventDefault();
+        if (!comparison.hidden) {
+          if (compared !== version) {
+            compare();
+            info.textContent = "Changed again · compare v" + version;
+            return;
+          }
+          preserveDraft(user, field, current);
+          field.value = $("serverTitle").textContent;
+          current = version;
+          info.textContent = "Copy kept · loaded v" + version;
+          comparison.hidden = true;
+          comparison.replaceChildren();
+          send.textContent = "Save";
+          form.dataset.state = "";
+          return;
+        }
+        if (form.dataset.state === "conflict") {
+          compare();
+          return;
+        }
         if (current !== version) {
           info.textContent = "Conflict · draft kept";
           form.dataset.state = "conflict";
           record("412  Stale version", "conflict");
+          observe(
+            "guard",
+            "Verified",
+            "Simulated stale save · 412, draft retained at v" + current,
+          );
           send.textContent = "Compare";
-          send.type = "button";
-          send.onclick = () => {
-            info.textContent = "Compare with server below";
-            send.textContent = "Use latest";
-            send.onclick = () => {
-              field.value = $("serverTitle").textContent;
-              current = version;
-              info.textContent = "Loaded v" + version;
-              send.textContent = "Save";
-              send.onclick = null;
-              form.dataset.state = "";
-              setTimeout(() => (send.type = "submit"), 0);
-            };
-          };
           return;
         }
         current = ++version;
@@ -260,16 +537,29 @@
         info.textContent = "Saved · v" + version;
         form.dataset.state = "success";
         record("200  Saved v" + version, "success");
+        observe(
+          "save",
+          "Verified",
+          "Simulated current save · 200, version " + version,
+        );
       };
       tabs.append(form);
     });
     log.append(el("p", "Save a draft to see the response."));
+    updateReport();
   }
   $("simulation").hidden = !demo;
   $("appHost").hidden = demo;
   if (demo) {
     resetDemo();
-    $("restart").onclick = resetDemo;
+    $("restart").onclick = () => {
+      if (
+        confirm(
+          "Reset both tabs and test results? Download any drafts you need first. Private copies stay in this tab.",
+        )
+      )
+        resetDemo();
+    };
   } else {
     $("runLabel").textContent = "Local preview";
     $("restart").textContent = "Disconnect";
@@ -417,9 +707,19 @@
       pinIcon.setAttribute("aria-hidden", "true");
       pinIcon.innerHTML =
         '<path d="M14 3l7 7-3 1-4 4-1 5-9-9 5-1 4-4zM8 16l-6 6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"/>';
+      const pinKind = el("select", "", "pinKind");
+      pinKind.ariaLabel = "Pin as";
+      const choice = ai ? "Idea" : "Comment";
+      pinKind.add(new Option("Pin as…", choice));
+      for (const kind of ["Decision", "Question", "Action", "Comment", "Idea"])
+        pinKind.add(new Option(kind, kind));
+      pinKind.hidden = row.text.length > 850;
       const linked = () =>
         board.cards.find((c) => c.id === pinned.get(String(row.id)));
-      if (linked()) pin.textContent = "View on canvas";
+      if (linked()) {
+        pin.textContent = "View on canvas";
+        pinKind.hidden = true;
+      }
       pin.dataset.messageId = row.id;
       pin.prepend(pinIcon);
       pin.onclick = () => {
@@ -436,7 +736,7 @@
           return;
         }
         if (row.text.length > 850) {
-          openNote("Comment");
+          openNote(pinKind.value);
           draft.value = row.text.slice(0, 850);
           aiDraft = ai;
           $("draftMark").textContent = ai ? "✦ AI" : "";
@@ -444,13 +744,14 @@
           return;
         }
         const count = board.cards.length;
-        add(ai ? "Idea" : "Comment", row.text, ai);
+        appendPin(pinKind.value, row.text, ai);
         if (board.cards.length > count) {
           pinned.set(String(row.id), board.cards.at(-1).id);
           pin.replaceChildren(pinIcon, "View on canvas");
+          pinKind.hidden = true;
         }
       };
-      body.append(pin);
+      body.append(pin, pinKind);
       item.append(body);
       content.push(item);
     }
@@ -461,6 +762,8 @@
   onCanvasDraw = () => {
     for (const action of thread.querySelectorAll("button[data-message-id]")) {
       const id = pinned.get(action.dataset.messageId);
+      if (id && action.nextElementSibling)
+        action.nextElementSibling.hidden = board.cards.some((c) => c.id === id);
       if (id)
         action.lastChild.textContent = board.cards.some((c) => c.id === id)
           ? "View on canvas"

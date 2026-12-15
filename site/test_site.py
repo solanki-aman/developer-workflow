@@ -139,7 +139,7 @@ with sync_playwright() as pw:
             save.click()
         expect(board.locator('#requestLog')).to_contain_text('412')
         expect(board.locator('#versionNo')).to_have_text('v8')
-        compare=board.locator('.tabsDemo form button').last
+        compare=board.locator('.tabsDemo form > button').last
         expect(compare).to_have_text('Compare')
         compare.click()
         expect(compare).to_have_text('Use latest')

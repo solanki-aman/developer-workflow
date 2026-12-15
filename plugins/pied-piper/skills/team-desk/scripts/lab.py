@@ -296,6 +296,8 @@ def build(args):
         require("</script" not in lib.lower(), "Unexpected script delimiter")
     scripts = "\n".join("<script>" + s + "\n</script>" for s in libs)
     if args.action == "canvas":
+        for ext in ("js", "css"):
+            source = source.replace("<!--flow-" + ext + "-->", (ROOT / "assets" / ("flow." + ext)).read_text())
         for name in ("html", "js", "css"):
             source = source.replace("<!--space-" + name + "-->", (LAB / ("space." + name)).read_text())
         if args.space:

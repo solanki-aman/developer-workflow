@@ -93,18 +93,21 @@ def validate(cards):
         check(
             isinstance(c, dict)
             and set(c)
-            <= {"id", "parent", "kind", "text", "source", "edited", "ai", "x", "y"}
+            <= {"id", "parent", "kind", "text", "source", "edited", "ai", "x", "y", "result", "proof"}
         )
         check(
             valid(c["id"], 80)
             and c["id"] not in ids
             and (c["parent"] is None or c["parent"] in ids)
         )
+        if "result" in c or "proof" in c:
+            check(c["kind"] == "Action" and c.get("result") in ("pass", "fail")
+                  and valid(c.get("proof"), 350))
         ids.add(c["id"])
         check(
             valid(c["text"], 850)
             and c["kind"]
-            in {"Idea", "Question", "Comment", "Text", "API", "Component", "Decision"}
+            in {"Idea", "Question", "Comment", "Text", "API", "Component", "Decision", "Action"}
         )
         check(
             c["source"] in {"AI", "Author", "Context"}

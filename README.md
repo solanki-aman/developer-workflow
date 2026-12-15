@@ -18,7 +18,7 @@ Pied Piper works inside **Claude Code, Codex and Cursor**. Bring a ticket, a ske
 | [Test a first click against API evidence](#design-from-api-evidence) | [Practice with questions based on your Git history](#learn-from-your-commits) | [Interrogate a PR or challenge your own diff](#use-it-during-a-feature) |
 | [Give design a handoff with real constraints](#hand-a-feature-to-design) | [Find reusable code and challenge duplicate flags](#decide-what-ships-together) | [Draft the PR, demo storyboard and slide brief](#add-optional-tools) |
 
-**Try the two-tab save.** A teammate edits a title while your draft is still open. Does your next save protect their work? [Run the example](examples/conflict/) or [explore the workflow and copy a prompt](https://solanki-aman.github.io/developer-workflow/#story).
+**Try the two-tab save.** A teammate edits a title while your draft is still open. Does your next save protect their work? [Try the interactive Space](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Follow a decision into a PR](#from-a-question-to-a-pr) or [explore the workflow and copy a prompt](https://solanki-aman.github.io/developer-workflow/#story).
 
 <details>
 <summary>See the workflow from ticket to pull request</summary>
@@ -200,13 +200,24 @@ Switch between **#general**, **#implementation** and **#review** without losing 
 
 - **Canvas** opens beside the conversation. Pin a reply, quote a card or edit different cards together.
 - **Preview** runs the two-tab save example in the demo. In a hosted Space, open a local app on your own machine.
-- **Artifacts** lists the shared cards. Jump to a card or download the notes as Markdown.
+- **Artifacts** groups checks by outcome. Attach a follow-up action to a decision, add a result with evidence or download the notes.
 
 Close the right pane to focus on chat. Small screens switch between views. Choose System, Light or Dark in the theme controls. Dark uses a navy background.
 
 [See the split canvas](assets/space-canvas.webp) · [Try the scripted preview](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Host a live space](plugins/pied-piper/skills/team-desk/lab.md#start-a-space)
 
 The host runs the space. Teammates on other devices need a private HTTPS route and the invitation link. Choose Ollama or Claude Code with API credentials for live AI. Each mention shares the feature title, up to 12 recent messages in that channel and up to 12 shared cards with the model. Save the canvas before closing the host. Conversation history is temporary.
+
+## From a question to a PR
+
+[Try this in the demo Space](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo). The teammates and saves are simulated.
+
+1. **Think aloud.** Work through the risk privately. Type a separate question to draft in chat, then decide whether to send it.
+2. **Pin the answer.** Choose Decision, Question or Action under a message. In Artifacts, add a follow-up action to the decision. Include evidence when recording a pass or failure.
+3. **Try to break it.** Save in both tabs, compare the titles and keep a copy. Choose **Test a silent retry** to see which edit would disappear.
+4. **Review & ship.** Open Artifacts for a PR draft or leadership brief. **Save feature** downloads the canvas and checks. In [Team Desk](plugins/pied-piper/skills/team-desk/review.md#carry-a-feature-into-review), open **Ship**, select that file and confirm the feature to combine it with local review evidence. Review the drafts before sharing.
+
+[![Team Desk showing the release decision, evidence, next check and open questions for a sample feature](assets/ship.webp)](plugins/pied-piper/skills/team-desk/review.md#carry-a-feature-into-review)
 
 ## Work with a teammate
 

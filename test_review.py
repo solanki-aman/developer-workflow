@@ -54,6 +54,31 @@ class ReviewTest(unittest.TestCase):
         self.assertTrue(any("stale" in s for s in report["gaps"]))
         self.assertFalse(report["findings"])
 
+    def test_release_uses_only_selected_feature_and_latest_check(self):
+        rows = [
+            dict(feature="B", kind="question", id="q", text="Another feature"),
+            dict(feature="A", kind="note", text="Private draft"),
+            dict(feature="A", kind="check", text="Recovery", status="fail"),
+            dict(feature="A", kind="check", text="Recovery", status="pass"),
+        ]
+        result = desk["release_context"]("A", rows, None)
+        self.assertEqual(result["evidence"]["Verified"], ["Journal · Recovery"])
+        self.assertEqual(result["evidence"]["Failed"], [])
+        self.assertTrue(result["evidence"]["Untested"])
+        self.assertNotIn("Private draft", str(result))
+        self.assertEqual(result["questions"], [])
+        with self.assertRaises(ValueError):
+            desk["release_context"]("A", rows, None, contract={"feature": "B"})
+
+    def test_case_evidence_and_replay(self):
+        result = lab["inspect"]([], [], self.config, demo=True)
+        for group in ["Verified", "Failed", "Untested"]:
+            self.assertTrue(result["evidence"][group])
+        failure = next(f for f in result["findings"] if "case_index" in f)
+        case = result["cases"][failure["case_index"]]
+        self.assertEqual(case["status"], "fail")
+        self.assertEqual(case["name"], failure["source"])
+
     def test_results_are_personal_and_latest_rating_wins(self):
         for rating in ("useful", "dismissed", "incorrect"):
             self.add(

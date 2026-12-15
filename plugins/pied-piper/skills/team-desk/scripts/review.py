@@ -331,7 +331,7 @@ def inspect(repos, locations, config, demo=False):
                 )
                 break
     cases = []
-    for case in config.get("cases", []):
+    for index, case in enumerate(config.get("cases", [])):
         status = (
             "pass"
             if json.dumps(case["expected"], sort_keys=True)
@@ -345,10 +345,27 @@ def inspect(repos, locations, config, demo=False):
         if status == "fail":
             add(
                 "contract",
-                "Observed response differs from the expected fixture.",
+                "Expected " + json.dumps(case["expected"], ensure_ascii=False)[:180]
+                + " · observed " + json.dumps(case["observed"], ensure_ascii=False)[:180],
                 case["name"],
             )
+            findings[-1]["case_index"] = index
+    evidence = {"Verified": [], "Failed": [], "Untested": list(gaps)}
+    bound = demo or expected == snapshot
+    for entry in metrics + cases:
+        name = entry.get("label") or entry.get("name")
+        if entry["status"] == "pass" and bound:
+            evidence["Verified"].append(name + " · supplied comparison")
+        elif entry["status"] != "fail":
+            evidence["Untested"].append(name + " · missing or unbound evidence")
+    for f in findings:
+        evidence["Failed"].append(f["source"] + " · " + f["text"])
+    if routes:
+        evidence["Untested"].append("Runtime behavior of mapped callers, including automatic retries")
+    if demo:
+        evidence["Untested"].append("Concurrent writes and persistence in a real database")
     return dict(
+        evidence=evidence,
         snapshot=snapshot,
         history=history,
         similar=similar,

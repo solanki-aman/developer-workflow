@@ -484,6 +484,7 @@ class Workspace:
         self.journal, self.user, self.feature = journal, user, feature
         self.locations, self.gateway, self.demo = repos, gateway, demo
         self.profile = ASSETS / "sample.json" if demo else profile
+        self.board = self.contract = None
         self.last_change = None
         self.report = None
         self.pending = None
@@ -553,6 +554,7 @@ class Workspace:
             peer=peer,
             demo=self.demo,
             report=report,
+            release=release_context(self.feature, rows, report, self.board, self.contract),
             feedback=review["feedback"](rows, self.user),
             **analyze(rows, self.user, self.feature, repos, peer),
         )
@@ -593,6 +595,8 @@ def server(workspace):
         def do_GET(self):
             public = {
                 "/": ("desk.html", "text/html"),
+                "/flow.js": ("flow.js", "text/javascript"),
+                "/flow.css": ("flow.css", "text/css"),
                 "/review.js": ("review.js", "text/javascript"),
                 "/desk.js": ("desk.js", "text/javascript"),
                 "/desk.css": ("desk.css", "text/css"),
@@ -650,6 +654,58 @@ def server(workspace):
     return http, f"http://127.0.0.1:{http.server_port}/#{secret}"
 
 
+def retry_probe():
+    """Exercise the unsafe client policy with isolated state and no external I/O."""
+    for rebase in (False, True):
+        version, title = 8, "Maya"
+        for match in (7, 8 if rebase else 7):
+            code = 412
+            if match == version:
+                version, title, code = version + 1, "Leo", 200
+            print(f"If-Match {match} → {code} · stored title {title}")
+        print("Lost update" if title != "Maya" else "Preserved")
+    return int(title != "Maya")
+
+
+def release_context(feature, rows, report, board=None, contract=None):
+    items = [r for r in rows if r["feature"] == feature]
+    decisions = [r["text"] + " — " + r["reason"] for r in items if r["kind"] in ("choose", "decision")]
+    answered = {r["ref"] for r in items if r["kind"] == "answer"}
+    questions = [r["text"] for r in items if r["kind"] in ("question", "review") and r["id"] not in answered]
+    evidence = {k: list(v) for k, v in (report or {}).get("evidence", {
+        "Verified": [], "Failed": [], "Untested": [(report or {}).get("error", "Waiting for review")]
+    }).items()}
+    labels = {"pass": "Verified", "fail": "Failed", "pending": "Untested"}
+    latest = {r["text"]: r["status"] for r in items if r["kind"] == "check"}
+    for text, status in latest.items():
+        evidence[labels[status]].append("Journal · " + text)
+    if board:
+        seen = {}
+        for card in board["cards"]:
+            text = ("AI suggestion · " if card["ai"] else "") + card["text"]
+            seen[card["id"]] = text
+            if card["kind"] == "Decision":
+                decisions.append(text)
+            elif card["kind"] == "Question":
+                questions.append(text)
+            elif card["kind"] == "Action":
+                proof = " — " + card["proof"] if card.get("proof") else ""
+                parent = " · For " + seen[card["parent"]] if card["parent"] else ""
+                evidence[labels[card.get("result","pending")]].append("Canvas · " + text + proof + parent)
+    if contract:
+        if contract.get("feature") != feature:
+            raise ValueError("Use a contract report from the same feature")
+        if not isinstance(contract.get("evidence"), dict):
+            raise ValueError("Expected grouped contract evidence")
+        for key, values in evidence.items():
+            checks = contract.get("evidence", {}).get(key)
+            if not isinstance(checks, list) or not all(isinstance(c, str) for c in checks):
+                raise ValueError("Use a current devflow review report")
+            values.extend("Mapped contract · " + check for check in checks)
+    return dict(feature=feature, canvas=board["title"] if board else None,
+                decisions=decisions, questions=questions, evidence=evidence)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--user", default=os.getenv("USER", "Developer"))
@@ -665,6 +721,8 @@ def main():
     p.add_argument(
         "--review-config", type=Path, help="Explicit sanitized JSON evidence profile"
     )
+    p.add_argument("--from-canvas", type=Path, help="Include selected Space decisions, questions and actions in review")
+    p.add_argument("--contract-report", type=Path, help="Include a devflow review JSON for this feature")
     p.add_argument("--channel", metavar="CHANNEL_ID")
     p.add_argument("--demo", action="store_true")
     p.add_argument("--no-browser", action="store_true")
@@ -707,7 +765,17 @@ def main():
         "--confirm-channel", help="Repeat the approved channel ID with --say"
     )
     p.add_argument("--json", action="store_true", help="Return an inline view as JSON")
+    actions.add_argument("--ship", action="store_true", help="Return local release evidence as JSON without posting")
+    actions.add_argument("--probe", action="store_true", help="Run the isolated demo retry counterexample")
     args = p.parse_args()
+    if args.probe:
+        if not args.demo or args.channel or args.repo or args.review_config:
+            p.error("Use --demo --probe without real sources")
+        return retry_probe()
+    if (args.from_canvas or args.contract_report) and not (args.ship or args.dashboard):
+        p.error("Use --from-canvas or --contract-report with --ship or --dashboard")
+    if args.demo and (args.contract_report or args.from_canvas):
+        p.error("Use a separate local feature for imported evidence")
     if args.no_browser and not args.dashboard:
         p.error("Use --dashboard --no-browser to serve the optional dashboard")
     if args.confirm_channel and not args.say:
@@ -717,6 +785,7 @@ def main():
     if args.channel and args.view in ("board", "review"):
         p.error("Only pulse and room read channels")
     inline = not (
+        args.ship or
         args.dashboard
         or args.brief
         or args.record
@@ -730,7 +799,7 @@ def main():
     if args.demo and (args.channel or args.repo or args.review_config):
         p.error("Demo data is isolated from real sources")
     if args.channel and (
-        args.record or args.brief or args.scan or args.replay or args.search is not None
+        args.ship or args.record or args.brief or args.scan or args.replay or args.search is not None
     ):
         p.error("Use --channel with pulse, room, say or dashboard")
     if args.channel and args.coach:
@@ -813,6 +882,26 @@ def main():
         j.add(dict(kind="feature", feature=feature, text=args.title), user)
     gateway = ChannelClient(args.channel)
     w = Workspace(j, user, feature, args.repo, gateway, args.demo, args.review_config)
+    if args.from_canvas:
+        board = review["load_config"](args.from_canvas)
+        if board.get("version") != 1 or not isinstance(board.get("title"), str):
+            p.error("Expected a saved canvas")
+        try:
+            runpy.run_path(str(Path(__file__).with_name("space.py")))["validate"](board.get("cards"))
+        except (ValueError, TypeError, KeyError):
+            p.error("Expected a saved canvas with valid cards and evidence")
+        w.board = board
+    if args.contract_report:
+        w.contract = review["load_config"](args.contract_report)
+        release_context(feature, [], None, contract=w.contract)
+    if args.ship:
+        state = w.state(immediate=True)
+        result = state["release"]
+        result["scope"] = "Simulation" if args.demo else "Local journal, imported evidence and configured comparisons only"
+        result["snapshot"] = state["report"].get("snapshot")
+        result["next"] = next(iter(result["evidence"]["Failed"] + result["evidence"]["Untested"] + result["questions"]), "Confirm rollout with the feature owner")
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
     if args.brief:
         state = w.state()
         print(

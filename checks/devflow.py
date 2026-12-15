@@ -264,6 +264,11 @@ def main():
                         "generated_at": datetime.now(timezone.utc).isoformat(),
                         "goal": cfg["goal"],
                         "contracts": rows,
+                        "evidence": {
+                            "Verified": [r["name"] + " · identifiers only" for r in rows if r["status"] == "match"],
+                            "Failed": [r["name"] + " · identifier mismatch" for r in rows if r["status"] == "mismatch"],
+                            "Untested": [r["name"] for r in rows if r["status"] == "incomplete"] + cfg["acceptance"],
+                        },
                         "acceptance_not_executed": cfg["acceptance"],
                         "scope": "Only configured local JSON identifiers. No runtime or UI tests.",
                     },
@@ -271,10 +276,12 @@ def main():
                 )
             )
         else:
-            print(
-                message(rows)
-                or "All configured identifiers match. Runtime behavior unverified."
-            )
+            print(message(rows) or "All configured identifiers match. Runtime behavior unverified.")
+            for label, result in (("Verified identifiers", "match"), ("Failed", "mismatch"), ("Untested", "incomplete")):
+                names = [r["name"] for r in rows if r["status"] == result]
+                if result == "incomplete":
+                    names.extend(cfg["acceptance"])
+                print(label + " · " + (" · ".join(names) or "None recorded"))
         return code
     except (
         ValueError,

@@ -8,6 +8,22 @@ python3 scripts/desk.py --scan --demo
 python3 scripts/desk.py --view review --feature CAN-203 --repo api ../api origin/main --repo client ../client origin/main --review-config ~/reviews/save.local.json
 ```
 
+## Carry a feature into review
+
+In **Review**, open **Think aloud** on a finding and write a separate question if you want it in the local journal. **Replay case** compares the supplied request, expected outcome and observation locally. No request is sent. In the demo, run the silent retry to reproduce a lost update in memory.
+
+In **Ship**, select the JSON from **Artifacts → Save feature**. Check the feature name before confirming. The import lasts for this tab. Reopen the same file from the CLI to resume later.
+
+```sh
+python3 -I scripts/desk.py --feature CAN-203 --from-canvas ~/Downloads/pied-piper.board.json --dashboard
+python3 -I scripts/desk.py --feature CAN-203 --from-canvas ~/Downloads/pied-piper.board.json --ship
+python3 -I scripts/desk.py --demo --probe
+```
+
+The second command returns JSON. Add `--contract-report path/to/review.json` to include a matching feature’s devflow review. The probe deliberately exits 1 when the unsafe retry overwrites an edit. It uses synthetic data.
+
+Review **Verified**, **Failed** and **Untested** together. A supplied comparison only describes that example. Confirm runtime behavior separately. Download a PR draft or a short leadership brief from Ship. Neither action publishes anything.
+
 ## What gets checked
 
 **Shadow review** runs in the background while the desk is open. The browser polls, Git snapshots are cached for three seconds, and a stable snapshot waits another three seconds before review. The desk shows a quiet count in Brief. It does not trigger a new model turn. Only the latest completed scan is shown. Refresh Git refs before starting. The diff uses tracked changes against the merge base and includes uncommitted edits. Untracked files are excluded and previews are bounded.

@@ -96,7 +96,11 @@ Content-Type: application/json
 
 ## How to verify
 
-<!-- Use pass, fail or not run. Link actual output. Separate suggested tests from executed checks. -->
+<!-- Use the review draft from Ship. Label simulations and name the revision tested. Link actual output. -->
+- **Verified** — …
+- **Failed** — …
+- **Untested** — …
+
 | Scenario | How to reproduce | Expected | Observed and evidence |
 | --- | --- | --- | --- |
 | Main path | … | … | … |
