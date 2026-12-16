@@ -4394,14 +4394,15 @@ const PiperFlow = (() => {
         ? "Failed"
         : "Untested";
   }
-  function actionRows(cards) {
+  function actionRows(cards, requireReceipt = false) {
     return cards
       .filter((c) => c.kind === "Action")
       .map((c) => {
         const parent = cards.find((p) => p.id === c.parent);
         return {
-          status: status(c.result),
+          status: requireReceipt && c.result === "pass" ? "Untested" : status(c.result),
           text:
+            (requireReceipt && c.result === "pass" ? "Reported pass · " : "") +
             (c.ai ? "AI suggestion · " : "") +
             c.text +
             (c.proof ? " — " + c.proof : "") +
@@ -4473,7 +4474,7 @@ const PiperFlow = (() => {
       );
     return blocks.join("\n\n") + "\n";
   }
-  function overview(data) {
+  function overview(data, refreshRelease) {
     const root = element("section", "", "flowSummary");
     root.setAttribute("aria-label", "Feature evidence");
     const counts = element("div", "", "flowCounts");
@@ -4501,22 +4502,40 @@ const PiperFlow = (() => {
     const brief = element("button", "Leadership brief");
     const pr = element("button", "Review for PR");
     for (const btn of [pr, brief])
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const popup = dialog(btn.textContent);
-        const text = markdown(data, btn === brief);
+        const render = async () => markdown(refreshRelease ? await refreshRelease() : data, btn === brief);
+        let text;
+        try {
+          text = await render();
+        } catch {
+          popup.append(element("p", "Could not refresh evidence. Reconnect and try again."));
+          popup.showModal();
+          return;
+        }
         const save = element("button", "Download Markdown ↓", "flowPrimary");
         save.hidden = typeof config !== "undefined" && !!config.secure;
-        save.onclick = () =>
-          download(
-            text,
-            btn === brief ? "leadership-brief.md" : "feature-review.md",
-          );
+        const warning = element("p", "");
+        warning.setAttribute("role", "alert");
+        save.onclick = async () => {
+          try {
+            if (text !== await render()) {
+              warning.textContent = "Evidence changed. Close this preview and review the updated draft.";
+              save.disabled = true;
+              return;
+            }
+            download(text, btn === brief ? "leadership-brief.md" : "feature-review.md");
+          } catch {
+            warning.textContent = "Could not refresh evidence. Check the connection.";
+          }
+        };
         popup.append(
           element(
             "p",
             "Local draft · Check the evidence and remove sensitive details before sharing.",
           ),
           element("pre", text),
+          warning,
           save,
         );
         popup.showModal();

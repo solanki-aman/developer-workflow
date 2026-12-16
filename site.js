@@ -136,6 +136,16 @@ const tour = {
       repo + "#start-a-space",
     ],
     [
+      "My dots",
+      "Tell Piper what to watch.",
+      "Choose a trigger and a goal. A dot can flag a changed API file, a failing check or an older test run. Preview matches locally and decide what to ask your coding agent. Keep Team Desk or the watcher open for updates.",
+      "Create a personal dot called Save contract for my feature. When the API changes, help me find the first caller that could retry. Preview the matching paths first.",
+      "dots.webp",
+      "Two personal dots watching the save contract and release checks",
+      "Create your first dot",
+      desk + "dots.md",
+    ],
+    [
       "Team Pulse",
       "Catch two edits to the same file.",
       "Team Pulse brings recorded work, failing checks and requests for help into one view. See who is touching the save handler and agree on a contract before writing two fixes.",
