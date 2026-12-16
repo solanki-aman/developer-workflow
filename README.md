@@ -87,9 +87,19 @@ Both commands print local sample data and exit. No API key or gateway connection
 
 </details>
 
+## Create your own dots
+
+> “Create a dot called Save contract. When the API changes, help me find the first unchanged caller that could retry. Show me a preview.”
+
+[![Two personal dots watching changes and failing checks in Team Desk](assets/dots.webp)](plugins/pied-piper/skills/team-desk/dots.md)
+
+Open **Team Desk → Dots → Create dot** or start from a recipe. Preview the matching evidence. Ask your coding agent to investigate a ready dot, or mark the current signal seen. Rules stay local to your feature and user. Keep Team Desk or the local watcher running for updates. No automatic model calls or messages.
+
+[Build a dot](plugins/pied-piper/skills/team-desk/dots.md) · [Discover repositories and switch agents](plugins/pied-piper/skills/team-desk/journey.md#discover-checkouts-and-switch-agents) · [Verify the current revision](plugins/pied-piper/skills/team-desk/review.md#verify-the-current-revision)
+
 ## Resume a feature
 
-**“Piper, catch me up.”** See changes since your last visit, the choice your teammate pinned and the check that still needs evidence. In Claude Code with mods enabled, try `/piper demo resume`. In Codex or Cursor, ask Pied Piper to **resume my last feature**.
+**“Piper, what should I do next?”** Get one recommendation with the reason and the evidence that needs attention. Ask **“Piper, catch me up.”** See changes since your last visit, the choice your teammate pinned and the check that still needs evidence. In Claude Code with mods enabled, try `/piper demo resume`. In Codex or Cursor, ask Pied Piper to **resume my last feature**.
 
 [![Interactive impact explorer for an API change with two downstream consumers](assets/impact.webp)](plugins/pied-piper/skills/team-desk/journey.md)
 
@@ -217,6 +227,8 @@ The [runnable research example](examples/research/) captures only approved respo
 [![Two test devices sharing a decision in an encrypted Space](assets/secure.webp)](plugins/pied-piper/skills/team-desk/secure.md)
 
 **Different time zones?** Pair devices in **Devices**, compare the verification code over a trusted call and send a teammate only the cards you choose in an encrypted file. Each person can edit offline. When two edits disagree, you get both versions.
+
+**Ready for review?** Use Devices → Hand off to Team Desk to approve a separate, unencrypted local copy of selected card text. Actions need fresh verification.
 
 **Working at the same time?** With an approved private route, both people can start live chat and share the whole canvas. Existing chat stays local. The screenshot shows two local test processes.
 

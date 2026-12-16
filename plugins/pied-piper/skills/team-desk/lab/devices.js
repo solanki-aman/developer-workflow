@@ -216,6 +216,87 @@
         bar(back(), save),
       );
     }
+    function handoff(state) {
+      const list = node("div", "", "pickCards");
+      const review = button(
+        "Preview local copy",
+        async () => {
+          const keys = [...list.querySelectorAll(":checked")].map(
+            (i) => i.value,
+          );
+          const info = await call("previewDesk", {
+            revision: state.revision,
+            keys,
+          });
+          const contents = node("div", "", "pickCards");
+          for (const e of info.entries)
+            contents.append(node("div", e.kind + " · " + e.text, "checkCard"));
+          const approve = node("input", "");
+          approve.type = "checkbox";
+          const consent = node("label", "", "checkCard");
+          consent.append(
+            approve,
+            node(
+              "span",
+              "I approve copying this text to the unencrypted local Team Desk journal.",
+            ),
+          );
+          const send = button(
+            "Copy to Team Desk",
+            async () => {
+              if (!approve.checked) return;
+              const r = await call("copyDesk", {
+                token: info.token,
+                consent: true,
+              });
+              await home(
+                r.copied +
+                  " new items copied to Team Desk. Existing items were skipped.",
+              );
+            },
+            true,
+          );
+          send.disabled = true;
+          approve.onchange = () => (send.disabled = !approve.checked);
+          show(
+            heading("Review local copy · " + info.feature),
+            para(
+              "Anyone with journal access can read this copy. It can appear in agent context and PR drafts. Revoking a device will not erase it.",
+            ),
+            contents,
+            consent,
+            bar(back(), send),
+          );
+        },
+        true,
+      );
+      review.disabled = true;
+      for (const [id, c] of Object.entries(state.cards)) {
+        if (
+          !c ||
+          !["Decision", "Question", "Action"].includes(c.kind) ||
+          Object.hasOwn(state.conflicts, id)
+        )
+          continue;
+        const pick = node("input", "");
+        pick.type = "checkbox";
+        pick.value = id;
+        const label = node("label", "", "checkCard");
+        label.append(pick, node("span", c.kind + " · " + c.text));
+        list.append(label);
+      }
+      list.onchange = () => (review.disabled = !list.querySelector(":checked"));
+      show(
+        heading("Hand off to Team Desk"),
+        para(
+          "Select up to 20 resolved decisions, questions or actions. Only their text and type are copied. Actions start untested. Chat, proof and device details stay here.",
+        ),
+        list.children.length
+          ? list
+          : para("Pin a decision, question or action first."),
+        bar(back(), review),
+      );
+    }
     function receive() {
       const file = node("input", "");
       file.type = "file";
@@ -318,6 +399,7 @@
             button("Invite teammate", create, true),
             button("Accept invitation", join),
             button("Open update", receive),
+            button("Hand off to Team Desk", () => handoff(state)),
           ),
         );
       for (const [k, variants] of Object.entries(state.conflicts)) {

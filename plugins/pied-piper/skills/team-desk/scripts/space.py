@@ -348,6 +348,7 @@ def server(page, data, model=None, port=0, origin=None, generate=answer, shared=
                     except Exception as error:
                         message = "Invalid request, wrong key or damaged update."
                         if isinstance(error,ValueError) and str(error) in (
+                            "Review this handoff again.","Select 1 to 20 cards.","Stop live sharing before a handoff.",
                             "Invitation already used","Invitation expired or used","Pairing code expired or invalid",
                             "Update already imported","Unpaired or revoked device","Already paired or device limit reached",
                             "Resolve conflicting edits before sharing","Resolve concurrent versions in Devices first.",
@@ -384,6 +385,10 @@ def serve(page, data, model, args):
         module=runpy.run_path(str(Path(__file__).with_name("vault.py")))
         path,key,salt=module["unlock"](args.home/"secure",args.feature,args.unlock)
         vault=module["Vault"](path,key,args.feature,args.name,validate,salt)
+        def publish(feature,entries):
+            desk = runpy.run_path(str(Path(__file__).with_name("desk.py")))
+            return desk["accept_cards"](args.home/"desk.sqlite",feature,entries)
+        vault.publish_local=publish
         if args.direct:
             vault.configure(args.direct)
             threading.Thread(target=vault.worker,args=(shutdown,),daemon=True).start()

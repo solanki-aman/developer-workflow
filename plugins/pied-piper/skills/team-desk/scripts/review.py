@@ -202,6 +202,17 @@ def research(repos, locations):
     return history, similar, gaps
 
 
+def fingerprint(repos):
+    return hashlib.sha256(
+        json.dumps(sorted(repos, key=lambda r: r["repo"]), sort_keys=True).encode()
+    ).hexdigest()
+
+
+def complete(repos):
+    return bool(repos) and all(r.get("head") and not r.get("error") and not r.get("truncated")
+        and "Binary files " not in r.get("diff", "") and "\ufffd" not in r.get("diff","") for r in repos)
+
+
 def inspect(repos, locations, config, demo=False):
     files = {r["repo"] + ":" + f for r in repos for f in r["files"]}
     routes = impact(files, config.get("dependencies", []))
@@ -270,9 +281,10 @@ def inspect(repos, locations, config, demo=False):
         if line.startswith("+") and not line.startswith("+++")
     ).lower()
     patterns = [v for k, v in PATTERNS.items() if k in text or (demo and k == "retry")]
-    snapshot = hashlib.sha256(
-        json.dumps(sorted(repos, key=lambda r: r["repo"]), sort_keys=True).encode()
-    ).hexdigest()
+    snapshot = fingerprint(repos)
+    valid_scope = complete(repos)
+    if not demo and repos and not valid_scope:
+        gaps.append("Incomplete tracked diff. Check unavailable, binary or truncated files.")
     expected = config.get("snapshot")
     if not demo and expected and expected != snapshot:
         gaps.append(
@@ -351,7 +363,7 @@ def inspect(repos, locations, config, demo=False):
             )
             findings[-1]["case_index"] = index
     evidence = {"Verified": [], "Failed": [], "Untested": list(gaps)}
-    bound = demo or expected == snapshot
+    bound = demo or (valid_scope and expected == snapshot)
     for entry in metrics + cases:
         name = entry.get("label") or entry.get("name")
         if entry["status"] == "pass" and bound:
@@ -367,6 +379,7 @@ def inspect(repos, locations, config, demo=False):
     return dict(
         evidence=evidence,
         snapshot=snapshot,
+        complete=valid_scope,
         history=history,
         similar=similar,
         gaps=gaps,

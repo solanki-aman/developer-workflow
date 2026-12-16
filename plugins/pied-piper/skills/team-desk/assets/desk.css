@@ -525,3 +525,8 @@ button.primary:hover {
   }
 }
 .forks:has(> :only-child):after {display:none}
+.dotGrid { margin-block: 16px; grid-template-columns: repeat(auto-fit,minmax(min(100%,330px),1fr)); }
+.dotGrid .panel { min-width:0; }
+.dotGrid .actions { margin-top:16px; gap:6px; }
+.dotMatch { padding:10px 14px; border-radius:8px; background:var(--light); color:var(--ink); white-space:pre-wrap; }
+#dotPrompt { width:100%; resize:vertical; }

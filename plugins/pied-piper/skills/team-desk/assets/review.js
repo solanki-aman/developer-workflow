@@ -22,6 +22,8 @@ function reviewNudge() {
       ),
   ).length;
   return (
+    (state.dots.some(d=>d.status==="Ready") ?
+      row(badge("My dots","alt"),esc(state.dots.filter(d=>d.status==="Ready").map(d=>d.name).join(" · ")),button("View dots","Dots")):"")+
     (open
       ? row(
           badge("Shadow review", "hot"),
@@ -533,12 +535,13 @@ function customAction(act, id) {
   };
 }
 let importedCanvas, replayEvidence;
-function currentRelease() {
-  const record = state.release;
+function currentRelease(stateOverride) {
+  const source=stateOverride || state;
+  const record = source.release;
   const checks = Object.entries(record.evidence).flatMap(([status, items]) =>
     items.map((text) => ({ status, text })),
   );
-  if (replayEvidence?.snapshot === state.report?.snapshot && replayEvidence)
+  if (replayEvidence?.snapshot === source.report?.snapshot && replayEvidence)
     checks.push({ status: "Failed", text: replayEvidence.text });
   const cards = importedCanvas?.cards || [];
   const texts = (kind) =>
@@ -547,7 +550,7 @@ function currentRelease() {
       .map((c) => (c.ai ? "AI suggestion · " : "") + c.text);
   const scope = [
     state.demo ? "Simulation only" : "Local checks and supplied evidence",
-    state.report?.snapshot?.slice(0, 12),
+    source.report?.snapshot?.slice(0, 12),
     record.canvas,
     importedCanvas?.title,
   ].filter(Boolean);
@@ -555,7 +558,7 @@ function currentRelease() {
     state.feature,
     [...new Set([...record.decisions, ...texts("Decision")])],
     [...new Set([...record.questions, ...texts("Question")])],
-    [...checks, ...PiperFlow.actionRows(cards)],
+    [...checks, ...PiperFlow.actionRows(cards, true)],
     scope.join(" · "),
   );
 }
@@ -597,7 +600,7 @@ function shipping() {
 }
 function mountRelease() {
   if ($("releaseSummary"))
-    $("releaseSummary").replaceChildren(PiperFlow.overview(currentRelease()));
+    $("releaseSummary").replaceChildren(PiperFlow.overview(currentRelease(), async()=>currentRelease(await api("/release"))));
   if (!$("receiveBoard")) return;
   $("receiveBoard").onchange = async (e) => {
     const file = e.target.files[0];

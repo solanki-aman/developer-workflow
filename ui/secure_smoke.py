@@ -178,6 +178,21 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         tab = open_space(b, again)
         expect(tab.locator("#thread")).to_contain_text("Show both")
         expect(tab.locator("#spaceStatus")).to_contain_text("Offline")
+        tap(tab, "Devices")
+        tap(tab, "Hand off to Team Desk")
+        tab.locator(".pickCards input").first.check()
+        tap(tab, "Preview local copy")
+        assert not list(home.rglob("desk.sqlite"))
+        expect(tab.get_by_role("button", name="Copy to Team Desk")).to_be_disabled()
+        tab.locator(".checkCard input").check()
+        tap(tab, "Copy to Team Desk")
+        expect(tab.locator(".devices")).to_contain_text("1 new items copied")
+        raw = (home / "A" / "desk.sqlite").read_bytes()
+        assert (
+            b"Keep both drafts" in raw
+            and b"Private before" not in raw
+            and b"Which title" not in raw
+        )
     b.close()
     assert not errors, errors
 print(

@@ -147,7 +147,7 @@ class FeatureMemory(unittest.TestCase):
             "Two-tab test",
             str(
                 json.loads(self.command("--feature", "A", "--ship"))["evidence"][
-                    "Verified"
+                    "Untested"
                 ]
             ),
         )

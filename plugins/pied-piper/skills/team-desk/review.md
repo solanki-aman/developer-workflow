@@ -24,6 +24,19 @@ The second command returns JSON. Add `--contract-report path/to/review.json` to 
 
 Review **Verified**, **Failed** and **Untested** together. A supplied comparison only describes that example. Confirm runtime behavior separately. Download a PR draft or a short leadership brief from Ship. Neither action publishes anything.
 
+## Verify the current revision
+
+Run an approved test command in its intended working directory. Place the command last. For example, from the project being tested with the installed script in `$desk`:
+
+```sh
+python3 -I "$desk" --feature JIRA-203 --verify "Save conflict" -- python3 -m unittest tests.test_save
+python3 -I "$desk" --feature JIRA-203 --ship
+```
+
+The command runs locally only when explicitly invoked. It inherits your environment and permissions. Only use trusted programs. Dots, profiles and shared cards cannot run them. The journal stores the check name, actor, time, exit status and tracked snapshot. Output goes to the terminal. A zero exit verifies only that command on those tracked changes. Exit 1 indicates a failing command. Exit 2 indicates missing scope, errors or a changed snapshot during execution.
+
+Changing a tracked diff, base, head or repository set invalidates prior local runs. Repeat the command to update its check name. Use distinct names for different checks. Missing repositories, truncated patches and unsupported binary changes cannot produce a verified local run. Untracked files, environment variables, external data and tool versions are outside the fingerprint. Stage relevant new files first. A manually reported pass, a canvas action or an imported report stays under Untested until independently checked. Supplied comparisons must match the exact scan snapshot. Older profiles may need fresh measurements after upgrading. PR and leadership downloads refresh the evidence before saving.
+
 ## What gets checked
 
 **Shadow review** runs in the background while the desk is open. The browser polls, Git snapshots are cached for three seconds, and a stable snapshot waits another three seconds before review. The desk shows a quiet count in Brief. It does not trigger a new model turn. Only the latest completed scan is shown. Refresh Git refs before starting. The diff uses tracked changes against the merge base and includes uncommitted edits. Untracked files are excluded and previews are bounded.

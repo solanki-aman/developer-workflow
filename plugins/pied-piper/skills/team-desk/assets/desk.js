@@ -5,6 +5,7 @@ const esc = (x) =>
 const pages = [
   "Brief",
   "Resume",
+  "Dots",
   "Arena",
   "Diff",
   "Review",
@@ -600,6 +601,7 @@ function render() {
   $("content").innerHTML = {
     Brief: brief,
     Resume: catchUp,
+    Dots: dotsView,
     Review: reviewLab,
     Playground: playground,
     Coach: coach,
@@ -725,6 +727,7 @@ function edit(kind, id) {
   let prefix = parent
     ? "<p>" + esc(parent.feature) + " · " + esc(parent.text) + "</p>"
     : "";
+  if (kind === "check") prefix += empty("Manual passes are reports. Run a trusted command with --verify for revision-specific evidence.");
   if (kind === "say")
     prefix = empty(
       "Destination · " +
@@ -821,6 +824,8 @@ document.addEventListener("click", (e) => {
   if (pages.includes(act)) {
     $("modal").close();
     go(act);
+  } else if (act.startsWith("dot")) {
+    dotAction(act,id).catch(e => { $($("modal").open?"warning":"error").textContent=e.message });
   } else if (fields[act]) edit(act, id);
   else if (
     [

@@ -30,13 +30,13 @@ def local_rows(path):
         ]
 
 
-def checkout():
+def checkout(folder=None):
     """Default to the current repository and an available local base. Never fetch."""
     try:
 
         def git(*args):
             return subprocess.run(
-                ["git", *args], capture_output=True, text=True, timeout=3
+                ["git", *args], cwd=folder, capture_output=True, text=True, timeout=3
             ).stdout.strip()
 
         top = git("rev-parse", "--show-toplevel")
@@ -58,6 +58,30 @@ def checkout():
         return [(Path(top).name, top, base)]
     except (OSError, subprocess.SubprocessError):
         return []
+
+
+def discover(folder):
+    """Only inspect the explicitly selected folder and its direct Git children."""
+    root=folder.resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("Select a trusted workspace directory")
+    candidates=[root] if (root/".git").exists() and not (root/".git").is_symlink() else []
+    for entry in root.iterdir():
+        if entry.name.startswith(".") or entry.is_symlink() or not entry.is_dir():
+            continue
+        marker=entry/".git"
+        if marker.exists() and not marker.is_symlink():
+            candidates.append(entry)
+        if len(candidates)>32:
+            raise ValueError("Choose a smaller workspace or specify --repo explicitly")
+    found=[]
+    for path in sorted(candidates):
+        for alias,location,base in checkout(path):
+            if Path(location).resolve()!=path.resolve():
+                continue
+            indicators=[key for key in ("package.json","pyproject.toml","pytest.ini","pom.xml","go.mod","Cargo.toml","Makefile","tests") if (Path(location)/key).exists()]
+            found.append(dict(alias=alias,path=location,base=base,markers=indicators))
+    return found
 
 
 def read_channel(gateway, timeout=5):

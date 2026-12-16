@@ -212,7 +212,7 @@ def context(feature, user, rows, edits, release, report, repos, feedback, previo
         )
     for item in events:
         if item["kind"] == "lesson":
-            evidence["Verified"].append(
+            evidence["Untested"].append(
                 "Reported regression check · " + item["text"] + " · " + item["evidence"]
             )
     risk = evidence["Failed"] or release["questions"] or evidence["Untested"]
@@ -314,6 +314,8 @@ def run(args, w, mark_visit):
                     message = dict(
                         feature=w.feature,
                         snapshot=report.get("snapshot"),
+                        next=state["story"]["next"],
+                        dots=[d for d in state["dots"] if d["status"]=="Ready"],
                         findings=report.get("findings", []),
                         gaps=report.get("gaps", []),
                         error=report.get("error"),
@@ -326,6 +328,18 @@ def run(args, w, mark_visit):
             return
     state = w.state(immediate=True)
     story, release, report = state["story"], state["release"], state["report"]
+    if args.next:
+        packet=dict(feature=w.feature, next=story["next"], why=story["reason"], view=story["destination"],
+            snapshot=report.get("snapshot"), changed=story["changed"], repos=sorted(story["fingerprints"]),
+            checkpoint=story["plan"], decisions=release["decisions"][-3:], questions=release["questions"][:3],
+            stale=release["stale"], failed=release["evidence"]["Failed"][:3],
+            untested=release["evidence"]["Untested"][:3],
+            dots=[d["name"] for d in state["dots"] if d["status"]=="Ready"])
+        if args.json:
+            print(json.dumps(packet,indent=2,ensure_ascii=False))
+        else:
+            print(w.feature+" · "+story["next"]+"\n"+story["reason"]+" · "+story["destination"])
+        return
     if args.timeline:
         print(json.dumps(story["events"], indent=2))
         return
@@ -384,9 +398,10 @@ def run(args, w, mark_visit):
             f"{label} ({len(entries)}) · "
             + (" · ".join(entries[:2]) or "None recorded")
         )
-    lines.extend(
-        ["Next · " + story["next"], "Coach · " + story["coaching"]["question"]]
-    )
+    for dot in state["dots"]:
+        if dot["status"]=="Ready":
+            lines.append("Dot · "+dot["name"]+" · "+dot["matches"][0])
+    lines.extend(["Next · "+story["next"],"Why · "+story["reason"], "Coach · "+story["coaching"]["question"]])
     lines = [" ".join(v.split())[:360] for v in lines]
     if args.json:
         print(

@@ -28,6 +28,12 @@ py="$HOME/.pied-piper/env/bin/python"
 - Keep the local URL secret. It grants access while the process runs. The browser connects on loopback. There is no public invitation URL, cloud model, public discovery, remote preview or relay.
 - Secure Spaces are separate from ordinary Spaces and Team Desk. The same feature ID does not copy your existing journal or enable automatic PR exports. Pin an approved excerpt as a card to include it in a handoff.
 
+## Copy selected work into local Team Desk
+
+Stop live sharing. Open **Devices → Hand off to Team Desk**. Select up to 20 resolved decisions, questions or actions. Preview the exact text and feature ID, check the consent box and select **Copy to Team Desk** within two minutes. If the vault changed, preview again. The same card type and text are skipped on a repeat import.
+
+The selected text becomes a permanent **unencrypted** local journal entry in the same home and feature. Anyone with journal access may see it. It can appear in coding agent context and PR drafts. Revocation cannot remove this copy. No automatic sync occurs. Actions arrive pending and AI suggestions retain their label. No chat history, device names, attachments, proof fields or credentials are copied automatically. Review card text for sensitive content before approval.
+
 ## Invite a teammate
 
 1. Aman opens **Devices → Invite teammate** and sends the pairing text to Maya through an approved company tool. It contains a name and public keys. It expires in 15 minutes.

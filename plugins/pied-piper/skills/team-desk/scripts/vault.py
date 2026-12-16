@@ -161,6 +161,8 @@ class Vault:
         self.lock = threading.RLock()
         self.live = None
         self.preview = None
+        self.handoff = None
+        self.publish_local = None
         self.pending = None
         self.online = None
         self.mode = "Offline"
@@ -500,10 +502,58 @@ class Vault:
             cards={k: r[0]["card"] for k, r in self.data["records"].items()},
         )
 
+    def desk_handoff(self, request):
+        require(
+            self.publish_local and not self.live, "Stop live sharing before a handoff."
+        )
+        if request["action"] == "previewDesk":
+            self.handoff = None
+            require(
+                request["revision"] == self.data["revision"],
+                "Cards changed. Review again.",
+            )
+            keys = request["keys"]
+            require(
+                isinstance(keys, list)
+                and 1 <= len(keys) <= 20
+                and len(keys) == len(set(keys)),
+                "Select 1 to 20 cards.",
+            )
+            entries = []
+            for key in keys:
+                record = self.data["records"][key]
+                require(len(record) == 1)
+                card = record[0]["card"]
+                require(card and card["kind"] in ("Decision", "Question", "Action"))
+                text = ("AI suggestion · " if card["ai"] else "") + card["text"]
+                entries.append(dict(kind=card["kind"], text=text))
+            token = uid()
+            self.handoff = (token, self.version, time.monotonic() + 120, entries)
+            return dict(token=token, feature=self.feature, entries=entries)
+        pending = self.handoff
+        self.handoff = None
+        require(
+            pending
+            and request.get("token") == pending[0]
+            and request.get("consent") is True
+            and pending[2] > time.monotonic()
+            and self.version == pending[1],
+            "Review this handoff again.",
+        )
+        with sqlite3.connect(self.path) as db:
+            db.execute("BEGIN IMMEDIATE")
+            require(
+                db.execute("SELECT version FROM vault").fetchone()[0] == self.version,
+                "Cards changed. Review again.",
+            )
+            return self.publish_local(self.feature, pending[3])
+
     def control(self, request):
         with self.transaction():
             action = request["action"]
             peer = request.get("peer")
+            if action in ("previewDesk", "copyDesk"):
+                return self.desk_handoff(request)
             if action == "status":
                 return self.status()
             if action in ("invite", "reply", "join", "confirm"):
@@ -558,6 +608,7 @@ class Vault:
                     and not self.status()["conflicts"]
                 )
                 self.typing = None
+                self.handoff = None
                 self.live = dict(
                     peer=peer, outbox=[], since=time.monotonic(), session=uid()
                 )

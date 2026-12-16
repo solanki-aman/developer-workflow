@@ -22,6 +22,7 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 review = runpy.run_path(str(Path(__file__).with_name("review.py")))
 memory = runpy.run_path(str(Path(__file__).with_name("memory.py")))
+dots = runpy.run_path(str(Path(__file__).with_name("dots.py")))
 FIELDS = {
     "rejected": "text reason",
     "incident": "text ref evidence",
@@ -154,8 +155,10 @@ class Journal:
             for row in db.execute("SELECT body FROM log ORDER BY seq")
         ]
 
-    def add(self, item, actor):
+    def add(self, item, actor, *, receipt=None):
         data = validate(item)
+        if receipt is not None and data["kind"] == "check":
+            data["receipt"] = receipt
         data.update(
             id=uuid.uuid4().hex,
             at=datetime.now(timezone.utc).isoformat(),
@@ -205,6 +208,32 @@ class Journal:
         return data
 
 
+def accept_cards(path,feature,entries):
+    """Commit a reviewed local copy atomically. No linked canvas, chat or test status."""
+    journal=Journal(path)
+    with journal.connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        previous=[r for r in journal.events(db) if r["feature"]==feature]
+        kinds={"Decision":dict(kind="decision",reason="Selected in Secure Space"),
+            "Question":dict(kind="question",owner="Team"),"Action":dict(kind="check",status="pending")}
+        def append(event):
+            row=validate(dict(feature=feature,**event))
+            row.update(actor="Secure Space",id=uuid.uuid4().hex,at=memory["now"]())
+            db.execute("INSERT INTO log(body) VALUES(?)",(json.dumps(row),))
+        if not previous:
+            append(dict(kind="feature",text=feature))
+        seen={(e["kind"],e.get("text")) for e in previous}
+        count=0
+        for entry in entries:
+            item=dict(kinds[entry["kind"]],text=clean(entry["text"]))
+            key=(item["kind"],item["text"])
+            if key not in seen:
+                append(item)
+                seen.add(key)
+                count+=1
+        return dict(copied=count)
+
+
 def git_snapshot(alias, folder, base):
     prefix = [
         "git",
@@ -229,7 +258,7 @@ def git_snapshot(alias, folder, base):
             .strip()
         )
         anchor = read("merge-base", commit, "HEAD").decode().strip()
-        args = ["diff", "--no-ext-diff", "--no-textconv"]
+        args = ["diff", "--no-ext-diff", "--no-textconv", "--full-index"]
         files = (
             read(*args, "--name-only", "-z", anchor, "--")
             .decode(errors="replace")
@@ -254,6 +283,8 @@ def git_snapshot(alias, folder, base):
         return {
             "repo": alias,
             "base": anchor[:10],
+            "baseCommit": anchor,
+            "targetCommit": commit,
             "head": read("rev-parse", "HEAD").decode().strip(),
             "files": [f for f in files if f],
             "diff": patch[:96000].decode(errors="replace"),
@@ -524,7 +555,7 @@ class Workspace:
 
     def state(self, immediate=False):
         with self.lock:
-            if not self.cache or time.monotonic() - self.cache[0] >= 3:
+            if immediate or not self.cache or time.monotonic() - self.cache[0] >= 3:
                 repos = [git_snapshot(*r) for r in self.locations]
                 if self.demo:
                     repos = [
@@ -564,7 +595,7 @@ class Workspace:
         feedback = review["feedback"](rows,self.user)
         story = memory["context"](self.feature,self.user,rows,history,release,report,repos,feedback,self.previous)
         peer = self.gateway.snapshot()
-        return dict(
+        state = dict(
             user=self.user,
             feature=self.feature,
             rows=rows,
@@ -575,6 +606,11 @@ class Workspace:
             release=release, feedback=feedback, story=story, linked=board if not self.board else None,
             **analyze(rows, self.user, self.feature, repos, peer),
         )
+        state["dots"] = dots["operate"](self, state, {"action":"list"})
+        step, reason, view = dots["recommend"](state)
+        story.update(next=step, reason=reason, destination=view)
+        state["next"]=(step, view)
+        return state
 
 
 def mark_visit(workspace,state):
@@ -624,6 +660,7 @@ def server(workspace):
                 "/flow.css": ("flow.css", "text/css"),
                 "/review.js": ("review.js", "text/javascript"),
                 "/journey.js": ("journey.js", "text/javascript"),
+                "/dots.js": ("dots.js", "text/javascript"),
                 "/desk.js": ("desk.js", "text/javascript"),
                 "/desk.css": ("desk.css", "text/css"),
             }
@@ -643,21 +680,24 @@ def server(workspace):
             if self.path in public:
                 name, mime = public[self.path]
                 return self.reply((ASSETS / name).read_bytes(), mime=mime)
-            if self.path != "/state" or not self.allowed():
+            if self.path not in ("/state","/release") or not self.allowed():
                 return self.reply({}, 403)
-            state = workspace.state()
+            state = workspace.state(immediate=self.path=="/release")
             if not workspace.visited:
                 mark_visit(workspace,state)
             self.reply(state)
 
         def do_POST(self):
-            if not self.allowed() or self.path not in ("/record", "/say", "/pin"):
+            if not self.allowed() or self.path not in ("/record", "/say", "/pin", "/dots"):
                 return self.reply({}, 403)
             try:
                 n = int(self.headers.get("Content-Length", "0"))
                 if not 0 < n <= 20000:
                     raise ValueError("Invalid request length")
                 data = json.loads(self.rfile.read(n))
+                if self.path == "/dots":
+                    state=workspace.state(immediate=True)
+                    return self.reply(dots["operate"](workspace,state,data))
                 if self.path == "/pin":
                     self.reply(memory["pin"](workspace.journal.path, workspace.feature, workspace.feature, workspace.user, data))
                 elif self.path == "/say":
@@ -706,10 +746,22 @@ def release_context(feature, rows, report, board=None, contract=None):
     evidence = {k: list(v) for k, v in (report or {}).get("evidence", {
         "Verified": [], "Failed": [], "Untested": [(report or {}).get("error", "Waiting for review")]
     }).items()}
-    labels = {"pass": "Verified", "fail": "Failed", "pending": "Untested"}
-    latest = {r["text"]: r["status"] for r in items if r["kind"] == "check"}
-    for text, status in latest.items():
-        evidence[labels[status]].append("Journal · " + text)
+    labels = {"pass": "Untested", "fail": "Failed", "pending": "Untested"}
+    snapshot = (report or {}).get("snapshot") if (report or {}).get("complete") else None
+    latest = {r["text"]: r for r in items if r["kind"] == "check"}
+    stale = []
+    for text, item in latest.items():
+        receipt = item.get("receipt")
+        if receipt and snapshot and receipt.get("snapshot") == snapshot:
+            group = "Verified" if item["status"] == "pass" else "Failed"
+            evidence[group].append(f"Local run · {text} · exit {receipt['exit']} · {snapshot[:12]}")
+        elif receipt:
+            stale.append(text)
+            evidence["Untested"].insert(0, "Re-run on current code · " + text)
+        elif item["status"] == "pass":
+            evidence["Untested"].append("Reported pass · " + text + " · needs a current run")
+        else:
+            evidence[labels[item["status"]]].append("Journal · " + text)
     if board:
         seen = {}
         for card in board["cards"]:
@@ -722,7 +774,8 @@ def release_context(feature, rows, report, board=None, contract=None):
             elif card["kind"] == "Action":
                 proof = " — " + card["proof"] if card.get("proof") else ""
                 parent = " · For " + seen[card["parent"]] if card["parent"] else ""
-                evidence[labels[card.get("result","pending")]].append("Canvas · " + text + proof + parent)
+                label = "Reported pass · " if card.get("result") == "pass" else ""
+                evidence[labels[card.get("result","pending")]].append(label + "Canvas · " + text + proof + parent)
     if contract:
         if contract.get("feature") != feature:
             raise ValueError("Use a contract report from the same feature")
@@ -732,9 +785,37 @@ def release_context(feature, rows, report, board=None, contract=None):
             checks = contract.get("evidence", {}).get(key)
             if not isinstance(checks, list) or not all(isinstance(c, str) for c in checks):
                 raise ValueError("Use a current devflow review report")
-            values.extend("Mapped contract · " + check for check in checks)
-    return dict(feature=feature, canvas=board["title"] if board else None,
+            if key == "Verified":
+                evidence["Untested"].extend("Reported contract · " + check + " · verify against this revision" for check in checks)
+            else:
+                values.extend("Mapped contract · " + check for check in checks)
+    return dict(feature=feature, stale=stale, canvas=board["title"] if board else None,
                 decisions=decisions, questions=questions, evidence=evidence)
+
+
+def verify(args, journal, user, feature):
+    name, *command = args.verify
+    if command and command[0] == "--":
+        command = command[1:]
+    name = clean(name, 160)
+    if not command:
+        raise ValueError("Use --verify NAME -- PROGRAM [ARG ...] as the last option")
+
+    def current():
+        rows = [git_snapshot(*r) for r in args.repo]
+        if not review["complete"](rows):
+            raise ValueError("Verification requires a complete tracked Git diff. Check the repositories and comparison bases.")
+        return review["fingerprint"](rows)
+
+    before = current()
+    # Commands are provided only by the local CLI. Never read them from dots or imported data.
+    result = subprocess.run(command, shell=False, stdout=sys.stderr)
+    stable = before == current()
+    status = ("pass" if result.returncode == 0 else "fail") if stable else "pending"
+    row = journal.add(dict(kind="check", feature=feature, text=name, status=status),
+                      user, receipt=dict(snapshot=before, exit=result.returncode) if stable else None)
+    print(json.dumps(dict(check=row, scope="Tracked changes only", changedDuringRun=not stable)))
+    return 2 if not stable else int(result.returncode != 0)
 
 
 def main():
@@ -806,13 +887,36 @@ def main():
     p.add_argument("--json", action="store_true", help="Return an inline view as JSON")
     actions.add_argument("--ship", action="store_true", help="Return local release evidence as JSON without posting")
     actions.add_argument("--probe", action="store_true", help="Run the isolated demo retry counterexample")
-    args = p.parse_args()
+    actions.add_argument("--verify", nargs=argparse.REMAINDER, help="NAME -- PROGRAM [ARG ...] · run a trusted local command on this tracked revision")
+    actions.add_argument("--discover", type=Path, metavar="WORKSPACE", help="Preview immediate Git checkouts. Add --remember with a feature to save the set")
+    actions.add_argument("--next", action="store_true", help="Show one personal priority and a compact feature handoff")
+    actions.add_argument("--dot", nargs="+", metavar="ACTION", help="Local rule · list, preview, create, edit, run, pause, resume, acknowledge or remove")
+    argv = sys.argv[1:]
+    if "--verify" in argv:
+        index = argv.index("--verify") + 2
+        if argv[index:index+1] == ["--"]:
+            del argv[index]
+    args = p.parse_args(argv)
+    if args.verify is not None and (len(args.verify)<2 or args.demo or args.channel or args.feature=="LOCAL"):
+        p.error("Use --feature ID --verify NAME -- PROGRAM [ARG ...] in a local checkout")
     if args.view=="resume":
         args.resume=True
-    if args.resume and args.feature=="LOCAL" and not args.demo:
+    if (args.resume or args.next) and args.feature=="LOCAL" and not args.demo:
         args.feature = memory["lookup"](args.home/"desk.sqlite","",args.user,"recent") or "LOCAL"
     if args.model is not None and (not args.challenge or not re.fullmatch(r"[a-zA-Z0-9_./:-]{1,100}",args.model) or "cloud" in args.model.lower()):
         p.error("Use --model only with --challenge and an approved model")
+    if args.dot:
+        op=args.dot[0]
+        if (op not in dots["ACTIONS"] or len(args.dot)!=(1 if op in ("list","create","preview") else 2) or args.channel or (not args.demo and args.feature=="LOCAL")):
+            p.error("Use --feature ID --dot list|create|preview, or --dot run|edit|remove|pause|resume|acknowledge NAME")
+    if args.discover:
+        if args.repo or args.channel or args.demo or args.forget_scope:
+            p.error("Use --discover with a local workspace only")
+        found=runpy.run_path(str(Path(__file__).with_name("inline.py")))["discover"](args.discover)
+        args.repo=[(r["alias"],r["path"],r["base"]) for r in found]
+        if not args.remember:
+            print(json.dumps(dict(repositories=found,remembered=False),indent=2))
+            return
     if args.remember or args.forget_scope or args.pin:
         if args.demo or args.feature=="LOCAL" or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}",args.feature):
             p.error("Choose a specific non-demo feature ID")
@@ -820,7 +924,7 @@ def main():
         p.error("Use --forget-scope separately")
     if args.remember and (args.forget_scope or not args.repo):
         p.error("Supply at least one --repo to remember, or clear the scope separately")
-    if args.channel and (args.resume or args.watch or args.pin or args.challenge or args.timeline):
+    if args.channel and (args.next or args.resume or args.watch or args.pin or args.challenge or args.timeline):
         p.error("Use these local commands without --channel")
     if args.probe:
         if not args.demo or args.channel or args.repo or args.review_config:
@@ -838,8 +942,8 @@ def main():
         p.error("Expected a channel ID")
     if args.channel and args.view in ("board", "review"):
         p.error("Only pulse and room read channels")
-    extended = args.resume or args.watch or args.challenge or args.pin or args.timeline
-    inline = not (
+    extended = args.next or args.dot or args.resume or args.watch or args.challenge or args.pin or args.timeline
+    inline = not (args.verify or
         extended or
         args.ship or
         args.dashboard
@@ -850,7 +954,7 @@ def main():
         or args.scan
         or args.coach
     )
-    if args.json and not inline and not args.resume:
+    if args.json and not inline and not (args.resume or args.next or args.dot):
         p.error("Use --json with an inline view")
     if args.demo and (args.channel or args.repo or args.review_config):
         p.error("Demo data is isolated from real sources")
@@ -880,7 +984,12 @@ def main():
         config = dict(repos=[[a,str(Path(r).resolve()),b] for a,r,b in args.repo],
                       profile=str(args.review_config.resolve()) if args.review_config else None)
         memory["remember"](args.home/"desk.sqlite",args.feature,args.user,"scope",config if args.remember else None)
+        if args.remember:
+            memory["remember"](args.home/"desk.sqlite","",args.user,"recent",args.feature)
         if args.forget_scope:
+            return
+        if args.discover:
+            print(json.dumps(dict(repositories=found,remembered=True),indent=2))
             return
     if not args.demo and not args.repo and not args.channel and not args.record and not args.probe:
         scope = memory["lookup"](args.home/"desk.sqlite",args.feature,args.user,"scope")
@@ -888,6 +997,8 @@ def main():
             args.repo=scope["repos"]
             if not args.review_config and scope["profile"]:
                 args.review_config=Path(scope["profile"])
+    if not args.repo and not args.demo and (args.dot or args.next or args.resume or args.watch or args.challenge or args.dashboard or args.scan or args.ship or args.verify):
+        args.repo = runpy.run_path(str(Path(__file__).with_name("inline.py")))["checkout"]()
     if inline:
         return runpy.run_path(str(Path(__file__).with_name("inline.py")))["run"](
             args, globals()
@@ -947,17 +1058,28 @@ def main():
         item = json.load(sys.stdin)
         if not isinstance(item, dict):
             p.error("Expected an event object")
-        print(json.dumps(j.add({**item, "feature": feature}, user)))
+        event = j.add({**item, "feature":feature},user)
+        if not args.demo and feature!="LOCAL" and event["kind"] in ("feature","checkpoint","decision","choose"):
+            memory["remember"](j.path,"",user,"recent",feature)
+        print(json.dumps(event))
         return
     if not any(e["feature"] == feature for e in j.events()) and not args.brief:
         j.add(dict(kind="feature", feature=feature, text=args.title), user)
     if args.pin:
         print(json.dumps(memory["pin"](j.path,feature,feature,user,json.load(sys.stdin))))
         return
-    if (args.resume or args.watch or args.challenge or args.dashboard) and not args.repo and not args.demo:
-        args.repo = runpy.run_path(str(Path(__file__).with_name("inline.py")))["checkout"]()
+    if args.verify:
+        return verify(args, j, user, feature)
     gateway = ChannelClient(args.channel)
     w = Workspace(j, user, feature, args.repo, gateway, args.demo, args.review_config)
+    if args.dot:
+        req=dict(action=op,name=args.dot[1] if len(args.dot)>1 else "")
+        if op in ("preview","create","edit"):
+            req["rule"]=json.loads(sys.stdin.read(4096))
+        if op=="acknowledge":
+            req["revision"]=sys.stdin.read(80).strip()
+        print(json.dumps(dots["operate"](w,w.state(immediate=True),req),indent=2,ensure_ascii=False))
+        return
     if extended:
         return memory["run"](args,w,mark_visit)
     if args.from_canvas:

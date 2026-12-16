@@ -19,7 +19,7 @@ for name in ('recovery.webp','recovery.json'):
     shutil.copy(root/'examples/conflict'/name,out)
 shutil.copy(root/'assets/space-canvas.webp',out)
 shutil.copy(root/'assets/space.webp',out)
-for shot in ('impact','resume','timeline','secure','pulse','review'):
+for shot in ('impact','resume','timeline','secure','pulse','review','dots'):
     shutil.copy(root/f'assets/{shot}.webp',out)
 logo=out/'piper.png'
 shutil.copy(root/'assets/pied-piper.png',logo)

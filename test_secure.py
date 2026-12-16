@@ -218,6 +218,31 @@ class SecureSpace(unittest.TestCase):
             stop.set()
             worker.join(2)
 
+    def test_handoff_requires_approval_and_fresh_preview(self):
+        sent = []
+        self.a.publish_local = lambda feature, entries: sent.append((feature, entries))
+        self.edit(self.a, "one", "Approved")
+        self.edit(self.a, "two", "Do not share")
+
+        def preview():
+            return ctl(
+                self.a, "previewDesk", keys=["one"], revision=self.a.data["revision"]
+            )["token"]
+
+        token = preview()
+        with self.assertRaises(ValueError):
+            ctl(self.a, "copyDesk", token=token, consent=False)
+        token = preview()
+        self.edit(self.a, "one", "New version")
+        with self.assertRaises(ValueError):
+            ctl(self.a, "copyDesk", token=token, consent=True)
+        self.assertFalse(sent)
+        token = preview()
+        ctl(self.a, "copyDesk", token=token, consent=True)
+        self.assertEqual(sent, [("DEV", [{"kind": "Decision", "text": "New version"}])])
+        with self.assertRaises(ValueError):
+            ctl(self.a, "copyDesk", token=token, consent=True)
+
     def test_pinned_tls(self):
         self.direct(False)
 

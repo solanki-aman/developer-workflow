@@ -62,7 +62,8 @@ class ReviewTest(unittest.TestCase):
             dict(feature="A", kind="check", text="Recovery", status="pass"),
         ]
         result = desk["release_context"]("A", rows, None)
-        self.assertEqual(result["evidence"]["Verified"], ["Journal · Recovery"])
+        self.assertEqual(result["evidence"]["Verified"], [])
+        self.assertIn("Reported pass · Recovery · needs a current run", result["evidence"]["Untested"])
         self.assertEqual(result["evidence"]["Failed"], [])
         self.assertTrue(result["evidence"]["Untested"])
         self.assertNotIn("Private draft", str(result))

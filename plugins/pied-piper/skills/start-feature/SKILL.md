@@ -5,6 +5,8 @@ description: Turn a feature idea, diagram or Jira ticket into a developer-owned 
 
 When resuming, use the existing feature ID and [feature memory](../team-desk/journey.md). Reuse the recorded decisions, checkout scope and unanswered questions before requesting information. Offer to link a shared Space by ID. Save only approved local scope and facts.
 
+When asked to connect a workspace, preview the trusted directory with `--discover` and use the confirmed checkout set for `--remember`. Do not assume every sibling belongs to this feature. At a session switch use `--next --json` with the same feature ID. Suggest a [personal dot](../team-desk/dots.md) only when the developer wants an ongoing check.
+
 At the first private planning conversation, follow [Git coaching](../team-desk/coaching.md). Revisit the relevant question at implementation and verification.
 
 Apply the [engineering values](../team-desk/values.md). For ordered responses, trace API arrival through delivery, visible reveal and accessible reading order. Require evidence for a slow first block, updates and failure recovery. Flag any overtaking even if the final screen looks correct. Use the ordered-block gate when a trace is available. State missing evidence explicitly.
