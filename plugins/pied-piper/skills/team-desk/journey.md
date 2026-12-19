@@ -4,11 +4,11 @@ Use your Jira ticket key or a feature name as the feature ID. The examples use t
 
 ## Discover checkouts and switch agents
 
-Run inside a trusted project. Resume, Scan, Ship, verification and dots automatically use the current Git checkout if the feature has no saved or explicit scope. The local base is selected from origin's default branch, main, master or HEAD. No fetch occurs. Supply explicit bases when reviewing a branch against a particular revision.
+Run inside a trusted project. Resume, Scan, Ship, verification and watches automatically use the current Git checkout if the feature has no saved or explicit scope. The local base is selected from origin's default branch, main, master or HEAD. No fetch occurs. Supply explicit bases when reviewing a branch against a particular revision.
 
 For multiple repositories, preview the chosen workspace and its immediate Git children with `python3 -I scripts/desk.py --discover /path/to/workspace`. Check aliases, base refs and project markers. Discovery skips hidden children and symlinks. There is no recursive disk search or inferred dependency map. To save the reviewed set, add `--feature JIRA-203 --remember` or choose individual repositories using `--repo`. Keep the workspace trusted and unchanged between preview and save.
 
-Use `--next --json` for the latest feature or `--feature JIRA-203 --next --json` for a specific one. The summary includes decisions, open questions, changes since the last Resume, urgent checks, ready [dots](dots.md) and one recommended action with its reason. This read does not advance the visit baseline. A recorded checkpoint, decision, saved scope or Resume selects the recent feature. The authoritative state is in the same local home, scoped to the user and feature. Switching between local Claude Code, Codex and Cursor requires those sessions to have access to that home. A different machine, sandbox or cloud session cannot see it automatically.
+Use `--next --json` for the latest feature or `--feature JIRA-203 --next --json` for a specific one. The summary includes decisions, open questions, changes since the last Resume, urgent checks, ready [watches](dots.md) and one recommended action with its reason. This read does not advance the visit baseline. A recorded checkpoint, decision, saved scope or Resume selects the recent feature. The authoritative state is in the same local home, scoped to the user and feature. Switching between local Claude Code, Codex and Cursor requires those sessions to have access to that home. A different machine, sandbox or cloud session cannot see it automatically.
 
 ## Resume and review
 

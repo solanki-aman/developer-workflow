@@ -1,5 +1,5 @@
 <h1 align="center">Pied Piper</h1>
-<p align="center"><strong>Build together. Ship in sync.</strong></p>
+<p align="center"><strong>From first thought to production. Without losing context.</strong></p>
 <p align="center">
   <a href="https://solanki-aman.github.io/developer-workflow/">Explore the website</a> ·
   <a href="https://solanki-aman.github.io/developer-workflow/canvas.html">Try the canvas</a> ·
@@ -7,7 +7,9 @@
   <a href="examples/workspace/">Read a sample PR</a>
 </p>
 
-Pied Piper works inside **Claude Code, Codex and Cursor**. Bring a ticket, a sketch or a half-formed idea. Challenge the plan, build with teammates and follow the change into repos you didn’t touch.
+Pied Piper connects a feature’s decisions, code and evidence across **Claude Code, Codex and Cursor**. Resume a feature, trace callers across repositories and bring the reasoning into your pull request.
+
+[Set up your team](plugins/pied-piper/skills/team-desk/team.md) · [Create an AI teammate](#incubator) · [Try the interactive demo](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo)
 
 [![Drag connected cards or open a Space to explore a two-tab save](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
 
@@ -87,15 +89,23 @@ Both commands print local sample data and exit. No API key or gateway connection
 
 </details>
 
-## Create your own dots
+## Incubator
 
-> “Create a dot called Save contract. When the API changes, help me find the first unchanged caller that could retry. Show me a preview.”
+Describe the colleague you want to work with. Give them a handle and a perspective. In **Team Desk → Incubator** choose **Create teammate**, or try Anton as a starting point.
 
-[![Two personal dots watching changes and failing checks in Team Desk](assets/dots.webp)](plugins/pied-piper/skills/team-desk/dots.md)
+> Create Mira. Ask what the user would see if this request fails. Challenge my assumptions and help me design the simplest recovery.
 
-Open **Team Desk → Dots → Create dot** or start from a recipe. Preview the matching evidence. Ask your coding agent to investigate a ready dot, or mark the current signal seen. Rules stay local to your feature and user. Keep Team Desk or the local watcher running for updates. No automatic model calls or messages.
+[![The Incubator with two sample personal AI teammates](assets/incubator.webp)](plugins/pied-piper/skills/team-desk/team.md)
 
-[Build a dot](plugins/pied-piper/skills/team-desk/dots.md) · [Discover repositories and switch agents](plugins/pied-piper/skills/team-desk/journey.md#discover-checkouts-and-switch-agents) · [Verify the current revision](plugins/pied-piper/skills/team-desk/review.md#verify-the-current-revision)
+Use a private brief in your coding tool or explicitly invite a profile to a model-backed Space. Export only the profile for team review. Private feature notes stay out of exports and shared Space requests. Secure Spaces exclude AI.
+
+## Set up a team
+
+Start with [the team guide](plugins/pied-piper/skills/team-desk/team.md) and a private configuration repository. Developers preview and approve the exact snapshot on each machine. Project guidance can override team defaults. Keep personal coaching, paths, notes and outcomes local.
+
+**Home** shows your feature and its next action. **Spaces** opens a local conversation and canvas. **Review** combines findings, diffs and experiments. **Ship** collects evidence for the PR. Open **Settings** for preferences, [Watches](plugins/pied-piper/skills/team-desk/dots.md) and [Outcomes](assets/outcomes.webp). Outcome totals are self-reported estimates. Local watches work while Team Desk or the watcher runs.
+
+[Discover repositories and switch agents](plugins/pied-piper/skills/team-desk/journey.md#discover-checkouts-and-switch-agents) · [Verify the current revision](plugins/pied-piper/skills/team-desk/review.md#verify-the-current-revision)
 
 ## Resume a feature
 
@@ -257,7 +267,7 @@ The host runs the space. Teammates on other devices need a private HTTPS route a
 [Try this in the demo Space](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo). The teammates and saves are simulated.
 
 1. **Think aloud.** Work through the risk privately. Type a separate question to draft in chat, then decide whether to send it.
-2. **Pin the answer.** Choose Decision, Question or Action under a message. In Artifacts, add a follow-up action to the decision. Include evidence when recording a pass or failure.
+2. **Pin the answer.** Hover over a message or focus its actions with Tab. On touch screens, use the controls under it. Choose Decision, Question or Action. In Artifacts, add a follow-up action to the decision. Include evidence when recording a pass or failure.
 3. **Try to break it.** Save in both tabs, compare the titles and keep a copy. Choose **Test a silent retry** to see which edit would disappear.
 4. **Review & ship.** Open Artifacts for a PR draft or leadership brief. **Save feature** downloads the canvas and checks. In [Team Desk](plugins/pied-piper/skills/team-desk/review.md#carry-a-feature-into-review), open **Ship**, select that file and confirm the feature to combine it with local review evidence. Review the drafts before sharing.
 

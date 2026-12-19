@@ -56,7 +56,7 @@ with sync_playwright() as pw:
             expect(file_button).to_have_attribute('aria-pressed','true')
             expect(tab.locator('#finding')).to_contain_text(term)
         expect(tab.locator('#reason')).to_contain_text('No agent checkout supplied')
-        for stage,count in [('brainstorm',5),('team',7),('review',7),('ship',5)]:
+        for stage,count in [('brainstorm',5),('team',7),('understand',3),('review',7),('ship',5)]:
             chapter=tab.locator('#'+stage)
             choices=chapter.locator('.choices button')
             expect(choices).to_have_count(count)
@@ -91,8 +91,11 @@ with sync_playwright() as pw:
             assert tab.evaluate('navigator.clipboard.readText()')==tab.inner_text('#code')
             assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth")
         with tab.expect_popup() as demo:
-            tab.locator('.hero a[href="canvas.html"]').click()
-        board=demo.value
+            tab.locator('.hero .buttons a[href="canvas.html?space=demo"]').click()
+        preview=demo.value
+        expect(preview.locator('#spacePanel')).to_be_visible()
+        board=preview
+        board.goto(url+'/canvas.html')
         board.wait_for_load_state()
         expect(board.locator('#deck button')).to_have_count(7)
         assert board.locator(".hero").evaluate('img=>img.naturalWidth>0')
@@ -156,11 +159,13 @@ with sync_playwright() as pw:
             board.click('#startCanvas')
             expect(board.locator('body')).to_have_attribute('data-view','canvas')
         pin=board.locator('#thread .ai button')
+        board.locator('#thread .ai').hover()
         pin.click()
         expect(pin).to_have_text('View on canvas')
         expect(board.locator('#list option')).to_have_count(5)
         if width < 1000:
             board.click('#spaceToggle')
+        board.locator('#thread .ai').hover()
         pin.click()
         expect(board.locator('#list option')).to_have_count(5)
         assert board.input_value('#list')

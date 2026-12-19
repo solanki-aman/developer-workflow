@@ -68,9 +68,11 @@ with tempfile.TemporaryDirectory() as home, sync_playwright() as pw:
         a.fill("#say", "Preserve the newer title")
         a.press("#say", "Enter")
         m = a.locator("#thread article").last
+        m.hover()
         m.locator(".pinKind").select_option("Decision")
         m.locator("button").click()
         t = open_page(desk)
+        tap(t, "Home")
         tap(t, "Resume")
         expect(t.locator("#content")).to_contain_text(
             "Preserve the newer title", timeout=8000
@@ -99,6 +101,7 @@ with tempfile.TemporaryDirectory() as home, sync_playwright() as pw:
         expect(a.locator("#artifacts")).to_contain_text("Test the two-tab race")
         tap(t, "Ship")
         expect(t.locator("#content")).to_contain_text("How do we recover the draft?")
+        tap(t, "Home")
         tap(t, "Resume")
         tap(t, "Timeline")
         tap(t, "Link incident")
@@ -128,11 +131,13 @@ with tempfile.TemporaryDirectory() as home, sync_playwright() as pw:
         home, "desk.py", "--dashboard", "--no-browser", "--feature", "PP-6"
     ) as desk:
         t = open_page(desk)
+        tap(t, "Home")
         tap(t, "Resume")
         expect(t.locator("#content")).to_contain_text("Test the two-tab race")
         t.close()
     with serve(home, "desk.py", "--dashboard", "--demo", "--no-browser") as desk:
         t = open_page(desk)
+        tap(t, "Home")
         tap(t, "Resume")
         tap(t, "Impact")
         t.locator('[data-id="client:editor.ts"]').click()

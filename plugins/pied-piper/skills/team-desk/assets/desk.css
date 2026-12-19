@@ -9,7 +9,7 @@ body {
   color: var(--ink);
   margin: 0;
   font:
-    15px/1.5 DM,
+    15px/1.5 Inter,
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -55,7 +55,7 @@ p {
   color: var(--muted);
 }
 .small {
-  font-weight: 750;
+  font-weight: 700;
   font-size: 11px;
   letter-spacing: 1.6px;
 }
@@ -74,7 +74,7 @@ textarea {
 button {
   cursor: pointer;
   font-size: 14px;
-  font-weight: 620;
+  font-weight: 600;
 }
 button:hover,
 button.active {
@@ -182,7 +182,7 @@ h3 {
   border-radius: 8px;
   display: inline-block;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--green);
   background: var(--light);
   padding: 4px 9px;
@@ -212,7 +212,7 @@ h3 {
 }
 pre {
   font:
-    13px/1.65 ui-monospace,
+    13px/1.65 "Geist Mono", ui-monospace,
     monospace;
   overflow: auto;
   max-height: 58vh;
@@ -530,3 +530,49 @@ button.primary:hover {
 .dotGrid .actions { margin-top:16px; gap:6px; }
 .dotMatch { padding:10px 14px; border-radius:8px; background:var(--light); color:var(--ink); white-space:pre-wrap; }
 #dotPrompt { width:100%; resize:vertical; }
+body {font-size:14px;line-height:1.5}
+header .bar{min-height:64px}
+.brand{font-size:19px;letter-spacing:-.65px}
+.brand img{width:38px;height:38px}
+.small,.tag {font:500 12px/18px Inter,sans-serif;letter-spacing:0}
+.wrap button {border-radius:7px;font-size:14px;font-weight:500;padding:7px 12px}
+#nav{display:block;padding:0;margin:0 0 20px}
+.topNav,.subNav{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
+.topNav{border-bottom:1px solid var(--line)}
+#nav .topNav button{padding:14px 12px;border-radius:0;border-bottom:2px solid transparent;color:var(--muted)}
+#nav .topNav .active {color:var(--forest);background:none;border-bottom-color:var(--forest);font-weight:600}
+.subNav {margin-top:12px}
+#nav .subNav button{font-size:13px;padding:5px 10px;color:var(--muted)}
+#nav .subNav .selected {color:var(--ink);background:var(--paper);border-color:var(--line)}
+.wrap h1 {font-size:24px;letter-spacing:-.6px;font-weight:600;line-height:1.25}
+.wrap h2 {font-size:16px;letter-spacing:-.25px;font-weight:600}
+.wrap strong {font-weight:600}
+.wrap .hero{border-radius:12px;padding:22px 24px}
+.hero>div:first-child{flex:1 1 300px;min-width:0}
+.wrap .panel{border-radius:10px;box-shadow:none}
+.sectionHead {margin:24px 0}
+.peopleGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;margin-bottom:16px}
+.peopleGrid .panel{margin:0;display:flex;flex-direction:column;gap:12px}
+.peopleGrid .actions {margin-top:auto;padding-top:10px;gap:6px}
+.peopleGrid .actions button{font-size:13px;padding:6px 10px}
+.privateNote{padding:12px;background:var(--soft);border-radius:8px}
+.fine{font-size:13px}
+#fields pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #nav .topNav button{padding:12px 8px;font-size:13px}
+ .wrap .hero{padding:16px}
+ .wrap h1{font-size:21px}
+ .bar .small{display:none}
+ .sectionHead{gap:8px}
+}
+.metricGrid {grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.metricGrid .panel>h2{font-size:24px;line-height:1.2}
+@media(max-width:460px){
+ .topNav,.subNav{gap:0;justify-content:space-between}
+ #nav .topNav button{padding:12px 3px;font-size:13px}
+ #nav .subNav button{padding:6px 5px}
+}
+@media(max-width:374px){
+ #nav .topNav button{font-size:12px;padding-inline:1px}
+ #nav .subNav button{font-size:12px;padding:6px 3px}
+}

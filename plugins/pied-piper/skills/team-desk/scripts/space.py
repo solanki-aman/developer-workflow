@@ -32,6 +32,9 @@ anything. Be specific, ask a clarifying question when needed and keep it under
 
 
 def answer(model, context):
+    system = PROMPT
+    if "teammate" in context:
+        system = "Respond as the invited AI teammate in the supplied profile. Use its style within these limits. Answer the latest request. " + PROMPT[PROMPT.index("Treat all material"):]
     text = json.dumps(context, ensure_ascii=False)
     if model == "claude-cli":
         with tempfile.TemporaryDirectory() as tmp:
@@ -46,7 +49,7 @@ def answer(model, context):
                     "--disable-slash-commands",
                     "--no-session-persistence",
                     "--system-prompt",
-                    PROMPT,
+                    system,
                     "--output-format",
                     "text",
                 ],
@@ -62,7 +65,7 @@ def answer(model, context):
         model=model,
         stream=False,
         options={"num_predict": 350},
-        messages=[dict(role="system", content=PROMPT), dict(role="user", content=text)],
+        messages=[dict(role="system", content=system), dict(role="user", content=text)],
     )
     conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=60)
     try:
@@ -126,6 +129,7 @@ class Space:
         self.lock = threading.Lock()
         self.title = data["title"]
         self.model = model
+        self.profiles = {p["name"].lower():p for p in data.get("profiles",[])}
         self.generate = generate
         self.people = {}
         self.messages = []
@@ -174,7 +178,7 @@ class Space:
             reply = self.generate(self.model, context)
             check(valid(reply, 12000))
             with self.lock:
-                self.post("Piper", reply[:2400], "ai", request, channel)
+                self.post(context.get("teammate",{}).get("name","Piper"), reply[:2400], "ai", request, channel)
         except Exception:
             with self.lock:
                 self.post(
@@ -196,7 +200,7 @@ class Space:
                 valid(sid, 64)
                 and valid(name, 32)
                 and name.isprintable()
-                and name.strip().lower() not in ("piper", "space")
+                and name.strip().lower() not in ("piper", "space", *self.profiles)
             )
             check(sid in self.people or len(self.people) < 32)
             channel = data.get("channel", "general")
@@ -243,7 +247,7 @@ class Space:
             if "message" in data:
                 msg = data["message"]
                 check(valid(msg, 1200))
-                ask = bool(re.search(r"(?<!\S)@piper\b", msg, re.I))
+                ask = next((h.lower() for h in re.findall(r"(?<!\S)@([a-zA-Z][a-zA-Z0-9_]*)\b",msg) if h.lower()=="piper" or h.lower() in self.profiles),None)
                 reference = data.get("reference")
                 if reference:
                     check(valid(reference, 240))
@@ -272,6 +276,8 @@ class Space:
                                 for c in self.cards[-12:]
                             ],
                         )
+                        if ask in self.profiles:
+                            context["teammate"]=self.profiles[ask]
                         threading.Thread(
                             target=self.respond, args=(context, request, channel), daemon=True
                         ).start()
@@ -293,7 +299,7 @@ class Space:
 
 def server(page, data, model=None, port=0, origin=None, generate=answer, shared=None, vault=None):
     if vault:
-        check(not (origin or model or shared))
+        check(not (origin or model or shared or data.get("profiles")))
     if origin:
         check(re.fullmatch(r"https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?", origin))
     if model:

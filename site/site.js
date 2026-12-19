@@ -136,14 +136,14 @@ const tour = {
       repo + "#start-a-space",
     ],
     [
-      "My dots",
-      "Tell Piper what to watch.",
-      "Choose a trigger and a goal. A dot can flag a changed API file, a failing check or an older test run. Preview matches locally and decide what to ask your coding agent. Keep Team Desk or the watcher open for updates.",
-      "Create a personal dot called Save contract for my feature. When the API changes, help me find the first caller that could retry. Preview the matching paths first.",
-      "dots.webp",
-      "Two personal dots watching the save contract and release checks",
-      "Create your first dot",
-      desk + "dots.md",
+      "Incubator",
+      "Choose a second perspective.",
+      "Describe a teammate in your own words. Keep a private note per feature or share just the profile through a Git review. Invite a named teammate into an ordinary Space with an approved model.",
+      "Help me create an Incubator teammate named Anton. Ask me what assumptions to challenge and how direct to be. Keep my feature notes private.",
+      "incubator.webp",
+      "Two personal AI teammates in the Incubator",
+      "Explore the Incubator",
+      desk + "team.md",
     ],
     [
       "Team Pulse",
@@ -175,6 +175,11 @@ const tour = {
       "Try Resume",
       repo + "#resume-a-feature",
     ],
+  ],
+  understand: [
+    ["Resume","What changed since yesterday?","Piper brings back the last checkpoint, unresolved questions and test evidence on the same machine. Switch coding tools without starting the explanation over.","Resume this feature with Pied Piper. Show the last decision, changed repositories and the next check.", "resume.webp","A feature checkpoint and the next check","Explore feature history",desk+"journey.md"],
+    ["Watches","Choose what deserves a second look.","Watch a path, a failing check or a missing review. Local rules prepare a question while the watcher runs. You decide when to investigate.","Preview a watch for API changes and help me identify the first unchanged caller.", "dots.webp","Personal watches with local evidence","Set up a watch",desk+"dots.md"],
+    ["Outcomes","Measure what mattered.","Record review minutes saved against a baseline, defects caught, context recoveries and onboarding time. These private, self-reported observations stay separate from test results.","Help me log an outcome for this feature. Ask for the baseline and evidence first.", "outcomes.webp","Sample outcome records with supporting evidence","Read the measurement guide",desk+"team.md"],
   ],
   review: [
     [

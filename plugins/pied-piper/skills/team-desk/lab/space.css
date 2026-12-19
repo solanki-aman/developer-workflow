@@ -26,7 +26,7 @@ body.inSpace[data-view="closed"] main {
   top: 0;
   bottom: 0;
   font:
-    14px/1.48 DM,
+    14px/1.48 Inter,
     sans-serif;
   color: var(--ink);
 }
@@ -60,7 +60,7 @@ body.inSpace[data-view="closed"] main {
   padding: 0 16px;
   letter-spacing: -0.85px;
   font-size: 20px;
-  font-weight: 720;
+  font-weight: 700;
   border-bottom: 1px solid var(--line);
 }
 #rail h2,
@@ -69,7 +69,7 @@ body.inSpace[data-view="closed"] main {
 #artifacts small,
 .events h3 {
   font:
-    650 10.5px/1.45 DM,
+    600 10.5px/1.45 Inter,
     sans-serif;
   text-transform: uppercase;
   letter-spacing: 1.3px;
@@ -112,7 +112,7 @@ body.inSpace[data-view="closed"] main {
 #channels button:before {
   content: "#";
   font:
-    500 18px/16px DM,
+    500 18px/16px Inter,
     sans-serif;
   width: 16px;
   text-align: center;
@@ -127,7 +127,7 @@ body.inSpace[data-view="closed"] main {
 #rail section button[aria-pressed="true"] {
   background: var(--active);
   color: var(--forest);
-  font-weight: 650;
+  font-weight: 600;
 }
 #artifactCount {
   margin-left: auto;
@@ -139,7 +139,7 @@ body.inSpace[data-view="closed"] main {
 }
 #roster > div {
   padding: 6px 9px;
-  font-weight: 530;
+  font-weight: 500;
   font-size: 13px;
 }
 #roster > div > span:not(.face) {
@@ -275,7 +275,7 @@ body.inSpace[data-view="closed"] main {
   flex: 1;
 }
 #thread strong {
-  font-weight: 680;
+  font-weight: 700;
 }
 #thread time {
   margin-left: 10px;
@@ -284,7 +284,7 @@ body.inSpace[data-view="closed"] main {
 }
 #thread p {
   font:
-    400 15px/1.55 DM,
+    400 15px/1.55 Inter,
     sans-serif;
   letter-spacing: -0.12px;
   white-space: pre-wrap;
@@ -365,7 +365,7 @@ body.inSpace[data-view="closed"] main {
   border: 0;
   color: var(--ink);
   font:
-    15px/1.4 DM,
+    15px/1.4 Inter,
     sans-serif;
   margin: 0 0 12px;
 }
@@ -380,7 +380,7 @@ body.inSpace[data-view="closed"] main {
   padding: 6px 9px;
   line-height: 18px;
   border-radius: 7px;
-  font-weight: 550;
+  font-weight: 500;
   background: var(--paper);
 }
 #askPiper {
@@ -500,7 +500,7 @@ body[data-view="canvas"] #workspace {
   gap: 12px;
 }
 .tabsDemo label {
-  font-weight: 650;
+  font-weight: 600;
 }
 .tabsDemo small {
   justify-self: end;
@@ -538,7 +538,7 @@ body[data-view="canvas"] #workspace {
 }
 #versionNo {
   margin-left: auto;
-  font: 13px monospace;
+  font: 13px "Geist Mono", monospace;
 }
 .events h3 {
   margin-top: 30px;
@@ -550,7 +550,7 @@ body[data-view="canvas"] #workspace {
   justify-content: space-between;
   border-top: 1px solid var(--line);
   padding: 13px 0;
-  font: 12px monospace;
+  font: 12px "Geist Mono", monospace;
 }
 #requestLog p {
   font-size: 13px;
@@ -575,7 +575,7 @@ body[data-view="canvas"] #workspace {
   margin-top: 22px;
 }
 #appForm label {
-  font-weight: 650;
+  font-weight: 600;
 }
 #appForm input {
   flex: 1;
@@ -760,7 +760,7 @@ body.inSpace #editor #results {
     min-width: 0;
     flex: 1;
     border: 0;
-    font-weight: 650;
+    font-weight: 600;
     background: var(--paper);
   }
   #workspace {
@@ -852,7 +852,7 @@ body.inSpace #editor #results {
   color: var(--muted);
   background: transparent;
   font:
-    500 12px DM,
+    500 12px Inter,
     sans-serif;
   border: none;
   width: 92px;
@@ -933,7 +933,7 @@ body.inSpace #editor #results {
 }
 #files .flowBar h3 {
   font:
-    600 16px DM,
+    600 16px Inter,
     sans-serif;
   margin-right: auto;
 }
@@ -949,4 +949,20 @@ body.inSpace #editor #results {
   .spaceHead {
     padding-inline: 9px;
   }
+}
+#rail h2,.project small,.saved small,#artifacts small,.events h3,#thread time,#spaceStatus{
+ font:500 12px/18px Inter,sans-serif;letter-spacing:0;text-transform:none}
+#thread article{margin:20px 0;position:relative}
+#thread strong,#featureName,#channelTitle,.wordmark {font-weight:600}
+#thread p{font:400 14px/21px Inter,sans-serif;letter-spacing:normal}
+#thread .ai{background:var(--base);border:0;border-left:2px solid var(--beam);border-radius:4px}
+#roster button{padding:0;font-size:13px}
+.messageActions{display:flex;align-items:center;gap:6px}
+@media(hover:hover) and (pointer:fine){
+ #thread .messageActions{position:absolute;right:0;top:-16px;background:var(--paper);border:1px solid var(--line);padding:0 8px;border-radius:7px;box-shadow:var(--depth);opacity:0;pointer-events:none;z-index:1}
+ #thread article:is(:hover,:focus-within) .messageActions{opacity:1;pointer-events:auto}
+}
+@media(max-width:760px){
+ #thread p{font-size:15px;line-height:22px}
+ #say {font-size:16px}
 }

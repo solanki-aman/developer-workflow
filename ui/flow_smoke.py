@@ -39,6 +39,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     expect(page.locator("#thread")).not_to_contain_text("Wait for approval")
     page.click("#sendLine")
     message = page.locator("#thread article").last
+    message.hover()
     message.locator(".pinKind").select_option("Decision")
     message.locator("button").click()
     page.click('#rail [data-view=run]')
@@ -50,6 +51,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     expect(page.locator(".compareBox:visible")).to_contain_text("Leo original")
     page.mouse.move(10,890)
     capture(page, "space")
+    page.click("#rail [data-view=canvas]")
+    capture(page, "space-canvas")
+    page.click("#rail [data-view=run]")
     page.fill("#draftTab0", "Later save")
     first.click()
     second.click()

@@ -60,7 +60,7 @@
         padding-left: 15px;
         margin-left: 15px;
         font-size: 14px;
-        font-weight: 550;
+        font-weight: 500;
         color: var(--muted);
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -71,7 +71,7 @@
       select,
       textarea,
       summary {
-        font-family: DM, sans-serif;
+        font-family: Inter, sans-serif;
       }
       button,
       summary {
@@ -185,13 +185,13 @@
       }
       #empty h2 {
         font-size: clamp(32px, 3vw, 48px);
-        font-weight: 650;
+        font-weight: 600;
       }
       #start {
         background: transparent;
         color: var(--muted);
         font-size: 15px;
-        font-weight: 450;
+        font-weight: 400;
         border: 0;
         margin: 8px 0 25px;
       }
@@ -224,7 +224,7 @@
         display: block;
         color: var(--forest);
         margin-bottom: 9px;
-        font: 650 11px monospace;
+        font: 600 11px "Geist Mono", monospace;
         letter-spacing: 1px;
         text-transform: uppercase;
       }
@@ -247,7 +247,7 @@
       #stats {
         pointer-events: none;
         left: 24px;
-        font: 550 11px monospace;
+        font: 500 11px "Geist Mono", monospace;
         color: var(--muted);
         letter-spacing: 1px;
         margin-top: 9px;
@@ -266,7 +266,7 @@
         border: 0;
       }
       #zoom {
-        font: 12px monospace;
+        font: 12px "Geist Mono", monospace;
         color: var(--muted);
       }
       #empty:not([hidden]) ~ .toolbar,
@@ -377,12 +377,12 @@
       #serial,
       #draftMark,
       .tag {
-        font: 650 11px/1.5 monospace;
+        font: 600 11px/1.5 monospace;
         color: var(--muted);
         letter-spacing: 0.65px;
       }
       #kind {
-        font-weight: 650;
+        font-weight: 600;
         font-size: 19px;
         letter-spacing: -0.5px;
         line-height: 1.35;
@@ -407,7 +407,7 @@
         width: 100%;
         height: 116px;
         font:
-          450 17px/1.5 DM,
+          400 17px/1.5 Inter,
           sans-serif;
         padding: 13px;
         border: 1px solid var(--line);
@@ -433,7 +433,7 @@
       #starters > * {
         background: var(--soft);
         font-size: 12px;
-        font-weight: 550;
+        font-weight: 500;
         padding: 6px 9px;
         max-width: 43%;
         border-radius: 6px;
@@ -499,7 +499,7 @@
         display: grid;
         text-align: left;
         font:
-          500 14px/1.4 DM,
+          500 14px/1.4 Inter,
           sans-serif;
         overflow-wrap: anywhere;
         min-width: 0;
@@ -739,7 +739,7 @@
       }
       #empty h2 {
         font-size: clamp(34px, 4.6vw, 68px);
-        font-weight: 580;
+        font-weight: 600;
         letter-spacing: -0.068em;
       }
       #empty h2 i {
@@ -798,7 +798,7 @@
       }
       .seed b {
         font:
-          650 13px DM,
+          600 13px Inter,
           sans-serif;
         letter-spacing: 0;
         text-transform: none;
@@ -841,7 +841,7 @@
         border-radius: 16px;
         padding: 8px;
         font-size: 12px;
-        font-weight: 550;
+        font-weight: 500;
       }
       #deck button .etch {
         color: var(--paint);
@@ -1062,8 +1062,8 @@
         letter-spacing: inherit;
       }
       #empty h2 {
-        font-weight: 620;
-        letter-spacing: -0.06em;
+        font-weight: 600;
+        letter-spacing: -0.03em;
       }
       .hero {
         mix-blend-mode: normal;
@@ -1079,7 +1079,7 @@
         left: 15%;
         top: -1px;
         background: var(--accent);
-        box-shadow: 0 0 9px var(--accent);
+        box-shadow: none;
       }
       #deck button:hover:not(:disabled) {
         border-color: var(--paint);
@@ -1163,6 +1163,17 @@
       }
     </style>
     <style>
+      #empty h2.pressTitle {font-size:clamp(25px,3.2vw,36px); line-height:1.16;letter-spacing:-.03em}
+      #empty .hero {max-width:58px;max-height:58px}
+      #deck button, .inSpace #deck button {font-size:12px;font-weight:500}
+      #deck,.seed,#start,.toolbar,#editor,.panel {border-radius:10px}
+      #start, #save, #edit, #add, #spaceToggle:before,.seed:before {box-shadow:none}
+      #title {letter-spacing:-.2px}
+      .seed {font-size:14px; line-height:1.5}
+      @media(max-width:620px){
+        #deck {max-width:96vw;overflow-x:auto;justify-content:flex-start}
+        #deck button,.inSpace #deck button{flex:none;width:auto;min-width:56px;padding-inline:5px}
+      }
       <!--space-css-->
       <!--flow-css-->
     </style>
@@ -1889,7 +1900,7 @@
               width: 162,
               text: badge(c),
               fontStyle: "bold",
-              fontFamily: "DM, Arial",
+              fontFamily: "Inter, Arial",
               fontSize: 12,
               fill: colors[c.kind],
             }),
@@ -1900,7 +1911,7 @@
               y: 46,
               width: 218,
               height: 103,
-              fontFamily: c.kind === "API" ? "monospace" : "DM, Arial",
+              fontFamily: c.kind === "API" ? "Geist Mono, monospace" : "Inter, Arial",
               fontSize: c.kind === "API" ? 15 : c.text.length < 65 ? 18 : 16,
               fontStyle: "normal",
               lineHeight: 1.25,
@@ -1936,7 +1947,7 @@
               y: -10,
               width: 20,
               fontSize: 19,
-              fontFamily: "DM, Arial",
+              fontFamily: "Inter, Arial",
               align: "center",
               fill: colors[c.kind],
             }),

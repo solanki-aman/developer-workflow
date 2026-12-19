@@ -41,7 +41,7 @@ def rule(raw):
     )
     check(
         0 < len(name.strip()) <= 48 and 0 < len(goal.strip()) <= 400,
-        "Give your dot a short name and a goal up to 400 characters",
+        "Give your watch a short name and a goal up to 400 characters",
     )
     check(trigger in TRIGGERS, "Choose a supported trigger")
     check(len(path) <= 160, "Use a shorter repo:path pattern")
@@ -125,9 +125,9 @@ def evaluate(dot, state):
 
 
 def operate(w, state, req):
-    check(isinstance(req, dict) and req.get("action") in ACTIONS, "Choose a dot action")
+    check(isinstance(req, dict) and req.get("action") in ACTIONS, "Choose a watch action")
     action = req["action"]
-    check(isinstance(req.get("name", ""), str), "Choose a dot")
+    check(isinstance(req.get("name", ""), str), "Choose a watch")
     key = req.get("name", "").strip().casefold()
     if action == "preview":
         return evaluate(rule(req.get("rule")), state)
@@ -140,9 +140,9 @@ def operate(w, state, req):
             item = rule(req.get("rule"))
             key = item["name"].casefold()
             check(key not in rows, "That name is already in use")
-            check(len(rows) < 24, "Limit of 24 dots per feature")
+            check(len(rows) < 24, "Limit of 24 watches per feature")
         else:
-            check(key in rows, "Unknown dot")
+            check(key in rows, "Unknown watch")
             item = rows[key]
             if action == "remove":
                 db.execute(
@@ -154,7 +154,7 @@ def operate(w, state, req):
                 old = item
                 item = rule(req.get("rule"))
                 check(
-                    item["name"].casefold() == key, "Keep the name when editing a dot"
+                    item["name"].casefold() == key, "Keep the name when editing a watch"
                 )
                 item["paused"] = old["paused"]
             elif action == "run":

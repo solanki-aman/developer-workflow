@@ -1,6 +1,6 @@
 # Pied Piper on GitHub Pages
 
-The homepage uses the same DM Sans typography, color tokens and line icons as the canvas. JavaScript and CSS are local. The sample canvas runs offline and uses the same generator as the plugin. The site uses the public demo data and never reads a visitor’s repository. Installation commands only run when a visitor runs them.
+The homepage uses the same Inter and Geist Mono typography, color tokens and line icons as the canvas. JavaScript and CSS are local. The sample canvas runs offline and uses the same generator as the plugin. The site uses the public demo data and never reads a visitor’s repository. Installation commands only run when a visitor runs them.
 
 ## Preview from the repository root
 
@@ -29,7 +29,7 @@ The review map uses four fictional repositories. It deliberately marks the agent
 
 The latency chart adapts the polygon geometry and animation of [EvilCharts’ isometric bar chart](https://github.com/legions-developer/evilcharts/blob/main/src/registry/blocks/recharts/b-isometric-bar-chart.tsx) to browser SVG ([MIT notice](evilcharts-MIT.txt)).
 
-DM Sans is bundled under the SIL Open Font License in the [shared style directory](../plugins/pied-piper/skills/team-desk/lab/press/). The canvas contains its own notices.
+Inter and Geist Mono are bundled under the SIL Open Font License in the [shared style directory](../plugins/pied-piper/skills/team-desk/lab/press/). The canvas contains its own notices.
 
 ## Installation references
 

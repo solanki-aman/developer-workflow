@@ -605,19 +605,22 @@
     $("faces").replaceChildren(...names.slice(0, 5).map(face));
     $("who").textContent = names.join(", ");
     $("who").title = names.join(", ");
-    const members = [...names, ...(enabled ? ["Piper"] : [])];
+    const members = [...names, ...(enabled ? ["Piper", ...(config.handles || [])] : [])];
     const key = JSON.stringify(members);
     if ($("roster").dataset.list !== key) {
       $("roster").dataset.list = key;
       $("roster").replaceChildren(
         ...members.map((n) => {
           const person = el("div", "");
-          if (n === "Piper") {
+          if (n === "Piper" || config.handles?.includes(n)) {
             const icon = new Image(24, 24);
             icon.src = logo;
             icon.alt = "";
             icon.dataset.piper = "";
-            person.append(icon, el("span", n), el("small", "AI"));
+            const mention=el("button",n);
+            mention.title="Mention @"+n;
+            mention.onclick=()=>{say.value="@"+n+" "+say.value; say.focus()};
+            person.append(icon, mention, el("small", "AI"));
           } else person.append(face(n), el("span", n));
           return person;
         }),
@@ -627,7 +630,7 @@
       .filter((p) => p.typing && !p.me && p.channel === channel)
       .map((p) => p.name);
     $("activity").textContent = [
-      state.busy ? "Piper is thinking…" : "",
+      state.busy ? "AI is replying…" : "",
       typing.length ? typing.join(", ") + " typing…" : "",
     ]
       .filter(Boolean)
@@ -670,7 +673,7 @@
       const body = el("div", "");
       const from = rows.find((r) => r.id === row.request);
       body.append(
-        el("strong", ai ? "Piper · AI" : row.name),
+        el("strong", ai ? row.name+" · AI" : row.name),
         el(
           "time",
           new Date(row.time).toLocaleTimeString([], {
@@ -695,9 +698,9 @@
           ),
         );
       const message = el("p", "");
-      for (const part of row.text.split(/(@piper\b)/gi))
+      for (const part of row.text.split(/(@[A-Za-z][A-Za-z0-9_]*\b)/gi))
         message.append(
-          part.toLowerCase() === "@piper"
+          ["Piper",...(config.handles||[])].some(n=>part.toLowerCase()==="@"+n.toLowerCase())
             ? el("mark", part)
             : document.createTextNode(part),
         );
@@ -760,7 +763,9 @@
           pinKind.hidden = true;
         }
       };
-      body.append(pin, pinKind);
+      const tools=el("div","","messageActions");
+      tools.append(pin, pinKind);
+      body.append(tools);
       item.append(body);
       content.push(item);
     }
@@ -1104,9 +1109,9 @@
         : "") +
       "Everyone here sees the conversation and canvas. " +
       (enabled
-        ? "Mention @piper to share the last 12 messages in this channel and 12 most recently added cards with the host’s " +
+        ? "Mention " + ["@piper",...(config.handles||[]).map(n=>"@"+n)].join(" or ") + " to share the last 12 messages in this channel and 12 most recently added cards with the host’s " +
           config.space +
-          " model."
+          " model. An invited teammate’s profile is included when you mention it."
         : "The host hasn’t enabled AI.") +
       " Display names are unverified.";
     if (location.hostname === "127.0.0.1")
@@ -1114,7 +1119,7 @@
     $("joinForm").onsubmit = (e) => {
       e.preventDefault();
       name = $("nickname").value.trim();
-      if (!name || ["piper", "space"].includes(name.toLowerCase())) {
+      if (!name || ["piper", "space",...(config.handles||[]).map(n=>n.toLowerCase())].includes(name.toLowerCase())) {
         $("joinError").textContent = "Choose a different display name.";
         return;
       }

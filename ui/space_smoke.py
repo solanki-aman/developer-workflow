@@ -62,25 +62,34 @@ def exercise(page, data, model, args):
             expect(b.locator("#thread")).to_contain_text("Review the stale save")
             for tab in (a, b):
                 tab.click('[data-channel="general"]')
-                expect(tab.locator("#thread")).not_to_contain_text("Review the stale save")
+                expect(tab.locator("#thread")).not_to_contain_text(
+                    "Review the stale save"
+                )
             expect(a.locator("#say")).to_have_value("Unsent thought")
             a.fill("#say", "")
-            a.route("http://localhost:4173/**", lambda route: route.fulfill(
-                content_type="text/html", body="<p>Local build</p>"))
+            a.route(
+                "http://localhost:4173/**",
+                lambda route: route.fulfill(
+                    content_type="text/html", body="<p>Local build</p>"
+                ),
+            )
             a.click('#rail [data-view="run"]')
             a.fill("#appUrl", "http://localhost:4173/")
             a.click("#appForm button")
-            expect(a.frame_locator("#frameMount iframe").locator("p")).to_have_text("Local build")
+            expect(a.frame_locator("#frameMount iframe").locator("p")).to_have_text(
+                "Local build"
+            )
             a.click("#startCanvas")
             a.click('[data-kind="Question"]')
             a.fill("#draft", "Private unfinished note")
             b.fill("#say", "What do you think @piper?")
             b.press("#say", "Enter")
-            expect(a.locator("#activity")).to_contain_text("thinking")
+            expect(a.locator("#activity")).to_contain_text("replying")
             assert "both titles" in str(contexts) and "unfinished" not in str(contexts)
             ready.set()
             expect(a.locator("#thread .ai")).to_contain_text("412")
             expect(b.locator("#thread .ai")).to_contain_text("412")
+            b.locator("#thread .ai").hover()
             b.click("#thread .ai button")
             expect(a.locator("#draft")).to_have_value("Private unfinished note")
             a.click("#new")
@@ -102,6 +111,16 @@ def exercise(page, data, model, args):
             with b.expect_download() as download:
                 b.click("#backup")
             assert "Keep local copy" in download.value.path().read_text()
+            a.locator("#roster button", has_text="Anton").click()
+            expect(a.locator("#say")).to_have_value("@Anton ")
+            a.fill("#say", "@Anton what should we check?")
+            a.press("#say", "Enter")
+            expect(b.locator("#thread .ai").last).to_contain_text("Anton · AI")
+            assert contexts[-1]["teammate"]["name"] == "Anton"
+            assert "not for the model" not in str(contexts)
+            assert (
+                "not for the model" not in page and "challenge assumptions" not in page
+            )
             assert not errors, errors
             browser.close()
     finally:
@@ -109,9 +128,52 @@ def exercise(page, data, model, args):
         http.server_close()
 
 
-lab["build"].__globals__["runpy"].run_path = lambda path: {"serve": exercise}
-sys.argv = ["lab.py", "canvas", "--space", "--title", "Save draft", "--model", "test"]
-lab["main"]()
+import tempfile, subprocess, json
+
+original = runpy.run_path
+with tempfile.TemporaryDirectory() as home:
+    for op, body in [
+        (
+            "save",
+            {"member": {"name": "Anton", "instructions": "challenge assumptions"}},
+        ),
+        ("note", {"name": "Anton", "note": "not for the model"}),
+    ]:
+        subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(scripts / "desk.py"),
+                "--home",
+                home,
+                "--feature",
+                "Test",
+                "--incubator",
+                op,
+            ],
+            input=json.dumps(body),
+            text=True,
+            check=True,
+        )
+    lab["build"].__globals__["runpy"].run_path = lambda path: (
+        {"serve": exercise} if Path(path).name == "space.py" else original(path)
+    )
+    sys.argv = [
+        "lab.py",
+        "canvas",
+        "--space",
+        "--title",
+        "Save draft",
+        "--model",
+        "test",
+        "--feature",
+        "Test",
+        "--home",
+        home,
+        "--teammate",
+        "Anton",
+    ]
+    lab["main"]()
 print(
     "Shared replies, presence, card references, private drafts, sync and conflict recovery passed"
 )

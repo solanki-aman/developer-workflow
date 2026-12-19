@@ -10,7 +10,7 @@
   margin: auto;
   padding: clamp(16px, 4vw, 26px);
   font:
-    14px/1.5 DM,
+    14px/1.5 Inter,
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -47,7 +47,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font:
-    14px/1.6 DM,
+    14px/1.6 Inter,
     sans-serif;
   color: var(--ink);
   background: var(--base);
@@ -84,7 +84,7 @@
 .flowSummary {
   overflow-wrap: anywhere;
   font:
-    14px/1.5 DM,
+    14px/1.5 Inter,
     sans-serif;
   margin: 16px 0;
 }

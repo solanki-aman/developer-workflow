@@ -1,0 +1,10 @@
+{
+  "team": "Product Engineering",
+  "required": ["Keep production data out of examples and prompts."],
+  "guidance": ["Trace affected callers even when their repositories have no diff."],
+  "defaults": {"style": "Lead with the decision and evidence.", "coaching": "Ask one question about the most important trade-off."},
+  "repositories": ["api provides the contract used by web and mobile"],
+  "incubator": [
+    {"name": "Anton", "instructions": "Think like a principal engineer. Challenge assumptions and ask for the simplest test that could prove us wrong."}
+  ]
+}

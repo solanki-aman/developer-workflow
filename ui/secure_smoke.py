@@ -106,6 +106,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(left.locator("#thread")).to_contain_text("Only you")
         note(left, "Keep both drafts after a rejected save.")
         article = left.locator("#thread article").last
+        article.hover()
         article.locator(".pinKind").select_option("Decision")
         article.locator("button").click()
         expect(left.locator("#artifactCount")).to_have_text("1")

@@ -23,7 +23,7 @@
           ><img src="piper.png" width="54" height="54" alt="" />Pied Piper</a
         >
         <nav>
-          <a href="#brainstorm">Brainstorm</a><a href="#review">Review</a
+          <a href="#brainstorm">Think</a><a href="#review">Verify</a
           ><a href="#ship">Ship</a
           ><a href="canvas.html?space=demo" target="_blank" rel="noopener"
             >Spaces<span class="external" aria-hidden="true"></span
@@ -43,21 +43,18 @@
             <p class="eyebrow">
               <span class="light"></span>Open source · Coding agent plugin
             </p>
-            <h1 class="pressTitle">Brainstorm.<br /><i>Review. Ship.</i></h1>
-            <p class="lead">
-              Turn a rough idea into a pull request your team can verify. Sketch
-              the options, catch risks across repos and show what you tested.
-            </p>
+            <h1 class="pressTitle">From first thought to production.<br/><i>Without losing context.</i></h1>
+            <p class="lead">Carry decisions from a sketch to a pull request. Catch the caller that could overwrite a teammate’s work, even when it lives in another repo.</p>
             <div class="buttons">
               <a class="pill" href="#install"
                 >Install Pied Piper <span>↓</span></a
               >
               <a
                 class="pill pale"
-                href="canvas.html"
+                href="canvas.html?space=demo"
                 target="_blank"
                 rel="noopener"
-                >Open canvas<span class="external" aria-hidden="true"></span
+                >Explore demo<span class="external" aria-hidden="true"></span
               ></a>
             </div>
             <p class="compat">Claude Code <b>·</b> Codex <b>·</b> Cursor</p>
@@ -111,28 +108,24 @@
         <div class="under inner">
           <span>Try the two-tab save · Scripted demo</span
           ><a href="canvas.html?space=demo"
-            >Open Space<span class="external" aria-hidden="true"></span
+            >Try the Space<span class="external" aria-hidden="true"></span
           ></a>
         </div>
       </section>
 
       <div id="features">
         <div class="inner journey" aria-label="Workflow" role="group">
-          <a href="#brainstorm"
-            ><small>01 &nbsp; Brainstorm</small>Explore a decision</a
-          >
-          <a href="#review"
-            ><small>02 &nbsp; Review</small>Find the missed caller</a
-          >
-          <a href="#ship"
-            ><small>03 &nbsp; Ship</small>See the PR and slide brief</a
-          >
+          <a href="#brainstorm"><small>01 · Think</small>Question the ticket</a>
+          <a href="#team"><small>02 · Build</small>Work together</a>
+          <a href="#understand"><small>03 · Understand</small>Recover context</a>
+          <a href="#review"><small>04 · Verify</small>Trace the risk</a>
+          <a href="#ship"><small>05 · Ship</small>Show the proof</a>
         </div>
       </div>
       <div id="story">
         <section class="chapter" id="brainstorm" aria-labelledby="planHeading">
           <div class="inner">
-            <p class="eyebrow">01 &nbsp; / &nbsp; Brainstorm</p>
+            <p class="eyebrow">01 &nbsp; / &nbsp; Think</p>
             <h2 class="pressTitle" id="planHeading">
               What if the <i>ticket is wrong?</i>
             </h2>
@@ -168,16 +161,23 @@
         </section>
         <section class="chapter" id="team" aria-labelledby="teamHeading">
           <div class="inner">
-            <p class="eyebrow">Spaces &nbsp; / &nbsp; Collaboration</p>
+            <p class="eyebrow">02 &nbsp; / &nbsp; Build</p>
             <h2 class="pressTitle" id="teamHeading">
               Work through it <i>together.</i>
             </h2>
             <div class="explorer"></div>
           </div>
         </section>
+        <section class="chapter" id="understand" aria-labelledby="understandHeading">
+          <div class="inner">
+            <p class="eyebrow">03 &nbsp; / &nbsp; Understand</p>
+            <h2 class="pressTitle" id="understandHeading">Come back to <i>the decision.</i></h2>
+            <div class="explorer"></div>
+          </div>
+        </section>
         <section class="chapter" id="review" aria-labelledby="reviewHeading">
           <div class="inner">
-            <p class="eyebrow">02 &nbsp; / &nbsp; Review</p>
+            <p class="eyebrow">04 &nbsp; / &nbsp; Verify</p>
             <h2 class="pressTitle" id="reviewHeading">
               Which caller <i>could still break?</i>
             </h2>
@@ -186,7 +186,7 @@
         </section>
         <section class="chapter" id="ship" aria-labelledby="shipHeading">
           <div class="inner">
-            <p class="eyebrow">03 &nbsp; / &nbsp; Ship</p>
+            <p class="eyebrow">05 &nbsp; / &nbsp; Ship</p>
             <h2 class="pressTitle" id="shipHeading">
               One change. <i>Three audiences.</i>
             </h2>
@@ -363,6 +363,12 @@
           </dl>
         </div></template
       >
+      <section class="deployment inner" aria-labelledby="deploymentTitle">
+        <div><p class="eyebrow">For engineering teams</p><h2 id="deploymentTitle" class="pressTitle">Shared standards.<br/><i>Private notes.</i></h2></div>
+        <div><p>Keep guidance and reusable teammate profiles in a private Git repository. Each developer reviews a snapshot before applying it locally. No central database is required.</p>
+        <p>Local records are unencrypted. Secure Spaces are separate and exclude AI. Review model access and storage with your organization before rollout.</p>
+        <a href="https://github.com/solanki-aman/developer-workflow/blob/main/plugins/pied-piper/skills/team-desk/team.md">Read the setup and data guide ↗</a></div>
+      </section>
       <section id="install" class="inner">
         <p class="eyebrow"><span class="light"></span> Installation</p>
         <h2 class="pressTitle">Bring Piper <i>into your workflow.</i></h2>

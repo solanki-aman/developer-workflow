@@ -23,6 +23,7 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 review = runpy.run_path(str(Path(__file__).with_name("review.py")))
 memory = runpy.run_path(str(Path(__file__).with_name("memory.py")))
 dots = runpy.run_path(str(Path(__file__).with_name("dots.py")))
+team = runpy.run_path(str(Path(__file__).with_name("team.py")))
 FIELDS = {
     "rejected": "text reason",
     "incident": "text ref evidence",
@@ -525,6 +526,7 @@ class ChannelClient:
 class Workspace:
     def __init__(self, journal, user, feature, repos, gateway, demo=False, profile=None):
         self.journal, self.user, self.feature = journal, user, feature
+        self.team_lock = threading.Lock()
         self.locations, self.gateway, self.demo = repos, gateway, demo
         self.profile = ASSETS / "sample.json" if demo else profile
         self.board = self.contract = None
@@ -606,6 +608,7 @@ class Workspace:
             release=release, feedback=feedback, story=story, linked=board if not self.board else None,
             **analyze(rows, self.user, self.feature, repos, peer),
         )
+        state["team"] = team["load"](self.journal.path,self.user,self.feature,self.locations)
         state["dots"] = dots["operate"](self, state, {"action":"list"})
         step, reason, view = dots["recommend"](state)
         story.update(next=step, reason=reason, destination=view)
@@ -624,6 +627,29 @@ def mark_visit(workspace,state):
 def server(workspace):
     secret = secrets.token_urlsafe(32)
 
+    class DeskServer(ThreadingHTTPServer):
+        local_space = None
+
+        def server_close(self):
+            with workspace.team_lock:
+                if self.local_space:
+                    self.local_space[0].shutdown()
+                    self.local_space[0].server_close()
+            super().server_close()
+
+        def open_space(self):
+            if workspace.demo or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}", workspace.feature):
+                raise ValueError("Open a local feature with a valid feature ID first")
+            with workspace.team_lock:
+                if not self.local_space:
+                    lab = runpy.run_path(str(Path(__file__).with_name("lab.py")))
+                    if not lab["modules"].is_dir():
+                        raise ValueError("Run python3 -I lab.py setup from the plugin scripts folder first.")
+                    args = lab["arguments"](["canvas","--space","--home",str(workspace.journal.path.parent),"--feature",workspace.feature])
+                    self.local_space = lab["build"](args,embedded=True)
+                    threading.Thread(target=self.local_space[0].serve_forever,daemon=True).start()
+                return {"url":self.local_space[1]}
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -640,7 +666,10 @@ def server(workspace):
                 "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
             )
             self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                return
 
         def allowed(self):
             host = f"127.0.0.1:{self.server.server_port}"
@@ -661,12 +690,14 @@ def server(workspace):
                 "/review.js": ("review.js", "text/javascript"),
                 "/journey.js": ("journey.js", "text/javascript"),
                 "/dots.js": ("dots.js", "text/javascript"),
+                "/team.js": ("team.js","text/javascript"),
                 "/desk.js": ("desk.js", "text/javascript"),
                 "/desk.css": ("desk.css", "text/css"),
             }
             shared = {
                 "/press.css": "text/css",
                 "/press.js": "text/javascript",
+                "/mono.woff2": "font/woff2",
                 "/sans.woff2": "font/woff2",
             }
             if self.path in shared:
@@ -688,13 +719,18 @@ def server(workspace):
             self.reply(state)
 
         def do_POST(self):
-            if not self.allowed() or self.path not in ("/record", "/say", "/pin", "/dots"):
+            if not self.allowed() or self.path not in ("/record", "/say", "/pin", "/dots", "/team", "/space"):
                 return self.reply({}, 403)
             try:
                 n = int(self.headers.get("Content-Length", "0"))
                 if not 0 < n <= 20000:
                     raise ValueError("Invalid request length")
                 data = json.loads(self.rfile.read(n))
+                if self.path == "/space":
+                    return self.reply(self.server.open_space())
+                if self.path == "/team":
+                    with workspace.team_lock:
+                        return self.reply(team["change"](workspace,data))
                 if self.path == "/dots":
                     state=workspace.state(immediate=True)
                     return self.reply(dots["operate"](workspace,state,data))
@@ -721,7 +757,7 @@ def server(workspace):
                     503,
                 )
 
-    http = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    http = DeskServer(("127.0.0.1", 0), Handler)
     return http, f"http://127.0.0.1:{http.server_port}/#{secret}"
 
 
@@ -890,13 +926,57 @@ def main():
     actions.add_argument("--verify", nargs=argparse.REMAINDER, help="NAME -- PROGRAM [ARG ...] · run a trusted local command on this tracked revision")
     actions.add_argument("--discover", type=Path, metavar="WORKSPACE", help="Preview immediate Git checkouts. Add --remember with a feature to save the set")
     actions.add_argument("--next", action="store_true", help="Show one personal priority and a compact feature handoff")
-    actions.add_argument("--dot", nargs="+", metavar="ACTION", help="Local rule · list, preview, create, edit, run, pause, resume, acknowledge or remove")
+    actions.add_argument("--watch-rule","--dot",dest="dot", nargs="+", metavar="ACTION", help="Local rule · list, preview, create, edit, run, pause, resume, acknowledge or remove")
+    actions.add_argument("--init-team", type=Path, help="Create a starter piper.json in an existing directory, without committing it")
+    actions.add_argument("--setup", type=Path, help="Preview committed piper.json in a trusted local team checkout")
+    p.add_argument("--project",type=Path,help="Preview a committed .piper.json alongside the team settings")
+    p.add_argument("--approve",help="Apply the exact reviewed setup digest")
+    actions.add_argument("--incubator",choices=["list","save","remove","note","use","export","preferences","outcome","disconnect"],help="Local profile action. Read JSON input except list and disconnect")
     argv = sys.argv[1:]
     if "--verify" in argv:
         index = argv.index("--verify") + 2
         if argv[index:index+1] == ["--"]:
             del argv[index]
     args = p.parse_args(argv)
+    if args.init_team:
+        if args.demo or args.channel or args.approve or args.project:
+            p.error("Create a local team starter separately")
+        with (args.init_team/"piper.json").open("xb") as dest:
+            dest.write((ASSETS/"team.example.json").read_bytes())
+        print("Review piper.json and submit it through your normal team PR process.")
+        return
+    if args.setup or args.incubator:
+        if args.demo or args.channel or args.remember or args.forget_scope or (not args.setup and (args.project or args.approve)):
+            p.error("Team setup and Incubator are local operations")
+        os.umask(0o077)
+        user=clean(args.user,100)
+        path=args.home/"desk.sqlite"
+        if args.setup:
+            try:
+                result=team["setup"](path,user,args.setup,args.project,args.approve)
+            except (subprocess.SubprocessError,RecursionError):
+                p.error("Check the requested checkout and committed JSON file")
+        else:
+            op=args.incubator
+            req={} if op in ("list","disconnect") else json.loads(sys.stdin.read(16000))
+            if not isinstance(req,dict): p.error("Expected a JSON object")
+            scope=memory["lookup"](path,args.feature,user,"scope") or {}
+            repos=args.repo or scope.get("repos",[])
+            data=team["load"](path,user,args.feature,repos)
+            if op=="list":
+                result=data
+            elif op in ("use","export"):
+                person=team["select"](data,req.get("name"))
+                result=person
+                if op=="use":
+                    result=dict(profile=person,feature=args.feature,privateNote=data["notes"].get(person["name"]),context=data["context"])
+            else:
+                args.home.mkdir(mode=0o700,parents=True,exist_ok=True)
+                w=Workspace(Journal(path),user,args.feature,repos,ChannelClient(None))
+                result=team["change"](w,dict(req,action=op))
+        print(json.dumps(result,indent=2,ensure_ascii=False))
+        return
+    if args.approve or args.project: p.error("Use --approve or --project with --setup")
     if args.verify is not None and (len(args.verify)<2 or args.demo or args.channel or args.feature=="LOCAL"):
         p.error("Use --feature ID --verify NAME -- PROGRAM [ARG ...] in a local checkout")
     if args.view=="resume":

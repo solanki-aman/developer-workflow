@@ -34,10 +34,10 @@ function dotsView() {
     esc(state.feature) +
     " / " +
     esc(state.user) +
-    "</span><h1>My dots</h1><p>" +
+    "</span><h1>Watches</h1><p>" +
     ready +
     " ready · Local while the desk or watcher runs. Actions stay with you.</p></div>" +
-    button("Create dot", "dotNew", "", "primary") +
+    button("Create watch", "dotNew", "", "primary") +
     "</div>" +
     '<div class="grid dotGrid">' +
     state.dots
@@ -61,7 +61,7 @@ function dotsView() {
             (d.paused ? "" : button("Check now", "dotRun", d.name)) +
             button("Edit", "dotEdit", d.name) +
             button(
-              d.paused ? "Resume dot" : "Pause",
+              d.paused ? "Resume watch" : "Pause",
               d.paused ? "dotResume" : "dotPause",
               d.name,
             ) +
@@ -84,7 +84,7 @@ function dotsView() {
         )
         .join("") +
         empty(
-          "Dots match local signals. Review a prompt before using it in your coding agent. No model runs automatically.",
+          "Watches match local signals. Review a prompt before using it in your coding agent. No model runs automatically.",
         ),
     )
   );
@@ -109,7 +109,7 @@ function dotForm(current, editing) {
   const d = current || {};
   const label = (title, body) => "<label>" + title + body + "</label>";
   modal(
-    editing ? "Edit dot" : "Create dot",
+    editing ? "Edit watch" : "Create watch",
     label(
       "Name",
       '<input name="name" required maxlength="48" placeholder="API lookout" value="' +
@@ -154,7 +154,7 @@ function dotForm(current, editing) {
       ". No shell commands or automatic sends.</p>" +
       button("Preview", "dotPreview") +
       '<div id="dotPreview" aria-live="polite"></div>',
-    "Save dot",
+    "Save watch",
   );
   const form = $("editor");
   form.oninput = () => {

@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (x) =>
   String(x ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const pages = [
+  "Settings","Incubator","Outcomes",
   "Brief",
   "Resume",
   "Dots",
@@ -258,33 +259,10 @@ function brief() {
   let feed =
     (state.peer.caption ? row(badge("Room"), esc(state.peer.caption)) : "") +
     recent.map((e) => row(badge("Update"), describe(e))).join("");
-  const hour = new Date().getHours(),
-    greeting =
-      hour < 12
-        ? "Good morning"
-        : hour < 18
-          ? "Good afternoon"
-          : "Good evening";
   return (
-    '<div class="hero"><div><span class="small">' +
-    esc(state.feature) +
-    " · " +
-    esc(active()[0].text) +
-    "</span><h1>" +
-    greeting +
-    ", " +
-    esc(state.user) +
-    ".</h1><p>" +
-    state.mine.length +
-    (state.mine.length === 1 ? " item needs you · " : " items need you · ") +
-    state.collisions.length +
-    (state.collisions.length === 1
-      ? " possible overlap · "
-      : " possible overlaps · ") +
-    state.repos.length +
-    (state.repos.length === 1 ? " connected repo" : " connected repos") +
-    "</p></div>" +
-    button("Next → " + state.next[0], state.next[1]) +
+    '<div class="hero"><div><span class="small">' + esc(state.feature) + '</span><h1>' +
+    esc(active()[0].text) + '</h1><p>'+esc(state.next[0])+'</p></div>' +
+    button("Next step →",state.next[1]) +
     "</div>" +
     '<div class="grid"><div>' +
     box(
@@ -531,7 +509,11 @@ function room() {
       claims.set(e.actor + " " + e.text, e);
   return (
     box(
-      "Human conversation",
+      "Feature space",
+      (state.demo?empty("Use an ordinary feature to open its linked canvas. This sample stays separate."):
+        empty("Open the conversation, shared canvas and preview for this feature on this device. Cards persist locally. The chat ends when you stop Team Desk.") + '<div class="actions">'+button("Open local Space","teamSpace","","primary")+button("AI teammates","Incubator")+'</div>'),
+    )+box(
+      "Team notes",
       empty(
         "Local notes stay on this machine. Shared messages go to the selected channel without invoking an agent. Channel history can be read by agents later.",
       ) +
@@ -595,10 +577,14 @@ function render() {
     : state.peer.channel
       ? "Room · " + state.peer.status
       : "Local only";
-  $("nav").innerHTML = pages
-    .map((x) => button(x, x, "", page === x ? "active" : ""))
-    .join("");
+  $("nav").innerHTML = navigation();
+  $("nav").querySelectorAll(".active,.selected").forEach(el=>{
+    el.setAttribute("aria-current","page");
+    const bar=el.parentElement;
+    if(el.offsetLeft + el.offsetWidth > bar.clientWidth) bar.scrollLeft=el.offsetLeft-bar.clientWidth/2;
+  });
   $("content").innerHTML = {
+    Settings:preferences,Incubator:incubator,Outcomes:outcomes,
     Brief: brief,
     Resume: catchUp,
     Dots: dotsView,
@@ -697,7 +683,7 @@ function palette(addOnly = false) {
     .map((k) => [titles[k], k, k === "fork" ? active()[0].id : ""]);
   if (!addOnly)
     commands = [
-      ...pages.map((k) => [k, k]),
+      ...pages.map((k) => [k==="Dots"?"Watches":k, k]),
       ...commands,
       ...state.inbox.map((e) => [
         e.feature + " · " + e.text,
@@ -824,6 +810,7 @@ document.addEventListener("click", (e) => {
   if (pages.includes(act)) {
     $("modal").close();
     go(act);
+  } else if(act.startsWith("team")) {teamAction(act,id).catch(e=>$($("modal").open?"warning":"error").textContent=e.message);
   } else if (act.startsWith("dot")) {
     dotAction(act,id).catch(e => { $($("modal").open?"warning":"error").textContent=e.message });
   } else if (fields[act]) edit(act, id);

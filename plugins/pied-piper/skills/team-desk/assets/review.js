@@ -23,7 +23,7 @@ function reviewNudge() {
   ).length;
   return (
     (state.dots.some(d=>d.status==="Ready") ?
-      row(badge("My dots","alt"),esc(state.dots.filter(d=>d.status==="Ready").map(d=>d.name).join(" · ")),button("View dots","Dots")):"")+
+      row(badge("Watches","alt"),esc(state.dots.filter(d=>d.status==="Ready").map(d=>d.name).join(" · ")),button("View watches","Dots")):"")+
     (open
       ? row(
           badge("Shadow review", "hot"),

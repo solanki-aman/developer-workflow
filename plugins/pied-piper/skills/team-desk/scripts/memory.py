@@ -329,7 +329,7 @@ def run(args, w, mark_visit):
     state = w.state(immediate=True)
     story, release, report = state["story"], state["release"], state["report"]
     if args.next:
-        packet=dict(feature=w.feature, next=story["next"], why=story["reason"], view=story["destination"],
+        packet=dict(guidance=state["team"]["context"],feature=w.feature, next=story["next"], why=story["reason"], view=story["destination"],
             snapshot=report.get("snapshot"), changed=story["changed"], repos=sorted(story["fingerprints"]),
             checkpoint=story["plan"], decisions=release["decisions"][-3:], questions=release["questions"][:3],
             stale=release["stale"], failed=release["evidence"]["Failed"][:3],

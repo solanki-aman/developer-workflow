@@ -40,6 +40,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     expect(
         page.get_by_text("Should the editor retry a rejected save?", exact=True)
     ).to_have_count(0)
+    click("Spaces")
     click("Arena")
     click("Discuss")
     field("text", "private sentinel")
@@ -51,6 +52,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     expect(page.get_by_text("Selected", exact=True)).to_be_visible()
     page.reload()
     expect(page.get_by_text("Selected", exact=True)).to_be_visible()
+    click("Home")
     click("Replay")
     expect(page.get_by_text("private sentinel")).to_have_count(0)
     expect(page.get_by_text("Preserves edits")).to_be_visible()
@@ -88,6 +90,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     page.fill("#fixtureRequest", "{}")
     click("Replay fixture")
     expect(page.locator("#fixtureResult")).to_contain_text("No fixture matches")
+    click("Home")
     click("Coach")
     click("Report a miss")
     field("text", "Missed a retry")
@@ -117,13 +120,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     page.set_viewport_size({"width": 390, "height": 844})
     for name in [
         "Brief",
-        "Arena",
-        "Diff",
-        "Memory",
+        "Spaces","Arena",
+        "Review","Diff",
+        "Home","Memory",
         "Replay",
-        "Room",
-        "Coach",
-        "Playground",
+        "Incubator","Settings","Outcomes",
+        "Home","Coach",
+        "Review","Playground",
         "Review",
     ]:
         page.locator("nav").get_by_text(name, exact=True).click()

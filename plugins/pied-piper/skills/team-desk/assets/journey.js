@@ -86,7 +86,7 @@ function overview() {
     "</div><div>" +
     box(
       "Next for you",
-      empty(s.next) + empty(s.reason) + button("Open "+s.destination, s.destination) + button("Inspect impact", "chapter", "Impact"),
+      empty(s.next) + empty(s.reason) + button("Open "+pageTitle(s.destination), s.destination) + button("Inspect impact", "chapter", "Impact"),
     ) +
     practicePanel() +
     box(
@@ -246,7 +246,7 @@ function challenge() {
     box("Alternatives", button("Record rejected alternative", "rejected")) +
     "</div><div>" +
     practicePanel() +
-    box("Next for you", empty(state.story.next)+empty(state.story.reason), button(state.story.destination, state.story.destination)) +
+    box("Next for you", empty(state.story.next)+empty(state.story.reason), button(pageTitle(state.story.destination), state.story.destination)) +
     "</div></div>"
   );
 }

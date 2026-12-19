@@ -262,7 +262,7 @@ def audit(path, count):
         sys.exit(1)
 
 
-def build(args):
+def build(args, *, embedded=False):
     if args.action == "study":
         spec, key = study(args.study)
         data = {
@@ -275,6 +275,8 @@ def build(args):
         }
     else:
         secure = getattr(args,"secure",False)
+        if getattr(args,"teammate",[]):
+            require(not secure and args.space and args.feature and (args.model or args.claude), "Invite teammates only to an ordinary feature Space with an approved model")
         if secure:
             require(args.space and args.feature and args.name and re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}",args.feature),
                     "Use --secure with --space, --feature ID and --name NAME")
@@ -298,6 +300,10 @@ def build(args):
             args.home.mkdir(mode=0o700,parents=True,exist_ok=True)
             desk = runpy.run_path(str(ROOT / "scripts/desk.py"))
             journal = desk["Journal"](args.home / "desk.sqlite")
+            if getattr(args,"teammate",[]):
+                local=desk["team"]["load"](journal.path,args.user,args.feature)
+                data["profiles"]=[desk["team"]["select"](local,n) for n in args.teammate]
+                data["handles"]=[m["name"] for m in data["profiles"]]
             prior, _ = desk["memory"]["read_board"](journal.path,args.feature)
             if prior:
                 require(not (args.from_canvas or args.handoff or args.room), "Feature already has a canvas. Reopen without a seed.")
@@ -315,7 +321,7 @@ def build(args):
         else:
             require(args.out and not (args.origin or args.claude or args.port), "Supply --out for solo mode. Hosting options require --space.")
     libs, notice = libraries(args.action)
-    public_data = {k:v for k,v in data.items() if k != "saved"}
+    public_data = {k:v for k,v in data.items() if k not in ("saved","profiles")}
     config = json.dumps(public_data, ensure_ascii=True).replace("<", "\\u003c")
     source = (LAB / (args.action + ".html")).read_text()
     for lib in libs:
@@ -333,13 +339,18 @@ def build(args):
             source = source.replace("connect-src 'self';", "connect-src 'self'; frame-src http://localhost:* http://127.0.0.1:*;")
         press = LAB / "press"
         css = (press / "press.css").read_text()
-        for family in ("sans",):
+        for family in ("sans","mono"):
             name = family + ".woff2"
             css = css.replace(name, "data:font/woff2;base64," + base64.b64encode((press / name).read_bytes()).decode("ascii"))
             notice += "\n" + (press / (family + "-OFL.txt")).read_text()
         source = source.replace("<!--press-->", "<style>" + css + "</style><script>" + (press / "press.js").read_text() + "</script>")
         icon = ROOT.parents[1] / ".claude-plugin/icon.png"
         source = source.replace("<!--piper-->", base64.b64encode(icon.read_bytes()).decode("ascii"))
+    if args.action=="study":
+        press=LAB/"press"
+        font=base64.b64encode((press/"sans.woff2").read_bytes()).decode()
+        source=source.replace("<!--study-font-->",'@font-face{font-family:Inter;font-weight:100 900;src:url(data:font/woff2;base64,'+font+')}')
+        notice+="\n"+(press/"sans-OFL.txt").read_text()
     page = (
         source.replace(
             "<!--styles-->", "<style>" + (LAB / "base.css").read_text() + "</style>"
@@ -350,6 +361,9 @@ def build(args):
     )
     if args.action == "canvas" and args.space:
         require(0 <= args.port <= 65535, "Invalid port")
+        if embedded:
+            require(not secure and not args.model and not args.claude and not args.origin and args.feature, "Local feature only")
+            return runpy.run_path(str(ROOT / "scripts/space.py"))["server"](page,data,shared=(args.home/"desk.sqlite",args.feature))
         return runpy.run_path(str(ROOT / "scripts/space.py"))["serve"](
             page, data, "claude-cli" if args.claude else args.model, args)
     with args.out.open("x", encoding="utf8") as f:
@@ -363,8 +377,7 @@ def build(args):
         webbrowser.open(args.out.resolve().as_uri())
 
 
-def main():
-    os.umask(0o077)
+def arguments(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("setup")
@@ -376,6 +389,8 @@ def main():
             p.add_argument("--room")
             p.add_argument("--home", type=Path, default=Path.home() / ".pied-piper")
         if action == "canvas":
+            p.add_argument("--teammate",action="append",default=[],help="Invite an approved Incubator profile to this ordinary model-backed Space")
+            p.add_argument("--user",default=os.getenv("USER","Developer"))
             p.add_argument("--from-canvas", type=Path, help="Start a space from saved canvas JSON")
             p.add_argument("--secure",action="store_true", help="Isolate this encrypted Space from the ordinary journal")
             p.add_argument("--name",help="Local display name for this device")
@@ -397,7 +412,12 @@ def main():
             p.add_argument("--out", type=Path, required=action != "canvas")
             p.add_argument("--open", action="store_true")
             p.add_argument("--audit", action="store_true")
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main():
+    os.umask(0o077)
+    args = arguments(None)
     if args.action == "setup":
         setup()
     elif args.action == "results":
