@@ -86,7 +86,10 @@ function overview() {
     "</div><div>" +
     box(
       "Next for you",
-      empty(s.next) + empty(s.reason) + button("Open "+pageTitle(s.destination), s.destination) + button("Inspect impact", "chapter", "Impact"),
+      empty(s.next) +
+        empty(s.reason) +
+        button("Open " + pageTitle(s.destination), s.destination) +
+        button("Inspect impact", "chapter", "Impact"),
     ) +
     practicePanel() +
     box(
@@ -163,7 +166,9 @@ function explorer() {
     (edge = r.routes.find((e) => e[1] === path[0])) && !path.includes(edge[0]);
   )
     path.unshift(edge[0]);
-  const outgoing = (r.edges || r.routes).filter((e) => e[0] === pathFocus).map((e) => e[1]);
+  const outgoing = (r.edges || r.routes)
+    .filter((e) => e[0] === pathFocus)
+    .map((e) => e[1]);
   const node = (name, i) =>
     '<button type="button" class="impactNode ' +
     (name === pathFocus ? "selected" : "") +
@@ -180,7 +185,7 @@ function explorer() {
   const checkout = state.repos.find((x) => x.repo === pathFocus.split(":")[0]);
   const content =
     '<div class="mapArea"><div class="mapTrail">' +
-    path.map(node).join('<span aria-hidden="true">↓</span>') +
+    path.map(node).join("") +
     "</div>" +
     (outgoing.length
       ? '<div class="forks">' + outgoing.map(node).join("") + "</div>"
@@ -219,7 +224,9 @@ function explorer() {
     ) +
     box(
       "Coverage gaps",
-      [...new Set([...r.gaps,...(r.evidence?.Untested || [])])].map(empty).join("") || empty("No gaps reported."),
+      [...new Set([...r.gaps, ...(r.evidence?.Untested || [])])]
+        .map(empty)
+        .join("") || empty("No gaps reported."),
     ) +
     "</div></div>"
   );
@@ -246,7 +253,11 @@ function challenge() {
     box("Alternatives", button("Record rejected alternative", "rejected")) +
     "</div><div>" +
     practicePanel() +
-    box("Next for you", empty(state.story.next)+empty(state.story.reason), button(pageTitle(state.story.destination), state.story.destination)) +
+    box(
+      "Next for you",
+      empty(state.story.next) + empty(state.story.reason),
+      button(pageTitle(state.story.destination), state.story.destination),
+    ) +
     "</div></div>"
   );
 }
@@ -310,7 +321,10 @@ function timeline() {
         events.length +
         '" value="' +
         n +
-        '" id="replayCursor"></label>',
+        '" id="replayCursor"></label>' +
+        '<div class="replayTools"><button type="button" id="previousEvent">Previous</button><button type="button" class="primary" id="playEvents"' +
+        (events.length === 1 ? " disabled" : "") +
+        '>Play</button><button type="button" id="nextEvent">Next</button><select aria-label="Playback speed" id="eventSpeed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></div>',
       button("Latest", "latestEvent"),
     ) +
     '<div class="grid"><div>' +
@@ -325,18 +339,116 @@ function timeline() {
     "</div></div>"
   );
 }
+let replayTimer,
+  replaySource,
+  replaySpeed = 1,
+  mapObserver;
+function pauseReplay() {
+  clearTimeout(replayTimer);
+  replaySource = null;
+  if ($("playEvents")) $("playEvents").textContent = "Play";
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseReplay();
+});
+function replayAt(position, focus) {
+  const events = state.story.events;
+  cursor = Math.max(1, Math.min(events.length, position));
+  if (cursor === events.length) pauseReplay();
+  render();
+  if (focus) $(focus)?.focus({ preventScroll: true });
+}
+function mountReplay() {
+  clearTimeout(replayTimer);
+  const slider = $("replayCursor");
+  if (!slider || replaySource !== JSON.stringify(state.story.events))
+    pauseReplay();
+  if (!slider) return;
+  const n = Number(slider.value);
+  $("previousEvent").disabled = n <= 1;
+  $("nextEvent").disabled = n >= Number(slider.max);
+  for (const [id, delta] of [
+    ["previousEvent", -1],
+    ["nextEvent", 1],
+  ]) {
+    $(id).onclick = () => {
+      pauseReplay();
+      replayAt(n + delta, id);
+    };
+  }
+  slider.onchange = () => {
+    pauseReplay();
+    replayAt(Number(slider.value), "replayCursor");
+  };
+  $("eventSpeed").value = String(replaySpeed);
+  $("eventSpeed").onchange = (e) => {
+    replaySpeed = Number(e.target.value);
+    mountReplay();
+  };
+  $("playEvents").onclick = () => {
+    if (replaySource) return pauseReplay();
+    replaySource = JSON.stringify(state.story.events);
+    replayAt(n === state.story.events.length ? 1 : n, "playEvents");
+  };
+  if (!replaySource) return;
+  $("playEvents").textContent = "Pause";
+  replayTimer = setTimeout(() => {
+    if (document.hidden || document.querySelector("dialog[open]"))
+      return pauseReplay();
+    const focus = document.activeElement;
+    if (focus !== document.body && !focus.closest(".replayTools"))
+      return pauseReplay();
+    replayAt(n + 1, focus.id);
+  }, 1800 / replaySpeed);
+}
+function mountMap() {
+  mapObserver?.disconnect();
+  const map = document.querySelector(".mapArea");
+  if (!map) return;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("aria-hidden", "true");
+  map.prepend(svg);
+  const route = [...map.querySelectorAll(".mapTrail button")];
+  const links = route.slice(1).map((to, i) => [route[i], to]);
+  for (const fork of map.querySelectorAll(".forks button"))
+    links.push([route.at(-1), fork]);
+  let previous = "";
+  mapObserver = new ResizeObserver(() => {
+    const root = svg.getBoundingClientRect();
+    const geometry = links.map(([from, to]) => {
+      const a = from.getBoundingClientRect(),
+        b = to.getBoundingClientRect();
+      const x = a.left - root.left + a.width / 2,
+        y = a.bottom - root.top,
+        u = b.left - root.left + b.width / 2,
+        v = b.top - root.top;
+      const mid = Math.min(y + 24, (v + y) / 2);
+      return `M${x} ${y} C${x} ${mid} ${u} ${mid} ${u} ${v}`;
+    });
+    if (previous === geometry.join()) return;
+    const animate = !previous;
+    previous = geometry.join();
+    svg.replaceChildren();
+    geometry.forEach((d, i) => {
+      const path = document.createElementNS(svg.namespaceURI, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("pathLength", "1");
+      path.setAttribute("stroke-dasharray", "1");
+      svg.append(path);
+      if (animate)
+        PiperMotion.trace(path, Math.min(i, route.length - 1, 5) * 0.1);
+    });
+  });
+  mapObserver.observe(map);
+}
 function mountJourney() {
+  mountReplay();
+  mountMap();
   if ($("pathFocus"))
     $("pathFocus").onchange = (e) => {
       pathFocus = e.target.value;
       render();
       $("pathFocus").focus();
-    };
-  if ($("replayCursor"))
-    $("replayCursor").onchange = (e) => {
-      cursor = Number(e.target.value);
-      render();
-      $("replayCursor").focus();
     };
 }
 async function journeyAction(act, id) {
@@ -345,6 +457,7 @@ async function journeyAction(act, id) {
     go("Resume");
   }
   if (act === "latestEvent") {
+    pauseReplay();
     cursor = null;
     render();
   }

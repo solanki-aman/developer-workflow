@@ -50,7 +50,7 @@ Practice uses prior feedback and recent self-assessments per user and topic. A m
 
 ## Revisit a release
 
-Select **Resume → Timeline** or run `python3 -I scripts/desk.py --feature JIRA-203 --timeline`. Rewind the visible decisions, rejected options, actions and checks without changing the checkout. Record a rejected option with its reason from Challenge. Link a production incident to a decision or check, supply a sanitized reference, then record a regression fix with evidence. Open incidents appear under Failed in Ship. Resolution is a participant report and never overrides a failing measured check.
+Select **Resume → Timeline** or run `python3 -I scripts/desk.py --feature JIRA-203 --timeline`. Play at half, normal or double speed, pause, step through events or drag the slider. A change to recorded history pauses playback. Rewind the visible decisions, rejected options, actions and checks without changing the checkout. Record a rejected option with its reason from Challenge. Link a production incident to a decision or check, supply a sanitized reference, then record a regression fix with evidence. Open incidents appear under Failed in Ship. Resolution is a participant report and never overrides a failing measured check.
 
 Use `--record` with a JSON object on stdin for the same local actions. Use the exact same-feature event IDs returned by Timeline.
 

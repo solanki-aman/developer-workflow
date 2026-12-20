@@ -24,7 +24,7 @@ with sync_playwright() as pw:
             el=>new URL(el.href||el.src).searchParams.has('v'))""")
         assert tab.locator('.network svg').get_attribute('fill')=='none'
         assert tab.locator('.network path').evaluate("el=>getComputedStyle(el).fill=='none'")
-        assert tab.locator('.scene img').evaluate("el=>el.naturalWidth > 0 && !el.getAnimations().length")
+        expect(tab.locator('#stations button')).to_have_count(5)
         if os.getenv("PP_SCREEN"):
             tab.screenshot(path=os.environ['PP_SCREEN']+f'/home-{width}.png',full_page=True)
         if os.getenv('AXE'):
@@ -39,17 +39,24 @@ with sync_playwright() as pw:
         tab.click('header [data-mode=light]')
         tab.reload()
         expect(tab.locator('html')).to_have_attribute('data-theme','light')
-        node=tab.locator('.piece.question')
-        node.scroll_into_view_if_needed()
-        box=node.bounding_box()
-        path=tab.locator('.links path').first
-        previous=path.get_attribute('d')
-        x,y=box['x']+box['width']/2,box['y']+box['height']/2
-        tab.mouse.move(x,y)
-        tab.mouse.down()
-        tab.mouse.move(x+24,y+16,steps=4)
-        tab.mouse.up()
-        assert path.get_attribute('d')!=previous and tab.url==url+'/'
+        if width==1400:
+            tab.emulate_media(reduced_motion="no-preference")
+            tab.click("#runTrace")
+            expect(tab.locator("#stepCount")).to_have_text("2 / 5")
+            tab.click("#runTrace")
+            expect(tab.locator("#runTrace")).to_have_text("Continue")
+            tab.emulate_media(reduced_motion="reduce")
+            tab.click("#restartTrace")
+        tab.click("#runTrace")
+        expect(tab.locator("#traceTitle")).to_contain_text("gone")
+        tab.select_option("#strategy","same")
+        tab.click("#nextStep")
+        expect(tab.locator("#wire")).to_contain_text("412")
+        tab.click("#backStep")
+        tab.click("#runTrace")
+        expect(tab.locator("#traceTitle")).to_contain_text("survives")
+        tab.click("#restartTrace")
+        expect(tab.locator("#stepCount")).to_have_text("1 / 5")
         for i, term in enumerate(('Stale draft','retry behavior','local draft','unchanged caller')):
             file_button=tab.locator('.network button').nth(i)
             file_button.click()
@@ -91,7 +98,7 @@ with sync_playwright() as pw:
             assert tab.evaluate('navigator.clipboard.readText()')==tab.inner_text('#code')
             assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth")
         with tab.expect_popup() as demo:
-            tab.locator('.hero .buttons a[href="canvas.html?space=demo"]').click()
+            tab.locator('.verdictPane a[href="canvas.html?space=demo"]').click()
         preview=demo.value
         expect(preview.locator('#spacePanel')).to_be_visible()
         board=preview

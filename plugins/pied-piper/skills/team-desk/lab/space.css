@@ -966,3 +966,10 @@ body.inSpace #editor #results {
  #thread p{font-size:15px;line-height:22px}
  #say {font-size:16px}
 }
+
+#thread .ai{background:none;border:0;border-radius:0}
+#thread article{box-shadow:none;border-radius:0;padding-block:12px}
+#thread .ai strong{color:var(--forest)}
+#rail,#workspace,#space{box-shadow:none}
+#rail{background:var(--base)}
+#rail button,#space button,#workspace button,#workspace article,#workspace form,#space textarea{border-radius:5px;box-shadow:none}

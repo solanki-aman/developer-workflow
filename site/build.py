@@ -10,6 +10,7 @@ out.mkdir(parents=True,exist_ok=False)
 for name in ('site.js','site.css','index.html','evilcharts-MIT.txt'):
     shutil.copy(site/name,out/name)
 
+shutil.copy(desk/'assets/flow.js',out)
 shutil.copytree(desk/'lab/press',out/'press',ignore=shutil.ignore_patterns('confetti.js','beui-MIT.txt','italic*'))
 for name in ('reviewer','debate','think-aloud','self-review'):
     shutil.copy(root/f'assets/claude-code/{name}.png',out)
@@ -33,7 +34,7 @@ canvas.write_text(html.replace('piper.png',logo_url))
 # Keep cached resources in sync with the markup on GitHub Pages.
 index=out/'index.html'
 page=index.read_text()
-for asset in ('press/press.css','press/press.js','site.css','site.js','piper.png','space.webp'):
+for asset in ('press/press.css','press/press.js','press/motion.js','flow.js','site.css','site.js','piper.png','space.webp'):
     version=hashlib.sha256((out/asset).read_bytes()).hexdigest()[:12]
     page=page.replace(f'"{asset}"',f'"{asset}?v={version}"')
 index.write_text(page)

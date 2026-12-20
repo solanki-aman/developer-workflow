@@ -17,13 +17,13 @@ The published site is a static snapshot. Publish only the contents of the verifi
 
 ## Design references
 
-The homepage opens on a small, draggable example of the two-tab save in the Space demo. The feature section shows the team discussion beside the running example. Opening the demo starts a new, scripted session. Rearranging the homepage cards never changes a shared canvas.
+The homepage opens on a five-step example of the two-tab save from the Space demo. The feature section shows the team discussion beside the running example. Opening the demo starts a new, scripted session. Change the retry strategy, follow each request and compare the results. The example shares the Space simulator and never writes to a project.
 
 The connected paths draw on [Bencho](https://bencho.dev/) and [Kobra](https://kobra.systems/) interaction patterns. The AI reply and explicit pin action take cues from [affectUI](https://www.affectui.com/) and [BoardUI](https://boardui.com/). The site uses original HTML, SVG and JavaScript for these interactions.
 
 The build versions stylesheet and script URLs by content hash so a new page cannot reuse stale versions of those files. The dependency diagram declares its stroke and fill in SVG as a fallback.
 
-The workflow tour has four sections. Each example pairs a prompt with a screenshot or an illustrative output. A link such as [contract checks](https://solanki-aman.github.io/developer-workflow/#review/contract-checks) opens the selected example. The editable [recovery canvas](../examples/conflict/recovery.json) opens through **Open** on the standalone canvas.
+The workflow tour has five sections. Each example pairs a prompt with a screenshot or an illustrative output. A link such as [contract checks](https://solanki-aman.github.io/developer-workflow/#review/contract-checks) opens the selected example. The editable [recovery canvas](../examples/conflict/recovery.json) opens through **Open** on the standalone canvas.
 
 The review map uses four fictional repositories. It deliberately marks the agent checkout as unavailable. The contract example mirrors the two fields in [the check profile](../checks/feature.json) and simulates a correction in the browser. The [retry probe](../examples/conflict/probe.py) is a separate in-memory simulation. The slide brief and storyboard illustrate the written deliverables.
 
@@ -37,3 +37,5 @@ Inter and Geist Mono are bundled under the SIL Open Font License in the [shared 
 - [Codex plugins](https://developers.openai.com/codex/plugins/)
 - [ChatGPT workspace marketplace import](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github)
 - [Cursor team marketplace import](https://forum.cursor.com/t/cursor-2-6-team-marketplaces-for-plugins/153484)
+
+The [Motion](https://github.com/motiondivision/motion) mini build is local. To reproduce it, run `npm ci --ignore-scripts && npm run build` in `tools/motion`. Keep the MIT notices alongside the bundle. The default motion only illustrates state changes. The reduced-motion path supports manual stepping and skips directly to the result on Run.

@@ -1,0 +1,11 @@
+{
+  "name": "piper-motion",
+  "private": true,
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --outfile=../../plugins/pied-piper/skills/team-desk/lab/press/motion.js"
+  },
+  "dependencies": {
+    "motion": "15.0.3",
+    "esbuild": "0.28.2"
+  }
+}

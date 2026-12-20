@@ -168,7 +168,7 @@ const tour = {
     [
       "Resume",
       "What changed while you were away?",
-      "Pick up a checkpoint, see which checkouts changed and read the decisions your teammates pinned. Rewind the timeline to see which alternatives the team rejected and why.",
+      "Pick up a checkpoint, see which checkouts changed and read the decisions your teammates pinned. Play the timeline or step through the decisions to see which alternatives the team rejected and why.",
       "Use Pied Piper to resume my last feature. Show changes since my last visit, tell me which evidence is missing, and ask one question before we continue.",
       "resume.webp",
       "Team Desk showing the latest decisions and the next check",
@@ -277,12 +277,12 @@ const tour = {
     [
       "Annotated demo",
       "Give teammates a short walkthrough.",
-      "Keep screenshots in the PR. For a new feature, draft a silent demo with captions and a pause on the result. Record the MP4 separately and keep it in the showcase repo under the feature ID.",
-      "Use Pied Piper to draft a 30-second silent demo storyboard for the two-tab save. Include timecodes, captions, the focus of each shot and what must be verified before recording.",
+      "Keep screenshots in the PR. Use approved captures to render a silent 1080p video with captions and focus highlights. Keep the MP4 in the separate showcase under the feature ID.",
+      "Use Pied Piper to draft a 30-second storyboard for the two-tab save. Mark missing captures. If approved images are available, render a silent annotated MP4 locally.",
       "demoExample",
       null,
-      "Open the demo checklist",
-      skills + "prepare-pr/assets/showcase.md#demo",
+      "See how to render a demo",
+      skills + "prepare-pr/video/",
     ],
     [
       "Executive slide",
@@ -423,11 +423,7 @@ function renderChapter(id, entries) {
     addEventListener("load", followLink, { once: true });
 }
 Object.entries(tour).forEach(([id, entries]) => renderChapter(id, entries));
-function animate(el) {
-  el.classList.remove("swap");
-  void el.offsetWidth;
-  el.classList.add("swap");
-}
+function animate(el) { PiperMotion.enter(el); }
 let timer;
 async function copy(el) {
   try {
@@ -494,57 +490,77 @@ setups.forEach(([name], i) => button("clients", name, () => setup(i)));
 setup(0);
 $("copyCode").onclick = () => copy($("code"));
 
-// Keep the example connected while a visitor rearranges it.
-const scene = document.querySelector(".scene"),
-  pieces = [...scene.querySelectorAll(".piece")];
-function connect() {
-  const centers = pieces.map((el) => [
-    ((el.offsetLeft + (el.matches(".question,.bot") ? el.offsetWidth : 0)) *
-      600) /
-      scene.clientWidth,
-    ((el.offsetTop + el.offsetHeight / 2) * 500) / scene.clientHeight,
-  ]);
-  const cables = scene.querySelectorAll(".links g");
-  [
-    [0, 1],
-    [0, 2],
-    [3, 2],
-  ].forEach(([i, j], k) => {
-    const [x, y] = centers[i],
-      [u, v] = centers[j];
-    const bend = Math.max(26, Math.abs(u - x) / 2);
-    const route = `M${x} ${y} C${x + bend} ${y}, ${u - bend} ${v}, ${u} ${v}`;
-    for (const path of cables[k].children) path.setAttribute("d", route);
-  });
+const points=[.28,.60,.39,.73,.51];
+let step=0, playback;
+const labels=["Draft","API","Client","Retry","Test"];
+function traceSteps(){
+  const [reject,retry]=PiperFlow.retryTrace($("strategy").value==="new");
+  const lost=retry.saved!==8;
+  const header=e=>"If-Match: "+e.version+" → "+e.status;
+  return [
+    ["web / editor.ts","Two tabs diverge","Leo presses Save. His draft still points to an older version of the document.","Draft v7   /   Server v8","v7"],
+    ["api / save.py","The server says no","The version check works. The response also tells the caller which version is current.",header(reject),"412"],
+    ["client / retry.ts",lost?"An untouched caller":"Same request, same guard",lost?"The client silently substitutes Maya’s version. Leo never saw her title.":"The client keeps the version that Leo actually edited. A repeated request still has to pass the original check.","If-Match: "+retry.version,"v"+retry.version],
+    ["api / save.py",lost?"A successful overwrite":"The guard holds",lost?"The server accepts the retry. Maya’s edit disappears even though every version check passed.":"The retry fails again. Maya’s edit is safe. Leo still needs a way to reconcile his draft.",header(retry),String(retry.status)],
+    ["tests / conflict.spec",lost?"Maya’s edit is gone":"Maya’s edit survives",lost?"Keep both drafts. Ask the author to compare versions before saving over a newer edit. Try the original version to compare.":"The regression check passes. A real client should offer a comparison instead of retrying in a loop.","assert saved.version == 8",lost?"Fail":"Pass"]
+  ];
 }
-new ResizeObserver(connect).observe(scene);
-pieces.forEach((el, i) => {
-  if (i < 3) el.querySelector("small").prepend(engraving([1, 5, 6][i]));
-  let drag = null,
-    moved = false;
-  el.ondragstart = (e) => e.preventDefault();
-  el.onpointerdown = (e) => {
-    if (e.button !== 0) return;
-    moved = false;
-    drag = { x: e.clientX, y: e.clientY, l: el.offsetLeft, t: el.offsetTop };
-    el.setPointerCapture(e.pointerId);
-  };
-  el.onpointermove = (e) => {
-    if (!drag || !el.hasPointerCapture(e.pointerId)) return;
-    const dx = e.clientX - drag.x,
-      dy = e.clientY - drag.y;
-    if (!moved && Math.hypot(dx, dy) < 5) return;
-    moved = true;
-    const limit = (pos, max, size) =>
-      (Math.min(Math.max(0, pos), max - size) * 100) / max + "%";
-    el.style.left = limit(drag.l + dx, scene.clientWidth, el.offsetWidth);
-    el.style.top = limit(drag.t + dy, scene.clientHeight, el.offsetHeight);
-    connect();
-  };
-  el.onlostpointercapture = () => {
-    drag = null;
-  };
-  el.onclick = (e) => {
-    if (moved && e.detail) e.preventDefault();
-  };
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+function stopTrace(){clearInterval(playback);playback=null;}
+function inspect(i,motion=true){
+  step=i;
+  const data=traceSteps(), row=data[i];
+  $("stepCount").textContent=(i+1)+" / "+data.length;
+  ["origin","traceTitle","traceCopy","wire"].forEach((k,j)=>$(k).textContent=row[j]);
+  $("runTrace").textContent=playback?"Pause":i===4?"Replay":i===0?"Run trace":"Continue";
+  $("backStep").disabled=i===0;
+  $("nextStep").disabled=i===4;
+  $("rails").dataset.result=i===4?row[4]:"";
+  const nodes=[...$("stations").children];
+  nodes.forEach((n,j)=>{
+    n.setAttribute("aria-pressed",String(j===i));
+    n.dataset.past=String(j<=i);
+    n.lastChild.textContent=j<=i?data[j][4]:"";
+  });
+  [...$("filaments").children].forEach((g,j)=>{
+    g.classList.toggle("ink",j<i);
+    if(j===i-1&&motion) for(const path of g.children)PiperMotion.trace(path);
+  });
+  if(motion)PiperMotion.enter($("findingBody"),6,0);
+}
+function jump(i){stopTrace();inspect(i)}
+function wires(){
+ const svg=$("filaments"),ns=svg.namespaceURI;
+ const pts=[...$("stations").children].map(n=>{const b=n.querySelector("i").getBoundingClientRect(),r=svg.getBoundingClientRect();return [b.x+b.width/2-r.x,b.y+b.height/2-r.y]});
+ svg.replaceChildren();
+ for(let j=1;j<pts.length;j++){
+  const [x,y]=pts[j-1],[u,v]=pts[j],g=document.createElementNS(ns,"g");
+  for(let k=-4;k<=4;k++){
+   const path=document.createElementNS(ns,"path");
+   path.setAttribute("d", "M"+x+" "+y+" C"+(x+k*7)+" "+(y+28)+" "+(u+k*7)+" "+(v-28)+" "+u+" "+v);
+   path.setAttribute("pathLength","1");
+   g.append(path);
+  }
+  g.classList.toggle("ink",j<=step);
+  svg.append(g);
+ }
+}
+points.forEach((x,i)=>{
+ const n=button("stations","",()=>jump(i));
+ n.innerHTML="<span>"+labels[i]+"</span><i style='left:"+(x*100)+"%'></i><b></b>";
 });
+new ResizeObserver(wires).observe($("rails"));
+$("runTrace").onclick=()=>{
+ if(playback)return jump(step);
+ if(step===4)step=0;
+ if(reduced.matches)return jump(4);
+ playback=setInterval(()=>{if(step>=3)stopTrace();inspect(Math.min(4,step+1))},1900);
+ if(step===3)stopTrace();inspect(step+1);
+};
+$("backStep").onclick=()=>jump(step-1);
+$("nextStep").onclick=()=>jump(step+1);
+$("restartTrace").onclick=()=>jump(0);
+$("strategy").onchange=()=>jump(0);
+reduced.addEventListener("change",()=>jump(step));
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playback)jump(step)});
+inspect(0,false);

@@ -1174,6 +1174,17 @@
         #deck {max-width:96vw;overflow-x:auto;justify-content:flex-start}
         #deck button,.inSpace #deck button{flex:none;width:auto;min-width:56px;padding-inline:5px}
       }
+      #empty {background:none}
+      #empty h2.pressTitle{font-size:clamp(21px,2.4vw,30px);letter-spacing:-.035em}
+      #empty .hero{max-width:46px;max-height:46px}
+      #empty #start{margin:16px 0 24px;background:var(--forest);color:var(--paper);border:0;border-radius:5px}
+      #empty .art:before,#empty .seed:before,#empty .seed b:after{display:none}
+      #empty .art{gap:0}
+      #empty .seed{background:none;animation:none;box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0;transform:none;color:var(--ink);padding:14px;text-align:left;min-height:0;font-weight:450}
+      #empty .seed b{color:var(--forest);font-size:12px}
+      #empty .seed:hover{background:var(--soft)}
+      #deck,.toolbar,#editor,.panel{border-radius:6px;box-shadow:none}
+      #deck button{border-radius:4px}
       <!--space-css-->
       <!--flow-css-->
     </style>
@@ -1221,8 +1232,8 @@
         <div id="stats"></div>
         <div id="empty">
           <img class="hero" data-piper alt="Pied Piper working on a laptop" />
-          <h2 class="pressTitle">What are we <i>building?</i></h2>
-          <button id="start">＋ Write a note or browse ideas</button>
+          <h2 class="pressTitle">Start with a question</h2>
+          <button id="start">New card</button>
           <div class="art">
             <button class="seed left" hidden></button
             ><button class="seed right" hidden></button>
@@ -1826,7 +1837,26 @@
         }
         tick(start);
       }
-      function draw(arrival = null) {
+      let tracing;
+      function traceEdge(arrow) {
+        if (reduceMotion.matches) return;
+        const marker = new Konva.Circle({radius:4,fill:beamColor,listening:false});
+        layer.add(marker);
+        tracing = new Konva.Animation(({time})=>{
+          const t = Math.min(time/420,1), s=1-t;
+          if(t>=1 || reduceMotion.matches) {
+            marker.destroy();
+            tracing.stop();
+            return;
+          }
+          const p=arrow.points();
+          const at=i=>s*s*s*p[i]+3*s*s*t*p[i+2]+3*s*t*t*p[i+4]+t*t*t*p[i+6];
+          marker.position({x:at(0),y:at(1)});
+        },layer);
+        tracing.start();
+      }
+      function draw(arrival = null, trace = arrival) {
+        tracing?.stop();
         finishArrival();
         document
           .querySelectorAll(".seed")
@@ -1854,27 +1884,18 @@
             new Konva.Rect({
               width: W,
               height: H,
-              cornerRadius: 14,
-              fillLinearGradientStartPoint: { x: 0, y: 0 },
-              fillLinearGradientEndPoint: { x: W, y: H },
-              fillLinearGradientColorStops: [0, tints[c.kind], 1, paperColor],
+              cornerRadius: 5,
+              fill: paperColor,
               stroke: selected === c.id ? beamColor : rimColors[c.kind],
               strokeWidth: selected === c.id ? 2 : 1,
-              shadowColor: colors[c.kind],
-              shadowOffsetY: 2,
-              shadowOpacity: 0.12,
-              shadowBlur: 13,
             }),
           );
           group.add(
             new Konva.Line({
-              points: [32, 0, 99, 0],
+              points: [1, 10, 1, H - 10],
               stroke: colors[c.kind],
               strokeWidth: 2,
               lineCap: "round",
-              shadowColor: colors[c.kind],
-              shadowBlur: 8,
-              shadowOpacity: 0.68,
               listening: false,
             }),
           );
@@ -1989,9 +2010,6 @@
             bezier: true,
             fill: colors[c.kind],
             strokeWidth: 1.65,
-            shadowColor: colors[c.kind],
-            shadowBlur: 6,
-            shadowOpacity: 0.38,
             pointerWidth: 9,
             pointerLength: 10,
             listening: false,
@@ -2023,6 +2041,7 @@
               y2,
             ]);
           };
+          if(trace===c.id)traceEdge(arrow);
           edges.push(align);
           align();
         }
@@ -2045,7 +2064,7 @@
         draft.value = current()?.text || "";
         aiDraft = !!current()?.ai;
         $("kind").value = current()?.kind || "Idea";
-        draw();
+        draw(null,selected);
         suggest();
       }
       function bounds() {

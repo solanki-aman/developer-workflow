@@ -11,7 +11,7 @@ Pied Piper connects a feature’s decisions, code and evidence across **Claude C
 
 [Set up your team](plugins/pied-piper/skills/team-desk/team.md) · [Create an AI teammate](#incubator) · [Try the interactive demo](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo)
 
-[![Drag connected cards or open a Space to explore a two-tab save](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
+[![Trace a one-line API change through a client retry and a regression test](assets/website.webp)](https://solanki-aman.github.io/developer-workflow/)
 
 | 01 · Shape the idea | 02 · Build together | 03 · Review and ship |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Pied Piper connects a feature’s decisions, code and evidence across **Claude C
 | [Test a first click against API evidence](#design-from-api-evidence) | [Practice with questions based on your Git history](#learn-from-your-commits) | [Interrogate a PR or challenge your own diff](#use-it-during-a-feature) |
 | [Give design a handoff with real constraints](#hand-a-feature-to-design) | [Find reusable code and challenge duplicate flags](#decide-what-ships-together) | [Draft the PR, demo storyboard and slide brief](#add-optional-tools) |
 
-**Try the two-tab save.** A teammate edits a title while your draft is still open. Does your next save protect their work? [Try the interactive Space](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Follow a decision into a PR](#from-a-question-to-a-pr) or [explore the workflow and copy a prompt](https://solanki-aman.github.io/developer-workflow/#story).
+**[Run the five-step trace](https://solanki-aman.github.io/developer-workflow/).** Compare the original version with the latest version. A teammate edits a title while your draft is still open. Does your next save protect their work? [Try the interactive Space](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Follow a decision into a PR](#from-a-question-to-a-pr) or [explore the workflow and copy a prompt](https://solanki-aman.github.io/developer-workflow/#story).
 
 <details>
 <summary>See the workflow from ticket to pull request</summary>
@@ -313,10 +313,16 @@ In a private feature session, Pied Piper samples your own recent commits from th
 
 The [coaching guide](plugins/pied-piper/skills/team-desk/coaching.md) explains sampling, local identity, privacy and opt-out. The [optional session hook](checks/) can bring relevant topics into your coding agent.
 
+## Review interaction design
+
+> Follow the new chart from its API event to its first visible frame. What happens when the next text block finishes first or the user prefers reduced motion?
+
+[Design motion](plugins/pied-piper/skills/design-motion/) checks the existing components, visible order, keyboard interaction, accessible announcements and latency. For a recorded feature in Team Desk, open **Home → Resume → Impact** to inspect a caller or **Timeline** to play through decisions and checks. Replay never changes the checkout.
+
 ## Add optional tools
 
 - **Development hooks** — [Map actual checkouts](checks/) in a trusted profile. Run `python3 checks/devflow.py --profile /path/to/feature.json review` for a JSON report. Replace `review` with `config claude`, `config cursor` or `config codex` to preview hook settings. Only mapped JSON identifiers are compared. No automatic service discovery or runtime guarantees.
-- **Feature media** — Embed screenshots in the PR. Keep the silent annotated MP4 and editable executive slide in a separate showcase repo under the same feature ID. The MVP drafts the [storyboard and slide brief](plugins/pied-piper/skills/prepare-pr/assets/showcase.md). Recording, slide rendering and publication are separate steps.
+- **Feature media** — Embed screenshots in the PR. Keep the silent annotated MP4 and editable executive slide in a separate showcase repo under the same feature ID. The MVP drafts the [storyboard and slide brief](plugins/pied-piper/skills/prepare-pr/assets/showcase.md). Use the [optional Motion Canvas renderer](plugins/pied-piper/skills/prepare-pr/video/) for a silent 1080p walkthrough from approved screenshots. Capture, slide rendering and publication are separate steps.
 
 - **Browser examples** — The [Team Desk walkthrough](examples/team-desk/) and [Review Lab](examples/review-lab/) show the optional dashboard. Only `--dashboard` starts the local server. The [standalone board demo](ui/index.html) stores its own data in the browser.
 

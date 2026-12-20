@@ -443,9 +443,7 @@ button.primary:hover {
   border: 1px solid var(--line);
   border-radius: 15px;
   text-align: center;
-  background:
-    radial-gradient(var(--grid) 1px, transparent 1px) 0 0/17px 17px,
-    var(--base);
+  background: var(--base);
 }
 .mapTrail {
   display: grid;
@@ -484,33 +482,6 @@ button.primary:hover {
   gap: 14px;
   padding-top: 32px;
 }
-.forks:before {
-  content: "";
-  width: 1px;
-  height: 17px;
-  position: absolute;
-  top: 0;
-  background: var(--forest);
-}
-.forks .impactNode {
-  position: relative;
-}
-.forks .impactNode:before {
-  content: "";
-  position: absolute;
-  top: -16px;
-  height: 15px;
-  width: 1px;
-  left: 50%;
-  background: var(--forest);
-}
-.forks:after {
-  content: "";
-  position: absolute;
-  top: 16px;
-  width: min(204px, 55%);
-  border-top: 1px solid var(--forest);
-}
 #replayCursor {
   width: 100%;
   accent-color: var(--forest);
@@ -520,11 +491,7 @@ button.primary:hover {
     flex-direction: column;
     align-items: center;
   }
-  .forks:after {
-    display: none;
-  }
 }
-.forks:has(> :only-child):after {display:none}
 .dotGrid { margin-block: 16px; grid-template-columns: repeat(auto-fit,minmax(min(100%,330px),1fr)); }
 .dotGrid .panel { min-width:0; }
 .dotGrid .actions { margin-top:16px; gap:6px; }
@@ -576,3 +543,37 @@ header .bar{min-height:64px}
  #nav .topNav button{font-size:12px;padding-inline:1px}
  #nav .subNav button{font-size:12px;padding:6px 3px}
 }
+
+body{background:var(--paper)}
+.wrap .panel,.wrap .hero,.wrap button,.wrap select,.wrap input,.wrap textarea,.appearance{border-radius:5px;box-shadow:none}
+.wrap .panel{border:0;border-top:1px solid var(--line);padding:16px 2px;border-radius:0;background:transparent}
+.wrap .hero{background:var(--base);border:0;padding:18px}
+.wrap .row{border-radius:0;background:none}
+.wrap .tag{border:0;background:transparent;padding:0;color:var(--forest);font-weight:500;font-size:12px}
+.wrap .grid{gap:32px}
+.wrap .bar .tag{margin-left:4px}
+#fold,.topNav svg{display:none}
+@media(min-width:1000px){
+ body{--rail:174px;--gutter:clamp(22px,3vw,52px)}
+ body.folded{--rail:66px}
+ header{position:sticky;top:0;z-index:10}
+ header .wrap{width:auto;max-width:none;padding-inline:16px var(--gutter)}
+ #fold{display:grid;place-items:center;padding:7px;border:1px solid var(--line)}
+ main.wrap{margin-left:var(--rail);width:calc(100% - var(--rail));padding:12px var(--gutter);max-width:1440px}
+ #nav .topNav{position:fixed;top:65px;left:0;bottom:0;width:var(--rail);border-right:1px solid var(--line);background:var(--base);display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:21px 12px;overflow:auto}
+ #nav .topNav button{display:flex;align-items:center;gap:11px;border:0;padding:10px 11px;border-radius:5px;justify-content:start}
+ #nav .topNav button:hover{background:var(--soft)}
+ #nav .topNav .active{background:var(--active);color:var(--forest)}
+ .topNav svg{display:block;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+ .folded .topNav span{display:none}
+ #nav .subNav{margin:0;border-bottom:1px solid var(--line);gap:18px}
+ #nav .subNav button{padding:10px 2px;border:0;border-bottom:2px solid transparent;background:none;border-radius:0}
+ #nav .subNav .selected{color:var(--forest);border-color:var(--forest)}
+}
+.mapArea{position:relative;background:var(--base);border:0;border-radius:4px}
+.mapArea>svg{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;stroke:var(--beam);stroke-width:1.5;fill:none}
+.mapTrail{gap:34px}
+.mapArea .impactNode{position:relative;box-shadow:none;background:var(--paper)}
+.mapArea .impactNode.selected{background:var(--active);border-color:var(--forest)}
+.replayTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.replayTools select{width:auto}

@@ -4,7 +4,7 @@ Use one stable folder per feature, `features/<feature-id>/`, in the separate sho
 
 ## Demo
 
-Start with the user's problem. Show one continuous task using fictional data, highlight the critical action and pause on the result. Use a short caption for each step, visible focus and enough contrast to read at laptop size. Aim for 30–60 seconds at 1920×1080 and 30 fps. Remove audio tracks, unrelated tabs and notifications. Check the actual export.
+Start with the user's problem. Show one continuous task using fictional data, highlight the critical action and pause on the result. Use a short caption for each step, visible focus and enough contrast to read at laptop size. Aim for 30–60 seconds at 1920×1080 and 30 fps. Remove audio tracks, unrelated tabs and notifications. Check the actual export. The [optional local renderer](../video/README.md) creates a silent annotated MP4 from approved captures and a JSON storyboard.
 
 ```sh
 ffprobe -v error -show_entries stream=codec_type,width,height,avg_frame_rate -show_entries format=duration demo.mp4

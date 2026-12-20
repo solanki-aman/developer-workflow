@@ -338,6 +338,8 @@ def build(args, *, embedded=False):
         if args.space and not secure:
             source = source.replace("connect-src 'self';", "connect-src 'self'; frame-src http://localhost:* http://127.0.0.1:*;")
         press = LAB / "press"
+        scripts += "<script>"+(press/"motion.js").read_text()+"</script>"
+        notice += "\n" + (press/"motion-MIT.txt").read_text()
         css = (press / "press.css").read_text()
         for family in ("sans","mono"):
             name = family + ".woff2"

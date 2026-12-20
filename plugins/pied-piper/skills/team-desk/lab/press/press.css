@@ -7,16 +7,16 @@
 :root {
   color-scheme: light;
   --ink: #102441;
-  --muted: #48617b;
+  --muted: #496073;
   --paper: #ffffff;
-  --base: #f6f9ff;
-  --soft: #edf3fb;
-  --line: #d2deeb;
+  --base: #f6f8f8;
+  --soft: #edf2f3;
+  --line: #d4dfe1;
   --forest: #006951;
   --berry: #a62951;
   --signal: #04dba6;
   --beam: #009775;
-  --active: #d9faf1;
+  --active: #ddf6ed;
   --primary: #112e4d;
   --on-primary: #f6faff;
   --violet: #6a49bb;
@@ -27,7 +27,7 @@
   --halo: #40f2be28;
   --mist: #5e95ff1f;
   --grid: #5986a33b;
-  --depth: 0 3px 8px #20466a09, 0 6px 14px #20466a08;
+  --depth: none;
   --float: 0 2px 4px #173a5b09, 0 12px 36px -10px #15467426;
 }
 :root[data-theme="dark"] {
@@ -53,16 +53,12 @@
   --halo: #14efb91c;
   --mist: #537cff33;
   --grid: #81a3d737;
-  --depth: 0 5px 18px #03153736, 0 16px 40px #06143350;
+  --depth: none;
   --float: 0 12px 40px #04112c5c, inset 0 1px 0 #d5ecff0b;
 }
 :root {
-  --dots: radial-gradient(var(--grid) 0.9px, transparent 1.12px) center/22px
-    22px;
-  --wash:
-    radial-gradient(ellipse 48% 78% at 77% 55%, var(--halo), transparent),
-    radial-gradient(ellipse 49% 94% at 100% 4%, var(--mist), transparent),
-    var(--base);
+  --dots: none;
+  --wash: var(--base);
   --green: var(--forest);
   --wine: var(--berry);
 }

@@ -15,10 +15,18 @@ const pageTitle = (k) =>
     Settings: "Preferences",
     Review: "Findings",
   })[k] || k;
+const sectionIcons = {
+  Home: "M3 10l9-7 9 7v11h-7v-7h-4v7H3Z",
+  Spaces: "M3 4h18v12H9l-6 5ZM7 9h10m-10 3h5",
+  Review: "M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14M16 16l5 5M8 11l2 2 4-4",
+  Incubator: "M9 3h6M10 3v7L4 20h16l-6-10V3M8 14h8",
+  Ship: "M12 16V3m-6 6 6-6 6 6M4 15v6h16v-6",
+  Settings: "M3 7h7m4 0h7M3 17h12m4 0h2M10 4h4v6h-4zM15 14h4v6h-4z",
+};
 function navigation() {
   const current = Object.keys(groups).find((k) => groups[k].includes(page));
   const top = Object.entries(groups)
-    .map(([k, v]) => button(k, v[0], "", k === current ? "active" : ""))
+    .map(([k, v]) => `<button type="button" title="${k}" aria-label="${k}" data-act="${v[0]}" class="${k===current?"active":""}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${sectionIcons[k]}"/></svg><span>${k}</span></button>`)
     .join("");
   const sub = groups[current];
   return (

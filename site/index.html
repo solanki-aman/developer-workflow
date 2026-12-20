@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="site.css" />
     <script src="press/press.js"></script>
 
+    <script defer src="press/motion.js"></script>
+    <script defer src="flow.js"></script>
     <script defer src="site.js"></script>
   </head>
   <body>
@@ -23,7 +25,7 @@
           ><img src="piper.png" width="54" height="54" alt="" />Pied Piper</a
         >
         <nav>
-          <a href="#brainstorm">Think</a><a href="#review">Verify</a
+          <a href="#brainstorm">Workflow</a><a href="#review">Review</a
           ><a href="#ship">Ship</a
           ><a href="canvas.html?space=demo" target="_blank" rel="noopener"
             >Spaces<span class="external" aria-hidden="true"></span
@@ -37,81 +39,54 @@
       </header>
     </div>
     <main id="top">
-      <section class="hero">
-        <div class="overview inner">
-          <div class="summary">
-            <p class="eyebrow">
-              <span class="light"></span>Open source · Coding agent plugin
-            </p>
-            <h1 class="pressTitle">From first thought to production.<br/><i>Without losing context.</i></h1>
-            <p class="lead">Carry decisions from a sketch to a pull request. Catch the caller that could overwrite a teammate’s work, even when it lives in another repo.</p>
-            <div class="buttons">
-              <a class="pill" href="#install"
-                >Install Pied Piper <span>↓</span></a
-              >
-              <a
-                class="pill pale"
-                href="canvas.html?space=demo"
-                target="_blank"
-                rel="noopener"
-                >Explore demo<span class="external" aria-hidden="true"></span
-              ></a>
+      <section class="case inner" aria-labelledby="headline">
+        <div class="folio">
+          <div><p class="running">Pied Piper &nbsp; / &nbsp; Cross-repository review</p>
+            <h1 id="headline">What could break<span>?</span></h1></div>
+          <p>Pied Piper traces changes across your repos. Try this one-line API diff and see how an unchanged client can erase a teammate’s edit.</p>
+        </div>
+        <div class="bench">
+          <div class="casebar"><span><strong>01</strong> &nbsp; Two people, one draft</span><span>Interactive example &nbsp; / &nbsp; Local only</span></div>
+          <div class="casegrid">
+            <div class="patch">
+              <p><span>api</span> / save.py</p>
+              <pre aria-label="Sample Python diff"><code><span>18    <b>if</b> version != saved.version:</span>
+<del>19 −      <b>return</b> conflict()</del>
+<ins>19 +      <b>return</b> conflict(saved.version)</ins>
+<span>20    <b>return</b> save(draft)</span></code></pre>
+              <p class="caption">Maya saved version 8. Leo still has version 7. The API now returns the latest version when it rejects his save.</p>
+              <label for="strategy">On conflict, retry with</label>
+              <select id="strategy"><option value="new">The latest version</option><option value="same">The original version</option></select>
             </div>
-            <p class="compat">Claude Code <b>·</b> Codex <b>·</b> Cursor</p>
-          </div>
-          <div
-            class="scene"
-            aria-label="Interactive example of a shared canvas"
-            role="group"
-          >
-            <svg
-              class="links"
-              viewBox="0 0 600 500"
-              preserveAspectRatio="none"
-              fill="none"
-              aria-hidden="true"
-            >
-              <g>
-                <path />
-                <path pathLength="100" class="pulse" />
-              </g>
-              <g>
-                <path />
-                <path pathLength="100" class="pulse" />
-              </g>
-              <g>
-                <path />
-                <path pathLength="100" class="pulse" />
-              </g>
-            </svg>
-            <a class="piece question" href="canvas.html?space=demo"
-              ><small>Question</small>What if we both edit the same title?</a
-            >
-            <a class="piece api" href="canvas.html?space=demo"
-              ><small>API</small
-              ><code
-                >PATCH /title<br />If-Match: 7<br /><em>412</em> if stale</code
-              ></a
-            >
-            <a class="piece decision" href="canvas.html?space=demo"
-              ><small>Decision</small>Keep the draft. Ask before replacing the
-              newer title.</a
-            >
-            <a class="piece bot" href="canvas.html?space=demo"
-              ><small
-                ><img width="30" height="30" src="piper.png" alt="" />Piper
-                <b>AI</b></small
-              >Test a save from two tabs before you ship.</a
-            >
+            <div class="railGraphic">
+              <div class="railHeading">Request trace <span id="stepCount"></span></div>
+              <div id="rails">
+                <svg id="filaments" aria-hidden="true" fill="none"></svg>
+                <div id="stations"></div>
+              </div>
+              <div class="probeControls">
+                <button id="runTrace" type="button">Run trace</button>
+                <button type="button" id="backStep" aria-label="Previous event">←</button>
+                <button type="button" id="nextStep" aria-label="Next event">→</button>
+                <button id="restartTrace" type="button">Reset</button>
+              </div>
+            </div>
+            <div class="verdictPane">
+              <div id="findingBody" aria-live="polite" aria-atomic="true">
+                <p id="origin"></p><h2 id="traceTitle"></h2><p id="traceCopy"></p>
+                <code id="wire"></code>
+              </div>
+              <a href="canvas.html?space=demo" target="_blank" rel="noopener">Try it in a Space<span class="external" aria-hidden="true"></span></a>
+            </div>
           </div>
         </div>
-        <div class="under inner">
-          <span>Try the two-tab save · Scripted demo</span
-          ><a href="canvas.html?space=demo"
-            >Try the Space<span class="external" aria-hidden="true"></span
-          ></a>
+        <div class="colophon">
+          <span>Works with Claude Code, Codex and Cursor</span>
+          <a href="#install">Install Pied Piper ↓</a>
+          <a href="canvas.html" target="_blank" rel="noopener">Open Canvas<span class="external" aria-hidden="true"></span></a>
         </div>
       </section>
+
 
       <div id="features">
         <div class="inner journey" aria-label="Workflow" role="group">
@@ -367,7 +342,7 @@
         <div><p class="eyebrow">For engineering teams</p><h2 id="deploymentTitle" class="pressTitle">Shared standards.<br/><i>Private notes.</i></h2></div>
         <div><p>Keep guidance and reusable teammate profiles in a private Git repository. Each developer reviews a snapshot before applying it locally. No central database is required.</p>
         <p>Local records are unencrypted. Secure Spaces are separate and exclude AI. Review model access and storage with your organization before rollout.</p>
-        <a href="https://github.com/solanki-aman/developer-workflow/blob/main/plugins/pied-piper/skills/team-desk/team.md">Read the setup and data guide ↗</a></div>
+        <a href="https://github.com/solanki-aman/developer-workflow/blob/main/plugins/pied-piper/skills/team-desk/team.md">Read the setup and data guide<span class="external" aria-hidden="true"></span></a></div>
       </section>
       <section id="install" class="inner">
         <p class="eyebrow"><span class="light"></span> Installation</p>

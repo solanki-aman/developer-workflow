@@ -230,29 +230,22 @@ const PiperFlow = (() => {
     root.append(bar);
     return root;
   }
-  function retryProbe() {
-    function run(retry) {
-      let saved = { version: 8, title: "Maya’s title" };
-      const attempts = [];
-      function patch(version) {
-        const rejected = version !== saved.version;
-        if (!rejected) saved = { version: version + 1, title: "My draft" };
-        attempts.push("If-Match " + version + " → " + (rejected ? 412 : 200));
-      }
-      patch(7);
-      patch(retry ? saved.version : 7);
-      return (
-        attempts.join(" · ") +
-        " · " +
-        (saved.version === 8
-          ? "Title preserved"
-          : "Teammate’s title overwritten")
-      );
+  function retryTrace(adopt) {
+    let saved=8;
+    function request(version) {
+      const status = saved === version ? 200 : 412;
+      if (status===200) saved++;
+      return {version,status,saved};
     }
-    return [
-      "Repeat the same request · " + run(false),
-      "Silently adopt the new version · " + run(true),
-    ];
+    return [request(7), request(adopt?saved:7)];
+  }
+  function retryProbe() {
+    return [false,true].map(adopt=>{
+      const events=retryTrace(adopt);
+      return [(adopt?"Silently adopt the new version":"Repeat the same request"),
+        ...events.map(e=>"If-Match "+e.version+" → "+e.status),
+        events[1].saved===8?"Title preserved":"Teammate’s title overwritten"].join(" · ");
+    });
   }
   function readCheck(kind, result, proof) {
     if (result === undefined && proof === undefined) return {};
@@ -277,6 +270,6 @@ const PiperFlow = (() => {
     summary,
     markdown,
     overview,
-    retryProbe,
+    retryProbe,retryTrace,
   };
 })();

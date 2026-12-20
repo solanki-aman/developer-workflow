@@ -795,12 +795,22 @@ function edit(kind, id) {
     }
   };
 }
+function setSidebar(folded) {
+  document.body.classList.toggle("folded",folded);
+  $("fold").setAttribute("aria-expanded",String(!folded));
+}
+try { setSidebar(localStorage.getItem("piper.folded")==="true"); } catch {}
+$("fold").onclick=()=>{
+  setSidebar(!document.body.classList.contains("folded"));
+  try {localStorage.setItem("piper.folded",String(document.body.classList.contains("folded")));} catch {}
+};
 function go(name) {
   if (page !== name) labState.roast = false;
   if (page !== name && $("filter")) $("filter").value = "";
   page = name;
   sessionStorage.setItem("tab", page);
   render();
+  PiperMotion.enter($("content"));
   window.scrollTo(0, 0);
 }
 document.addEventListener("click", (e) => {

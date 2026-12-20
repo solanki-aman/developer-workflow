@@ -99,6 +99,7 @@
   function openView(next) {
     view = next;
     toggle(!compact.matches);
+    PiperMotion.enter(next==="canvas"?stageRoot:$(next),10,0);
   }
   function toggle(open) {
     panel.hidden = !open;
@@ -422,6 +423,7 @@
       ...results.map((s) => el("p", s)),
       ask,
     );
+    PiperMotion.enter($("probeResult"));
     observe("retry", "Failed", results[1] + " (simulated unsafe client)");
   };
   function preserveDraft(user, field, current) {
@@ -645,6 +647,7 @@
       unread++;
       $("spaceToggle").textContent = "← Chat · " + unread;
     }
+    const lastId = messages.filter(r => (r.channel || "general") === channel).at(-1)?.id;
     messages = rows;
     rows = rows.filter((row) => (row.channel || "general") === channel);
     const content = [];
@@ -770,6 +773,7 @@
       content.push(item);
     }
     thread.replaceChildren(...content);
+    if (lastId && lastId !== rows.at(-1)?.id && end) PiperMotion.enter(thread.lastElementChild);
     if (end || rows.at(-1)?.name === name)
       thread.scrollTop = thread.scrollHeight;
   }

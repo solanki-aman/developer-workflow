@@ -696,6 +696,7 @@ def server(workspace):
             }
             shared = {
                 "/press.css": "text/css",
+                "/motion.js":"text/javascript",
                 "/press.js": "text/javascript",
                 "/mono.woff2": "font/woff2",
                 "/sans.woff2": "font/woff2",
