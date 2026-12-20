@@ -1,17 +1,17 @@
 @font-face {
-  font-family: Inter;
-  src: url("sans.woff2") format("woff2");
+  font-family: Geist;
+  src: url("sans.woff2?v=67bf41ef6cef") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 :root {
   color-scheme: light;
-  --ink: #102441;
+  --ink: #162432;
   --muted: #496073;
   --paper: #ffffff;
-  --base: #f6f8f8;
-  --soft: #edf2f3;
-  --line: #d4dfe1;
+  --base: #fafaf9;
+  --soft: #f2f3f1;
+  --line: #dce1df;
   --forest: #006951;
   --berry: #a62951;
   --signal: #04dba6;
@@ -33,17 +33,17 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ink: #eef5ff;
-  --muted: #abc1dc;
-  --paper: #142644;
-  --base: #0b1730;
-  --soft: #10203d;
-  --line: #30496c;
-  --forest: #62f4cf;
+  --muted: #aab8cb;
+  --paper: #141f30;
+  --base: #0d1524;
+  --soft: #101b2a;
+  --line: #2b394b;
+  --forest: #56dfb8;
   --berry: #ff96b5;
-  --signal: #55f4cd;
-  --beam: #34e6bb;
-  --active: #133947;
-  --primary: #6ff6d1;
+  --signal: #38d9a9;
+  --beam: #38d9a9;
+  --active: #123933;
+  --primary: #57e1bd;
   --on-primary: #0b2339;
   --violet: #b8a4ff;
   --blue: #71ceff;
@@ -65,7 +65,7 @@
 body {
   margin: 0;
   font:
-    16px/1.5 Inter,
+    16px/1.5 Geist,
     Arial,
     sans-serif;
   color: var(--ink);
@@ -76,11 +76,11 @@ select,
 textarea,
 input,
 summary {
-  font-family: Inter, Arial, sans-serif;
+  font-family: Geist, Arial, sans-serif;
 }
 .logo {
   font:
-    700 21px Inter,
+    700 21px Geist,
     Arial,
     sans-serif;
   letter-spacing: -0.9px;
@@ -166,4 +166,12 @@ body :is(pre, code, kbd, samp) {
   font-family: "Geist Mono", ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
-body :is(button, input, textarea, select) {font-family:Inter,system-ui,sans-serif}
+body :is(button, input, textarea, select) {font-family:Geist,system-ui,sans-serif}
+
+body{font-variant-numeric:tabular-nums}
+body :focus-visible{outline:2px solid var(--forest);outline-offset:3px}
+body .appearance,body .appearance button[data-mode]{border-radius:5px}
+body .appearance button[data-mode][aria-pressed=true]{box-shadow:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

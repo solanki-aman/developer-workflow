@@ -55,8 +55,8 @@ const tour = {
   brainstorm: [
     [
       "Canvas",
-      "Sketch two ways to save a draft.",
-      "The ticket asks for an automatic retry. Branch a question into two alternatives. Keep a local copy, or ask the user to resolve the conflict. AI suggestions stay labeled as you edit and export.",
+      "Choose how Leo gets his work back.",
+      "The API rejected an outdated draft. Retrying could erase a newer title. Choose a branch to see it travel through the timeline and the sample pull request.",
       "Use Pied Piper to open a canvas. Branch from “What if someone else saved first?” Compare an inline warning with saving a separate copy. Ask me to choose and record why.",
       "recovery.webp",
       "Two-tab saves with branches for an inline warning and a separate copy",
@@ -112,7 +112,7 @@ const tour = {
       "Start a Pied Piper Space for the save conflict. Help me invite a teammate and put the API question on our shared canvas. Explain who can see each channel.",
       "space.webp",
       "Scripted Space with the team discussing a rejected save beside the running example",
-      "Try the scripted Space",
+      "Open the interactive sample",
       "canvas.html?space=demo",
     ],
     [
@@ -177,7 +177,7 @@ const tour = {
     ],
   ],
   understand: [
-    ["Resume","What changed since yesterday?","Piper brings back the last checkpoint, unresolved questions and test evidence on the same machine. Switch coding tools without starting the explanation over.","Resume this feature with Pied Piper. Show the last decision, changed repositories and the next check.", "resume.webp","A feature checkpoint and the next check","Explore feature history",desk+"journey.md"],
+    ["Resume","What changed since yesterday?","Step through the ticket, the failed retry and your decision. The last event shows the test a reviewer should ask for.","Resume this feature with Pied Piper. Show the last decision, changed repositories and the next check.", "resume.webp","A feature checkpoint and the next check","Explore feature history",desk+"journey.md"],
     ["Watches","Choose what deserves a second look.","Watch a path, a failing check or a missing review. Local rules prepare a question while the watcher runs. You decide when to investigate.","Preview a watch for API changes and help me identify the first unchanged caller.", "dots.webp","Personal watches with local evidence","Set up a watch",desk+"dots.md"],
     ["Outcomes","Measure what mattered.","Record review minutes saved against a baseline, defects caught, context recoveries and onboarding time. These private, self-reported observations stay separate from test results.","Help me log an outcome for this feature. Ask for the baseline and evidence first.", "outcomes.webp","Sample outcome records with supporting evidence","Read the measurement guide",desk+"team.md"],
   ],
@@ -355,6 +355,61 @@ function illustrate(figure, img, alt) {
   }
 }
 
+// All examples use fixed, fictional content. The choice lives only in this tab.
+let decision=0;
+const options=[
+  {name:"Compare versions",copy:"Keep Leo’s draft open beside Maya’s saved title. Let Leo decide what to submit.",test:"A rejected save must show both titles before the next write."},
+  {name:"Keep a separate copy",copy:"Preserve Leo’s draft in a private copy and show Maya’s title in the editor.",test:"Leo must be able to reopen his copy without changing Maya’s title."},
+];
+function drawStory(){
+ const choice=options[decision];
+ document.querySelectorAll("[data-choice]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.choice===decision)));
+ document.querySelectorAll("[data-plan]").forEach(el=>el.textContent=choice[el.dataset.plan]);
+}
+function story(figure,id){
+ if(id==="brainstorm"){
+  figure.innerHTML=`<div class="forkDemo">
+   <div class="ticket"><small>JIRA-203 &nbsp; / &nbsp; Original request</small><strong>Retry automatically if a save fails.</strong></div>
+   <svg aria-hidden="true" viewBox="0 0 400 52" preserveAspectRatio="none"><path d="M200 0V10Q200 26 182 26H114Q96 26 96 42V52M200 0V10Q200 26 218 26H286Q304 26 304 42V52"/></svg>
+   <div class="alternatives"><button data-choice="0"><small>01 &nbsp; / &nbsp; In place</small>Compare versions</button><button data-choice="1"><small>02 &nbsp; / &nbsp; New draft</small>Keep a separate copy</button></div>
+   <p aria-live="polite" data-plan="copy"></p>
+  </div>`;
+  for(const b of figure.querySelectorAll("[data-choice]"))b.onclick=()=>{
+   decision=+b.dataset.choice;
+   drawStory();
+   PiperMotion.enter(figure.querySelector("[data-plan]"));
+  };
+ }else if(id==="understand"){
+  figure.innerHTML=`<div class="scrub"><div class="scrubMarks"><span>Ticket</span><span>Trace</span><span>Decision</span><span>Check</span></div>
+    <input type="range" min="0" max="3" value="2" step="1" aria-label="Replay sample feature"/>
+    <div class="scrubTools"><button aria-label="Earlier step">←</button><button aria-label="Later step">→</button><small>Sample history</small></div>
+    <div class="moment" aria-live="polite"><strong></strong><p></p></div></div>`;
+  const slider=figure.querySelector("input"),[prev,next]=figure.querySelectorAll("button");
+  const update=()=>{
+   const n=Number(slider.value),moment=figure.querySelector(".moment");
+   prev.disabled=n===0;next.disabled=n===3;
+   const [name,body]=[
+    ["Make saves reliable","The ticket suggests retrying any failed save."],
+    ["The retry overwrites Maya’s title","Leo retries with version 8, even though he only saw version 7."],
+    ["name","copy"],["Regression test","test"]
+   ][n];
+   for(const [el,key] of [[moment.firstChild,name],[moment.lastChild,body]]){
+    if(Object.hasOwn(options[0],key))el.dataset.plan=key;
+    else{delete el.dataset.plan;el.textContent=key}
+   }
+   slider.setAttribute("aria-valuetext",["Ticket","Trace","Decision","Check"][n]);
+   drawStory();
+   PiperMotion.enter(moment);
+  };
+  slider.oninput=update;
+  prev.onclick=()=>{slider.stepDown();update()};
+  next.onclick=()=>{slider.stepUp();update()};
+  update();
+ }else return false;
+ drawStory();
+ return true;
+}
+
 function renderChapter(id, entries) {
   const mount = $(id).querySelector(".explorer");
   const choices = document.createElement("div");
@@ -367,6 +422,13 @@ function renderChapter(id, entries) {
   panel.innerHTML =
     '<div class="explain"><div aria-live="polite"><h3></h3><p></p></div><div class="ask"><span class="key">Try in your coding agent</span><blockquote></blockquote><button type="button">Copy prompt</button></div></div><div class="evidence"><div class="visual"></div><a class="source" target="_blank" rel="noopener"></a></div>';
   mount.append(choices, panel);
+  const ask=panel.querySelector(".ask");
+  const expand=document.createElement("details");
+  const summary=document.createElement("summary");
+  summary.textContent="View prompt";
+  ask.querySelector(".key").remove();
+  expand.append(summary,ask.querySelector("blockquote"));
+  ask.prepend(expand);
   const quote = panel.querySelector("blockquote");
   panel.querySelector("button").onclick = () => copy(quote);
   const source = panel.querySelector(".source");
@@ -382,6 +444,7 @@ function renderChapter(id, entries) {
   );
   function choose(i) {
     const [label, title, desc, prompt, img, alt, caption, url] = entries[i];
+    panel.dataset.item=i;
     Array.from(choices.children).forEach((b, k) =>
       b.setAttribute("aria-pressed", k === i),
     );
@@ -397,7 +460,8 @@ function renderChapter(id, entries) {
     else download.remove();
     source.href = url;
     figure.replaceChildren();
-    illustrate(figure, img, alt);
+    if(i!==0||!story(figure,id))illustrate(figure,img,alt);
+    drawStory();
     animate(panel);
   }
   entries.forEach(([label], i) => {
@@ -430,6 +494,7 @@ async function copy(el) {
     await navigator.clipboard.writeText(el.textContent);
     $("status").textContent = "Copied ✓";
   } catch {
+    if (el.closest("details")) el.closest("details").open = true;
     const r = document.createRange();
     r.selectNodeContents(el);
     getSelection().removeAllRanges();
@@ -535,7 +600,7 @@ function wires(){
  svg.replaceChildren();
  for(let j=1;j<pts.length;j++){
   const [x,y]=pts[j-1],[u,v]=pts[j],g=document.createElementNS(ns,"g");
-  for(let k=-4;k<=4;k++){
+  for(let k=-5;k<=5;k++){
    const path=document.createElementNS(ns,"path");
    path.setAttribute("d", "M"+x+" "+y+" C"+(x+k*7)+" "+(y+28)+" "+(u+k*7)+" "+(v-28)+" "+u+" "+v);
    path.setAttribute("pathLength","1");

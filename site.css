@@ -93,7 +93,7 @@ footer a:hover {
   padding: 13px 20px;
   gap: 14px;
   font:
-    600 15px/1.3 Inter,
+    600 15px/1.3 Geist,
     sans-serif;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -851,7 +851,7 @@ summary:focus-visible {
 }
 .ask blockquote {
   font:
-    400 15px/1.55 Inter,
+    400 15px/1.55 Geist,
     sans-serif;
   color: var(--ink);
   padding: 0;
@@ -1166,7 +1166,7 @@ header .pill:hover,.pill:hover {box-shadow:none;transform:none}
 #rails[data-result=Fail] button:last-child,#rails[data-result=Fail] button:last-child b{color:var(--berry)}
 #rails[data-result=Fail] button:last-child i{background:var(--berry);outline-color:var(--berry);border-color:var(--berry)}
 .probeControls{gap:5px;justify-content:flex-start}
-.probeControls button{font:500 14px Inter,sans-serif;min-height:38px;min-width:36px;border:1px solid var(--line);background:var(--paper);border-radius:5px}
+.probeControls button{font:500 14px Geist,sans-serif;min-height:38px;min-width:36px;border:1px solid var(--line);background:var(--paper);border-radius:5px}
 .probeControls button:disabled {opacity:.45;cursor:default}
 .probeControls button:hover:enabled{border-color:var(--forest)}
 #runTrace {color:var(--paper);background:var(--forest);min-width:96px}
@@ -1174,7 +1174,7 @@ header .pill:hover,.pill:hover {box-shadow:none;transform:none}
 .verdictPane h2{font-size:clamp(24px,2.25vw,34px);line-height:1.13;letter-spacing:-.04em;margin:30px 0 14px;font-weight:600}
 #traceCopy{font-size:15px;color:var(--muted);line-height:1.58}
 #wire {display:block;font-size:14px;margin:24px 0;color:var(--forest)}
-.verdictPane a,.colophon a{font:500 14px Inter,sans-serif;text-decoration:none}
+.verdictPane a,.colophon a{font:500 14px Geist,sans-serif;text-decoration:none}
 .verdictPane a {margin:auto 0 10px}
 .colophon {padding:16px 0;gap:24px;flex-wrap:wrap}
 .colophon span{margin-right:auto}
@@ -1209,4 +1209,93 @@ header .pill:hover,.pill:hover {box-shadow:none;transform:none}
  .colophon{gap:12px 22px}
  .colophon span{font-size:12px;width:100%}
  .chapter{padding-block:36px}
+}
+
+/* One case file, from the failing trace to the proposed test. */
+#headline{letter-spacing:-.061em}
+.case .railGraphic{background:#102238;color:#e4eff6;border:none}
+.railGraphic .railHeading,#stations button[aria-pressed=true],#stations button:hover{color:#69e4bf}
+#stations button{color:#c2d2df}
+#stations button:hover,#stations button[aria-pressed=true]{background:transparent}
+#stations i{border-color:#90a9be;background:#102238}
+#stations [data-past=true] i{background:#58ebbe;border-color:#102238}
+#stations [aria-pressed=true] i{outline-color:#58ebbe}
+#filaments path{stroke:#395369;stroke-width:.9px}
+#filaments .ink path{stroke:#38d9a9}
+#rails[data-result=Fail] button:last-child,#rails[data-result=Fail] button:last-child b{color:#ffb8bc}
+#rails[data-result=Fail] button:last-child i{background:#ffb8bc;outline-color:#ffb8bc}
+.probeControls button{border-color:#455b70;background:transparent;color:#e7f0f9}
+.probeControls button:hover:enabled{border-color:#58ebbe}
+#runTrace{background:#60e6be;color:#0b2a28}
+#restartTrace{color:#c2d2df}
+.verdictPane a{display:inline-flex;align-items:center;width:fit-content;padding:10px 16px;background:var(--ink);color:var(--paper);border-radius:5px}
+#story .eyebrow,.case .running,.scrub small,.forkDemo small,.journey small{font:500 12px/1.5 "Geist Mono",monospace;letter-spacing:.015em;text-transform:none}
+#story .chapter{padding-block:clamp(40px,6vw,88px)}
+.chapter h2.pressTitle{font-size:clamp(32px,3.7vw,56px);line-height:1.09;letter-spacing:-.045em;font-weight:550}
+.chapter .ask{border:0;display:flex;gap:12px;padding:0;flex-wrap:wrap;align-items:baseline}
+.chapter .ask summary,.chapter .ask button{font:500 14px Geist,sans-serif;color:var(--forest);cursor:pointer}
+.chapter .ask details{margin:0;background:none;border:0;padding:0}
+.chapter .ask summary{padding:0}
+.chapter .ask blockquote{padding:12px;border-left:2px solid var(--forest);margin-top:10px}
+.chapter .ask button{border:0;background:none;text-decoration:underline;text-underline-offset:4px;padding:4px 0}
+.chapter .source,.chapter .download{font-size:14px;font-weight:500}
+#brainstorm .forkDemo{padding:clamp(14px,2vw,30px);background:var(--base)}
+.ticket{margin:auto;max-width:350px}
+.ticket,.alternatives button{border:1px solid var(--line);text-align:left;border-radius:5px;padding:16px;background:var(--paper);font-size:16px;font-weight:550;line-height:1.3}
+.forkDemo small{display:block;color:var(--muted);margin-bottom:10px}
+.forkDemo svg{display:block;width:100%;height:50px;stroke:var(--forest);stroke-width:1.4;fill:none}
+.alternatives{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+#brainstorm .alternatives button[aria-pressed=true]{border-color:var(--forest);background:var(--active);color:var(--forest)}
+#brainstorm .alternatives button:hover{border-color:var(--forest);color:var(--ink);background:var(--soft)}
+.forkDemo p{font-size:15px;line-height:1.6;margin:20px 0 0;min-height:3.2em}
+#team .example{grid-template-columns:minmax(0,1fr)}
+#team .explain{display:flex;align-items:center;gap:6%;margin-bottom:14px}
+#team .explain>div:first-child{max-width:70ch}
+#team .ask{margin-top:12px}
+#team .visual img{border:none}
+#understand{background:var(--base)}
+#understand .visual{background:none}
+.scrub{padding-block:20px}
+.scrubMarks,.scrubTools{display:flex;align-items:center;gap:8px}
+.scrubMarks{justify-content:space-between;font-size:14px;color:var(--muted)}
+.scrub input{display:block;width:100%;padding:0;margin:8px 0;accent-color:var(--forest);cursor:pointer}
+.scrubTools button{width:36px;height:32px;border-radius:4px;font-size:18px;border:1px solid var(--line)}
+.scrubTools button:disabled{opacity:.45}
+.scrubTools small{margin-left:auto;color:var(--muted)}
+.moment{margin-top:25px;min-height:120px}
+.moment strong{font-size:22px;font-weight:550;letter-spacing:-.03em}
+.moment p{margin-top:10px;max-width:50ch;color:var(--muted)}
+#ship .proof{border-radius:4px;box-shadow:none;border-top:3px solid var(--forest)}
+#ship .visual{background:none}
+#ship .choices button{padding:12px}
+@media(min-width:1020px){
+ #team .explorer{display:grid;grid-template-columns:18% minmax(0,1fr);gap:4%}
+ #team .example{display:block}
+ #team .choices{flex-direction:column;align-items:stretch;border:0}
+ #team .choices button{text-align:left;border-bottom:0;border-left:2px solid var(--line);border-radius:0}
+ #team .choices button[aria-pressed=true]{border-color:var(--forest);background:var(--base)}
+ #team .ask{flex-flow:column;flex-shrink:0;min-width:120px;max-width:40%}
+ #team .explain h3{font-size:23px}
+ #review .example{grid-template-columns:minmax(0,55fr) minmax(0,38fr);gap:7%}
+ #review .explain{grid-column:2;grid-row:1}
+ #review .evidence{grid-column:1;grid-row:1}
+ #ship .inner{display:grid;grid-template-columns:33% 63%;gap:0 4%;align-content:start}
+ #ship .explorer{display:contents}
+ #ship .eyebrow,#ship .pressTitle,#ship .choices{grid-column:1}
+ #ship .choices{display:grid;grid-template-columns:1fr;align-self:start;border:none;gap:0}
+ #ship .choices button{text-align:left;border-bottom:1px solid var(--line);padding-left:0}
+ #ship .choices button[aria-pressed=true]:after{content:"→";float:right}
+ #ship .example{display:flex;flex-direction:column;gap:20px;align-items:stretch;grid-column:2;grid-row:1/5}
+ #ship .evidence{order:-1}
+ #ship .explain h3{font-size:20px}
+ #ship .explain p{font-size:15px;margin-top:6px}
+}
+@media(max-width:1019px){#team .explain{display:block}#team .example{display:block}}
+@media(max-width:560px){
+ .alternatives button{font-size:14px;padding:9px}
+ .forkDemo small{font-size:11px}
+ .scrubMarks{font-size:12px}
+ #story .chapter .choices button{padding:9px 7px;font-size:13px}
+ #story .chapter .choices{gap:3px}
+ .running{font-size:11px!important}
 }

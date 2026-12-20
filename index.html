@@ -10,13 +10,13 @@
     <meta name="theme-color" content="#f6f9ff" />
     <title>Pied Piper — Brainstorm, review and ship in your coding agent</title>
     <link rel="icon" href="piper.png?v=116524d854d4" />
-    <link rel="stylesheet" href="press/press.css?v=8f5486695a8e" />
-    <link rel="stylesheet" href="site.css?v=78383ff39362" />
+    <link rel="stylesheet" href="press/press.css?v=6a7cecf732b9" />
+    <link rel="stylesheet" href="site.css?v=ac156a547fa8" />
     <script src="press/press.js?v=31ff27317dd1"></script>
 
     <script defer src="press/motion.js?v=bc946edc0d95"></script>
     <script defer src="flow.js?v=a220807e5400"></script>
-    <script defer src="site.js?v=a91701165cff"></script>
+    <script defer src="site.js?v=2ea0315195bd"></script>
   </head>
   <body>
     <div class="mast">
@@ -41,9 +41,9 @@
     <main id="top">
       <section class="case inner" aria-labelledby="headline">
         <div class="folio">
-          <div><p class="running">Pied Piper &nbsp; / &nbsp; Cross-repository review</p>
+          <div><p class="running">Cross-repository review &nbsp; / &nbsp; JIRA-203</p>
             <h1 id="headline">What could break<span>?</span></h1></div>
-          <p>Pied Piper traces changes across your repos. Try this one-line API diff and see how an unchanged client can erase a teammate’s edit.</p>
+          <p>Pied Piper connects feature decisions, code and tests across repos. Run this one-line API change to see how an unchanged client can erase a teammate’s edit.</p>
         </div>
         <div class="bench">
           <div class="casebar"><span><strong>01</strong> &nbsp; Two people, one draft</span><span>Interactive example &nbsp; / &nbsp; Local only</span></div>
@@ -76,7 +76,7 @@
                 <p id="origin"></p><h2 id="traceTitle"></h2><p id="traceCopy"></p>
                 <code id="wire"></code>
               </div>
-              <a href="canvas.html?space=demo" target="_blank" rel="noopener">Try it in a Space<span class="external" aria-hidden="true"></span></a>
+              <a href="canvas.html?space=demo" target="_blank" rel="noopener">Try Pied Piper<span class="external" aria-hidden="true"></span></a>
             </div>
           </div>
         </div>
@@ -102,7 +102,7 @@
           <div class="inner">
             <p class="eyebrow">01 &nbsp; / &nbsp; Think</p>
             <h2 class="pressTitle" id="planHeading">
-              What if the <i>ticket is wrong?</i>
+              Would you retry <i>this save?</i>
             </h2>
             <div class="explorer"></div>
             <div class="samples">
@@ -138,7 +138,7 @@
           <div class="inner">
             <p class="eyebrow">02 &nbsp; / &nbsp; Build</p>
             <h2 class="pressTitle" id="teamHeading">
-              Work through it <i>together.</i>
+              Put two editors <i>in the same draft.</i>
             </h2>
             <div class="explorer"></div>
           </div>
@@ -146,7 +146,7 @@
         <section class="chapter" id="understand" aria-labelledby="understandHeading">
           <div class="inner">
             <p class="eyebrow">03 &nbsp; / &nbsp; Understand</p>
-            <h2 class="pressTitle" id="understandHeading">Come back to <i>the decision.</i></h2>
+            <h2 class="pressTitle" id="understandHeading">Why did we <i>choose that?</i></h2>
             <div class="explorer"></div>
           </div>
         </section>
@@ -154,7 +154,7 @@
           <div class="inner">
             <p class="eyebrow">04 &nbsp; / &nbsp; Verify</p>
             <h2 class="pressTitle" id="reviewHeading">
-              Which caller <i>could still break?</i>
+              Follow the change <i>into the client.</i>
             </h2>
             <div class="explorer"></div>
           </div>
@@ -163,7 +163,7 @@
           <div class="inner">
             <p class="eyebrow">05 &nbsp; / &nbsp; Ship</p>
             <h2 class="pressTitle" id="shipHeading">
-              One change. <i>Three audiences.</i>
+              Give reviewers <i>the evidence.</i>
             </h2>
             <div class="explorer"></div>
           </div>
@@ -253,8 +253,7 @@
           <span class="key">Draft PR &nbsp; / &nbsp; JIRA-203</span>
           <h4>Keep a teammate’s saved title when edits collide</h4>
           <p>
-            Maya saved version 8 while my tab still had version 7. The editor
-            now keeps my draft when the server rejects it.
+            <strong data-plan="name"></strong>. <span data-plan="copy"></span>
           </p>
           <div class="exchange">
             <code>PATCH &nbsp; If-Match: "7"</code
@@ -265,8 +264,7 @@
             version 8 before I confirm?
           </p>
           <p class="fine">
-            Four simulation tests pass. Real client retries and concurrent
-            writes remain unverified.
+            <strong>Proposed check</strong> &nbsp; <span data-plan="test"></span> Real clients still need testing.
           </p>
         </div></template
       >
