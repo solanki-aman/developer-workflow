@@ -391,11 +391,9 @@ function arena() {
     })
     .join("");
   return (
-    box(
-      "Implementation Arena",
-      empty(warning) + (result ? row(badge("Selected"), describe(result)) : ""),
-      button("＋ Fork discussion", "fork", rows[0].id, "primary"),
-    ) +
+    sectionHead("Compare approaches", warning,
+      button("Fork discussion", "fork", rows[0].id, "primary")) +
+    (result ? row(badge("Selected"), describe(result)) : "") +
     '<div class="grid">' +
     (cards ||
       empty("Fork the current discussion into two alternatives to start.")) +
@@ -404,13 +402,10 @@ function arena() {
 }
 function diff() {
   return (
-    box(
-      "Live diff",
-      empty(
-        "Tracked changes against the merge base, refreshed while open. Untracked files are excluded. Patches stay local.",
-      ),
-      button("Claim a file", "claim"),
-    ) +
+    sectionHead("Changes across repositories",
+      "Tracked files since the merge base. Patches stay local. Untracked files are excluded.",
+      '<div class="actions">' + button("Claim a file", "claim") +
+      button("Start self-review", "Review", "", "primary") + "</div>") +
     state.repos
       .map((r) =>
         box(
@@ -488,18 +483,13 @@ function history(replay) {
       ),
     )
     .join("");
-  return box(
-    replay ? "Decision replay · " + state.feature : "Engineering memory",
-    empty(
-      replay
-        ? "Recorded decisions, alternatives and evidence in order. Room conversations and branch notes stay out."
-        : "Search all locally recorded features, repositories, trade-offs and outcomes.",
-    ) +
+  return sectionHead(replay ? "Decision history" : "Engineering memory",
+    replay ? "Decisions, alternatives and evidence for " + state.feature + ". Conversations and branch notes stay private."
+      : "Search local features, repositories, trade-offs and outcomes.",
+    button("Record decision", "decision")) +
       '<input id="filter" placeholder="Search decisions, owners or ticket IDs" aria-label="Search history"><div id="history">' +
       (list || empty("No records yet.")) +
-      "</div>",
-    button("Record decision", "decision"),
-  );
+      "</div>";
 }
 function room() {
   const messages = state.peer.messages || [];
@@ -508,11 +498,13 @@ function room() {
     if (["claim", "release"].includes(e.kind))
       claims.set(e.actor + " " + e.text, e);
   return (
+    sectionHead("Feature space",
+      state.demo ? "Sample data. Open a local feature to work on a linked canvas."
+        : "Cards stay on this device. The chat ends when you stop Team Desk.",
+      state.demo ? button("Compare approaches", "Arena") :
+        '<div class="actions">' + button("Open local Space", "teamSpace", "", "primary") +
+        button("AI teammates", "Incubator") + "</div>") +
     box(
-      "Feature space",
-      (state.demo?empty("Use an ordinary feature to open its linked canvas. This sample stays separate."):
-        empty("Open the conversation, shared canvas and preview for this feature on this device. Cards persist locally. The chat ends when you stop Team Desk.") + '<div class="actions">'+button("Open local Space","teamSpace","","primary")+button("AI teammates","Incubator")+'</div>'),
-    )+box(
       "Team notes",
       empty(
         "Local notes stay on this machine. Shared messages go to the selected channel without invoking an agent. Channel history can be read by agents later.",
@@ -578,7 +570,9 @@ function render() {
       ? "Room · " + state.peer.status
       : "Local only";
   $("nav").innerHTML = navigation();
-  document.body.dataset.page=page;
+  document.body.dataset.page = page;
+  document.title = pageTitle(page) + " · " + state.feature + " · Pied Piper";
+  $("nav").querySelector(".stageActive")?.setAttribute("aria-current", "step");
   $("nav").querySelectorAll(".active,.selected").forEach(el=>{
     el.setAttribute("aria-current","page");
     const bar=el.parentElement;
@@ -647,8 +641,17 @@ async function refresh() {
       )
     ) {
       state = data;
-      signature = next;
+      const focused = document.activeElement;
+      const restore = focused?.closest("main") && focused.dataset.act
+        ? [focused.dataset.act, focused.dataset.id] : null;
       render();
+      signature = next;
+      if (restore) {
+        const button = [...document.querySelectorAll("main [data-act]")].find(
+          el => el.dataset.act === restore[0] && el.dataset.id === restore[1]
+        );
+        button?.focus({ preventScroll: true });
+      }
     }
   } catch (e) {
     $("error").textContent =
@@ -824,6 +827,9 @@ function go(name) {
   page = name;
   sessionStorage.setItem("tab", page);
   render();
+  const target = $("content").querySelector("h1") || $("content");
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
   PiperMotion.enter($("content"));
   window.scrollTo(0, 0);
 }

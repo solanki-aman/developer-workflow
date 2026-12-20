@@ -105,7 +105,9 @@ const PiperFlow = (() => {
     const blockers = [...data.Failed, ...data.Untested, ...questions];
     data.headline = latest || title;
     data.next =
-      blockers[0] || "Confirm rollout and sign-off with the feature owner.";
+      blockers[0] || (data.Verified.length
+        ? "Confirm rollout and sign-off with the feature owner."
+        : "Run a check against the current revision.");
     data.conclusion = data.Failed.length
       ? "Resolve failed checks before rollout."
       : blockers.length
@@ -114,6 +116,9 @@ const PiperFlow = (() => {
           ? "Recorded checks passed. Confirm the release scope."
           : "No verification has been recorded.";
     return data;
+  }
+  function groupTitle(data, key) {
+    return data.simulation && key === "Verified" ? "Simulated pass" : key;
   }
   function markdown(d, brief = false) {
     const clean = (value) =>
@@ -130,22 +135,29 @@ const PiperFlow = (() => {
         : "None recorded.");
     const blocks = [
       "# " +
-        (brief ? "Leadership brief · " : "Feature review · ") +
+        (brief ? "Leadership brief · " : d.change ? "Draft PR · " : "Feature review · ") +
         clean(d.title),
       clean(d.scope),
-      clean(d.conclusion),
+      clean(d.simulation ? "Simulation only. Verify the behavior in the actual repositories." : d.conclusion),
     ];
     if (brief)
       blocks.push(
         "## Decision\n\n" + clean(d.headline),
         "## Next step\n\n" + clean(d.next),
       );
-    else blocks.push(list("Decisions", d.decisions));
+    else {
+      if (d.change) {
+        blocks.push("## Summary\n\n" + clean(d.change),
+          list("Repository scope", d.repositories),
+          "## Review first\n\n" + clean(d.next));
+      }
+      blocks.push(list("Decisions", d.decisions));
+    }
     for (const key of groups) {
       const items = d[key];
       blocks.push(
         list(
-          key + (brief ? " (" + items.length + ")" : ""),
+          groupTitle(d, key) + (brief ? " (" + items.length + ")" : ""),
           brief ? items.slice(0, 2) : items,
         ),
       );
@@ -157,6 +169,13 @@ const PiperFlow = (() => {
       blocks.push(
         "Selected highlights only. See the feature review for the full record.",
       );
+    if (!brief && d.change) blocks.push(
+      "## Before publishing\n\n" +
+      "- [ ] Describe the implementation and any unchanged callers affected.\n" +
+      "- [ ] Attach screenshots for UI changes or explain why they do not apply.\n" +
+      "- [ ] Include the sequence diagram and sanitized request and response for API changes.\n" +
+      "- [ ] Identify the rollout order, rollback trigger and owner."
+    );
     return blocks.join("\n\n") + "\n";
   }
   function overview(data, refreshRelease) {
@@ -167,11 +186,11 @@ const PiperFlow = (() => {
       const cell = element("div", "", group.toLowerCase());
       cell.append(
         element("strong", data[group].length),
-        element("span", group),
+        element("span", groupTitle(data, group)),
       );
       counts.append(cell);
     }
-    root.append(counts, element("p", data.scope));
+    root.append(element("p", data.scope, "flowScope"), counts);
     const details = element("details", "");
     details.append(element("summary", "Inspect checks and open questions"));
     for (const [label, rows] of [
@@ -185,17 +204,20 @@ const PiperFlow = (() => {
     }
     root.append(details);
     const brief = element("button", "Leadership brief");
-    const pr = element("button", "Review for PR");
+    const pr = element("button", data.change ? "Preview PR draft" : "Review for PR", "flowPrimary");
     for (const btn of [pr, brief])
       btn.onclick = async () => {
         const popup = dialog(btn.textContent);
+        const loading = element("p", "Refreshing evidence…");
+        loading.setAttribute("role", "status");
+        popup.append(loading);
+        popup.showModal();
         const render = async () => markdown(refreshRelease ? await refreshRelease() : data, btn === brief);
         let text;
         try {
           text = await render();
         } catch {
-          popup.append(element("p", "Could not refresh evidence. Reconnect and try again."));
-          popup.showModal();
+          loading.textContent = "Could not refresh evidence. Reconnect and try again.";
           return;
         }
         const save = element("button", "Download Markdown ↓", "flowPrimary");
@@ -203,14 +225,18 @@ const PiperFlow = (() => {
         const warning = element("p", "");
         warning.setAttribute("role", "alert");
         save.onclick = async () => {
+          save.disabled = true;
           try {
             if (text !== await render()) {
               warning.textContent = "Evidence changed. Close this preview and review the updated draft.";
               save.disabled = true;
               return;
             }
-            download(text, btn === brief ? "leadership-brief.md" : "feature-review.md");
+            if (!popup.open) return;
+            save.disabled = false;
+            download(text, btn === brief ? "leadership-brief.md" : data.change ? "pr-draft.md" : "feature-review.md");
           } catch {
+            save.disabled = false;
             warning.textContent = "Could not refresh evidence. Check the connection.";
           }
         };
@@ -223,7 +249,7 @@ const PiperFlow = (() => {
           warning,
           save,
         );
-        popup.showModal();
+        loading.remove();
       };
     const bar = element("div", "", "flowBar");
     bar.append(pr, brief);
@@ -265,7 +291,7 @@ const PiperFlow = (() => {
     dialog,
     download,
     think,
-    status,
+    status: result => result === "pass" ? "Reported pass" : status(result),
     actionRows,
     summary,
     markdown,

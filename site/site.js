@@ -361,6 +361,19 @@ const options=[
   {name:"Compare versions",copy:"Keep Leo’s draft open beside Maya’s saved title. Let Leo decide what to submit.",test:"A rejected save must show both titles before the next write."},
   {name:"Keep a separate copy",copy:"Preserve Leo’s draft in a private copy and show Maya’s title in the editor.",test:"Leo must be able to reopen his copy without changing Maya’s title."},
 ];
+function recoveryCanvas(choice) {
+  const cards = [
+    ["Idea", "Protect both editors when a stale save is rejected."],
+    ["API", "PATCH /title with If-Match 7 returns 412 when the server has version 8."],
+    ["Decision", choice.name + " · " + choice.copy],
+    ["Action", choice.test],
+  ].map(([kind, text], i) => ({
+    id: "step-" + i, parent: i ? "step-" + (i - 1) : null,
+    kind, text, x: (i % 2) * 340, y: Math.floor(i / 2) * 240,
+    source: "Context", ai: false,
+  }));
+  return { version: 1, title: "JIRA-203 · " + choice.name, cards };
+}
 function drawStory(){
  const choice=options[decision];
  document.querySelectorAll("[data-choice]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.choice===decision)));
@@ -373,6 +386,7 @@ function story(figure,id){
    <svg aria-hidden="true" viewBox="0 0 400 52" preserveAspectRatio="none"><path d="M200 0V10Q200 26 182 26H114Q96 26 96 42V52M200 0V10Q200 26 218 26H286Q304 26 304 42V52"/></svg>
    <div class="alternatives"><button data-choice="0"><small>01 &nbsp; / &nbsp; In place</small>Compare versions</button><button data-choice="1"><small>02 &nbsp; / &nbsp; New draft</small>Keep a separate copy</button></div>
    <p aria-live="polite" data-plan="copy"></p>
+   <small>Download this plan to open it in Canvas. The test starts as untested.</small>
   </div>`;
   for(const b of figure.querySelectorAll("[data-choice]"))b.onclick=()=>{
    decision=+b.dataset.choice;
@@ -437,6 +451,11 @@ function renderChapter(id, entries) {
   download.className = "download";
   download.textContent = "Download editable canvas ↓";
   download.href = "recovery.json";
+  download.onclick = event => {
+    event.preventDefault();
+    const plan = recoveryCanvas(options[decision]);
+    PiperFlow.download(JSON.stringify(plan, null, 2), "recovery.json");
+  };
   download.download = "recovery.json";
   const routes = entries.map(
     ([label]) =>

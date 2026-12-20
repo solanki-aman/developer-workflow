@@ -825,7 +825,7 @@ body.inSpace #editor #results {
   clip-path: inset(50%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  #requestLog div:first-child {
+  #requestLog div:last-child {
     animation: responseIn 0.26s ease-out;
   }
   @keyframes responseIn {

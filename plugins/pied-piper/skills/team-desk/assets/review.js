@@ -47,13 +47,9 @@ function reviewNudge() {
 function reviewLab() {
   const r = state.report;
   if (!r || r.error)
-    return box(
-      "Shadow reviewer",
-      empty(
-        r?.error ||
-          "Waiting for the diff to settle. The review updates automatically.",
-      ),
-    );
+    return sectionHead("Self-review",
+      r?.error || "Checking the latest changes. Findings will appear automatically.",
+      button("Inspect changes", "Diff"));
   const jokes = {
     performance: "Your performance budget just filed for Chapter 11.",
     contract: "The client and the API are in different meetings.",
@@ -143,7 +139,7 @@ function reviewLab() {
   return (
     '<div class="hero"><div><span class="small">' +
     esc(state.feature) +
-    " · SHADOW REVIEW</span><h1>" +
+    " · SELF-REVIEW</span><h1>" +
     r.findings.length +
     (r.findings.length === 1 ? " finding" : " findings") +
     " to review</h1><p>" +
@@ -153,7 +149,9 @@ function reviewLab() {
     " downstream paths · " +
     r.gaps.length +
     " coverage gaps</p></div>" +
-    button(labState.roast ? "Back to plain review" : "Roast my PR", "roast") +
+    '<div class="actions">' +
+    button(labState.roast ? "Standard review" : "Roast my PR", "roast") +
+    button("Prepare PR draft", "Ship", "", "primary") + "</div>" +
     "</div>" +
     '<div class="grid"><div>' +
     box(
@@ -247,12 +245,9 @@ function playground() {
         ? "Lost update. A stale edit overwrote Maya’s title."
         : "Saved against the current version.";
   return (
-    box(
-      "PR Playground",
-      empty(
-        "Offline simulation · Maya saved version 8. Try sending version 7, then change the retry policy. No requests leave this desk.",
-      ),
-    ) +
+    sectionHead("Test a retry policy",
+      "Offline simulation · Maya saved version 8. Send version 7, then change the retry policy. No requests leave this desk.",
+      button("Back to findings", "Review")) +
     '<div class="grid"><div>' +
     box(
       "Two-tab save",
@@ -549,21 +544,34 @@ function currentRelease(stateOverride) {
       .filter((c) => c.kind === kind)
       .map((c) => (c.ai ? "AI suggestion · " : "") + c.text);
   const scope = [
-    state.demo ? "Simulation only" : "Local checks and supplied evidence",
+    source.demo ? "Simulation only" : "Local checks and supplied evidence",
     source.report?.snapshot?.slice(0, 12),
     record.canvas,
     importedCanvas?.title,
   ].filter(Boolean);
-  return PiperFlow.summary(
+  const data = PiperFlow.summary(
     state.feature,
     [...new Set([...record.decisions, ...texts("Decision")])],
     [...new Set([...record.questions, ...texts("Question")])],
     [...checks, ...PiperFlow.actionRows(cards, true)],
     scope.join(" · "),
   );
+  data.simulation = source.demo;
+  data.change = source.rows.find(r => r.feature === source.feature && r.kind === "feature")?.text || source.feature;
+  data.repositories = source.repos.map(repo => {
+    if (repo.error) return repo.repo + " · comparison unavailable";
+    const count = repo.files.length;
+    const scope = repo.truncated ? " · diff truncated" : "";
+    return repo.repo + " · " + count + (count === 1 ? " changed file" : " changed files") + scope;
+  });
+  return data;
 }
 function shipping() {
   const data = currentRelease();
+  const headline = data.Failed.length ? "Resolve failed checks" :
+    data.Untested.length ? "Finish verification" :
+    data.questions.length ? "Resolve open questions" :
+    data.Verified.length ? "Review the PR draft" : "Add verification";
   const section = (title, items) =>
     box(
       title,
@@ -576,14 +584,16 @@ function shipping() {
   return (
     '<div class="hero"><div><span class="small">' +
     esc(state.feature) +
-    " · RELEASE REVIEW</span><h1>Ready to share?</h1><p>" +
-    esc(data.conclusion) +
+    " · LOCAL PR DRAFT</span><h1>" + headline + "</h1><p>" +
+    esc(data.change) + " · Nothing is posted to GitHub." +
     "</p></div>" +
-    button("Review", "Review") +
+    button("Review findings", "Review") +
     "</div>" +
     '<div class="grid"><div>' +
+    box("Review first", '<p class="reviewFirst">' + esc(data.next) + '</p>', button("Record a check", "check")) +
     box("Evidence", '<div id="releaseSummary"></div>') +
-    box("Next check", empty(data.next), button("Record a check", "check")) +
+    box("Repository scope", data.repositories.map(repo => row("", esc(repo))).join("") ||
+      empty("No repositories connected."), button("Inspect changes", "Diff")) +
     "</div><div>" +
     section("Decisions", data.decisions) +
     section("Open questions", data.questions) +

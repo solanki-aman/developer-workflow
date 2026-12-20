@@ -83,7 +83,7 @@
   <div id="run" class="surface" hidden>
     <div class="workTitle">
       <span class="indicator"></span
-      ><span id="runLabel">Interactive example</span
+      ><span id="runLabel">Simulation · This tab only</span
       ><button id="restart">Reset</button>
     </div>
     <div id="simulation">
@@ -99,8 +99,8 @@
         ><span id="versionNo"></span>
       </div>
       <section class="events">
-        <h3>Requests</h3>
-        <div id="requestLog" role="log"></div>
+        <h3 id="requestHeading">Requests · Last five in order</h3>
+        <div id="requestLog" role="log" aria-labelledby="requestHeading"></div>
         <button id="probeRetry">Test a silent retry</button>
         <div id="probeResult" role="status"></div>
         <button id="reviewResults">Review &amp; ship →</button>

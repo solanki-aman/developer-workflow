@@ -383,12 +383,12 @@
     return checks;
   }
   function report() {
-    const checks = [...PiperFlow.actionRows(board.cards), ...previewChecks()];
+    const checks = [...PiperFlow.actionRows(board.cards, true), ...previewChecks()];
     const cards = (kind) =>
       board.cards
         .filter((c) => c.kind === kind)
         .map((c) => (c.ai ? "AI suggestion · " : "") + c.text);
-    return PiperFlow.summary(
+    const data = PiperFlow.summary(
       board.title,
       cards("Decision"),
       cards("Question"),
@@ -397,9 +397,11 @@
         ? "Simulation only · Save feature includes these checks and shared cards."
         : "Shared actions are participant reports. Confirm evidence before publishing.",
     );
+    data.simulation = demo;
+    return data;
   }
   function updateReport() {
-    $("featureReport").replaceChildren(PiperFlow.overview(report()));
+    $("featureReport").replaceChildren(PiperFlow.overview(report(), report));
   }
   function observe(id, status, text) {
     observations.set(id, { status, text });
@@ -427,7 +429,7 @@
     outcome.setAttribute("aria-label", "Result");
     for (const [name, id] of [
       ["Untested", ""],
-      ["Verified", "pass"],
+      ["Reported pass", "pass"],
       ["Failed", "fail"],
     ])
       outcome.add(new Option(name, id));
@@ -496,7 +498,7 @@
         "p",
         parent
           ? "For “" + parent.text + "”"
-          : "Visible on the shared canvas. Verified and failed checks require evidence.",
+          : "Visible on the shared canvas. Reported passes and failures require evidence. Team Desk tracks local runs separately.",
       ),
       action,
       outcome,
@@ -572,7 +574,7 @@
     $("copyList").prepend(row);
   }
   function resetDemo() {
-    let version = 7;
+    let version = 7, sequence = 0;
     const log = $("requestLog"),
       tabs = document.querySelector(".tabsDemo");
     observations.clear();
@@ -581,12 +583,12 @@
     tabs.replaceChildren();
     $("serverTitle").textContent = "Launch plan";
     $("versionNo").textContent = "v7";
-    function record(text, style) {
+    function record(user, text, style) {
       const row = el("div", "", style);
-      row.append(el("span", "PATCH /title"), el("strong", text));
+      row.append(el("span", ++sequence + " · " + user + " · PATCH /title"), el("strong", text));
       log.querySelector("p")?.remove();
-      log.prepend(row);
-      if (log.childElementCount > 5) log.lastChild.remove();
+      log.append(row);
+      if (log.childElementCount > 5) log.firstElementChild.remove();
     }
     ["Maya", "Leo"].forEach((user, i) => {
       let current = version,
@@ -603,6 +605,11 @@
       field.required = true;
       field.maxLength = 60;
       field.value = i ? "Launch checklist" : "Launch plan — Q4";
+      function setAction(action) {
+        send.textContent = action;
+        send.setAttribute("aria-label", action + " · " + user + "’s tab");
+      }
+      setAction("Save");
       form.append(label, info, field, send, comparison);
       function compare() {
         compared = version;
@@ -624,7 +631,7 @@
           ),
           keep,
         );
-        send.textContent = "Use latest";
+        setAction("Use latest");
       }
       field.oninput = () => {
         if (!comparison.hidden)
@@ -645,7 +652,7 @@
           info.textContent = "Copy kept · loaded v" + version;
           comparison.hidden = true;
           comparison.replaceChildren();
-          send.textContent = "Save";
+          setAction("Save");
           form.dataset.state = "";
           return;
         }
@@ -656,13 +663,13 @@
         if (current !== version) {
           info.textContent = "Conflict · draft kept";
           form.dataset.state = "conflict";
-          record("412  Stale version", "conflict");
+          record(user, "412  Stale version", "conflict");
           observe(
             "guard",
             "Verified",
             "Simulated stale save · 412, draft retained at v" + current,
           );
-          send.textContent = "Compare";
+          setAction("Compare");
           return;
         }
         current = ++version;
@@ -670,7 +677,7 @@
         $("versionNo").textContent = "v" + version;
         info.textContent = "Saved · v" + version;
         form.dataset.state = "success";
-        record("200  Saved v" + version, "success");
+        record(user, "200  Saved v" + version, "success");
         observe(
           "save",
           "Verified",
