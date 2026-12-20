@@ -330,6 +330,8 @@ def build(args, *, embedded=False):
     if args.action == "canvas":
         for ext in ("js", "css"):
             source = source.replace("<!--flow-" + ext + "-->", (ROOT / "assets" / ("flow." + ext)).read_text())
+        for ext in ("js", "css"):
+            source = source.replace("<!--studio-" + ext + "-->", (LAB / ("studio." + ext)).read_text())
         for name in ("html", "js", "css"):
             section = (LAB / ("space." + name)).read_text()
             if secure and name in ("js", "css"):
@@ -351,7 +353,7 @@ def build(args, *, embedded=False):
     if args.action=="study":
         press=LAB/"press"
         font=base64.b64encode((press/"sans.woff2").read_bytes()).decode()
-        source=source.replace("<!--study-font-->",'@font-face{font-family:Inter;font-weight:100 900;src:url(data:font/woff2;base64,'+font+')}')
+        source=source.replace("<!--study-font-->",'@font-face{font-family:Geist;font-weight:100 900;src:url(data:font/woff2;base64,'+font+')}')
         notice+="\n"+(press/"sans-OFL.txt").read_text()
     page = (
         source.replace(

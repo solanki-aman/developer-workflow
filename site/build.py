@@ -32,6 +32,9 @@ canvas.write_text(html.replace('piper.png',logo_url))
 (out/'.nojekyll').touch()
 
 # Keep cached resources in sync with the markup on GitHub Pages.
+css=out/'press/press.css'
+font_version=hashlib.sha256((out/'press/sans.woff2').read_bytes()).hexdigest()[:12]
+css.write_text(css.read_text().replace('"sans.woff2"',f'"sans.woff2?v={font_version}"'))
 index=out/'index.html'
 page=index.read_text()
 for asset in ('press/press.css','press/press.js','press/motion.js','flow.js','site.css','site.js','piper.png','space.webp'):

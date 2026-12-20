@@ -1,10 +1,10 @@
 "use strict";
 const groups = {
-  Home: ["Brief", "Resume", "Memory", "Replay", "Coach"],
+  Home: ["Brief", "Resume", "Coach"],
   Spaces: ["Room", "Arena"],
-  Review: ["Review", "Diff", "Playground"],
+  Review: ["Review", "Diff", "Playground","Ship"],
   Incubator: ["Incubator"],
-  Ship: ["Ship"],
+  Library: ["Memory","Replay"],
   Settings: ["Settings", "Dots", "Outcomes"],
 };
 const pageTitle = (k) =>
@@ -20,7 +20,7 @@ const sectionIcons = {
   Spaces: "M3 4h18v12H9l-6 5ZM7 9h10m-10 3h5",
   Review: "M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14M16 16l5 5M8 11l2 2 4-4",
   Incubator: "M9 3h6M10 3v7L4 20h16l-6-10V3M8 14h8",
-  Ship: "M12 16V3m-6 6 6-6 6 6M4 15v6h16v-6",
+  Library:"M4 3v18M9 3v18M14 4l6 16",
   Settings: "M3 7h7m4 0h7M3 17h12m4 0h2M10 4h4v6h-4zM15 14h4v6h-4z",
 };
 function navigation() {
@@ -33,9 +33,12 @@ function navigation() {
     '<div class="topNav">' +
     top +
     "</div>" +
+    '<div class="featureBar"><strong title="'+esc(state.feature)+'">'+esc(state.feature)+'</strong><span>'+esc(active()[0]?.text || "")+'</span>' +
+    '<div class="stageNav" aria-label="Feature workflow" role="group">'+
+    [["Discussion","Room"],["Explore","Arena"],["Changes","Diff"],["Verify","Review"],["Ship","Ship"]].map(([title,dest])=>button(title,dest,"",page===dest?"stageActive":"")).join("")+"</div></div>"+
     (sub.length > 1
       ? '<div class="subNav">' +
-        sub
+        sub.filter(k=>k!=="Ship")
           .map((k) => button(pageTitle(k), k, "", k === page ? "selected" : ""))
           .join("") +
         "</div>"
@@ -53,55 +56,25 @@ function sectionHead(title, copy, action = "") {
     "</div>"
   );
 }
-function incubator() {
-  const { personal, shared, notes } = state.team;
-  const tile = (m, local) =>
-    box(
-      "@" + m.name,
-      "<p>" +
-        esc(m.instructions) +
-        "</p>" +
-        (notes[m.name]
-          ? '<p class="privateNote">Private note · ' +
-            esc(notes[m.name]) +
-            "</p>"
-          : "") +
-        '<div class="actions">' +
-        button("Work together", "teamUse", m.name, "primary") +
-        button("Memory", "teamNote", m.name) +
-        (local
-          ? button("Edit", "teamEdit", m.name) +
-            button("Export", "teamExport", m.name) +
-            button("Remove", "teamRemove", m.name)
-          : "") +
-        "</div>",
-      badge(local ? "Personal · AI" : "Team · AI"),
-    );
-  return (
-    sectionHead(
-      "Incubator",
-      "Describe who you want beside you. Choose when to bring them into a feature.",
-      button("Create teammate", "teamNew", "", "primary"),
-    ) +
-    '<div class="peopleGrid">' +
-    personal.map((m) => tile(m, true)).join("") +
-    shared.map((m) => tile(m, false)).join("") +
-    (!personal.length && !shared.length
-      ? box(
-          "Who would you like to work with?",
-          '<p>Try a colleague who questions assumptions, explains trade-offs and remembers why you chose an approach.</p><div class="actions">' +
-            button("Start with Anton", "teamExample") +
-            "</div>",
-          badge("Example"),
-        )
-      : "") +
-    "</div>" +
-    '<p class="fine">Memory is private to this feature. Only the name and instructions travel with an exported profile. ' +
-    (state.demo
-      ? "Sample workspace · Profiles stay in the demo."
-      : "Team profiles come from your approved Git snapshot.") +
-    "</p>"
-  );
+let profileName="";
+function incubator(){
+ const {personal,shared,notes}=state.team;
+ const profiles=[...personal,...shared];
+ const head=sectionHead("Incubator","Choose whose perspective to bring to "+state.feature+".",button("Create teammate","teamNew","","primary"));
+ if(!profiles.length)return head+box("Create your first AI teammate",
+   "<p>Start with Anton to question an assumption in your design. Edit the instructions before saving.</p>"+button("Start with Anton","teamExample"));
+ const selected=profiles.find(p=>p.name===profileName)||profiles[0];
+ const {name,instructions}=selected;
+ const local=personal.includes(selected);
+ const list=profiles.map((p,i)=>`<button data-act="teamSelect" data-id="${esc(p.name)}" aria-pressed="${selected===p}">
+   <span class="monogram" aria-hidden="true">${esc(p.name.slice(0,1).toUpperCase())}</span>
+   <span><strong>@${esc(p.name)}</strong><small>${i<personal.length?"Personal":"Team"} · AI</small></span></button>`).join("");
+ return head+`<div class="directory"><div class="directoryList" role="group" aria-label="AI teammates">${list}</div>
+ <section><div class="bar"><h2>${esc(name)}</h2>${badge(local?"Personal · AI":"Team · AI")}<span class="spacer"></span>${button("Work together","teamUse",name,"primary")}</div>
+ <h3>Instructions</h3><p>${esc(instructions)}</p>
+ <h3>Private memory</h3><p class="privateNote">${esc(notes[name]||"No private notes for this feature.")}</p>
+ <div class="actions">${button("Memory","teamNote",name)}${local?button("Edit","teamEdit",name)+button("Export","teamExport",name)+button("Remove","teamRemove",name):""}</div>
+ <p class="fine">Work together opens a private brief for review. Only the name and instructions travel with an exported profile.</p></section></div>`;
 }
 const metrics = {
   review: "Review minutes saved",
@@ -196,6 +169,13 @@ function preferences() {
   );
 }
 async function teamAction(act, id) {
+  if(act==="teamSelect"){
+    profileName=id;
+    render();
+    document.querySelector('.directoryList [aria-pressed="true"]')?.focus({preventScroll:true});
+    PiperMotion.enter(document.querySelector(".directory section"),6,0);
+    return;
+  }
   if (act === "teamSpace") {
     const popup = window.open("about:blank", "_blank");
     if (!popup) throw Error("Allow the local Space to open in a new tab.");

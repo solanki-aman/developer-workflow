@@ -578,6 +578,7 @@ function render() {
       ? "Room · " + state.peer.status
       : "Local only";
   $("nav").innerHTML = navigation();
+  document.body.dataset.page=page;
   $("nav").querySelectorAll(".active,.selected").forEach(el=>{
     el.setAttribute("aria-current","page");
     const bar=el.parentElement;
@@ -693,19 +694,32 @@ function palette(addOnly = false) {
     ];
   modal(
     addOnly ? "Record an update" : "Jump to a view or action",
-    '<input id="query" placeholder="Type to filter" aria-label="Filter commands"><div id="results"></div>',
+    '<input id="query" placeholder="Type to filter" aria-label="Filter commands"><span role="status" id="commandHint"></span><div id="results"></div>',
   );
   const search = () => {
+    $("commandHint").textContent="";
     $("results").innerHTML = commands
       .filter(([n]) => n.toLowerCase().includes($("query").value.toLowerCase()))
       .map((args) => button(...args))
       .join("");
   };
   $("query").oninput = search;
+  $("query").onkeydown = (e)=>{
+    if(!["ArrowUp","ArrowDown"].includes(e.key))return;
+    e.preventDefault();
+    const matches=[...$("results").children];
+    if (!matches.length) return;
+    const i=matches.findIndex(b=>b.classList.contains("cursor"));
+    const next=e.key==="ArrowDown"?i+1:i<=0?matches.length-1:i-1;
+    matches.forEach((b,j)=>b.classList.toggle("cursor",j===next%matches.length));
+    const item=matches[next%matches.length];
+    $("commandHint").textContent=item.textContent;
+    item.scrollIntoView({block:"nearest"});
+  };
   search();
   $("editor").onsubmit = (e) => {
     e.preventDefault();
-    $("results").querySelector("button")?.click();
+    ($("results").querySelector(".cursor")||$("results").querySelector("button"))?.click();
   };
 }
 function edit(kind, id) {

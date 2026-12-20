@@ -79,6 +79,8 @@
     const active = chatting ? !small && view : view || "canvas";
     document.body.dataset.view = active || "closed";
     $("rail").hidden = !chatting || small;
+    divider.hidden=!chatting||small||!active;
+    if(!divider.hidden)resizeWorkspace(split);
     $("workspace").hidden = !active || (!chatting && active === "canvas");
     $("run").hidden = active !== "run";
     $("files").hidden = active !== "files";
@@ -96,6 +98,127 @@
     $("spaceToggle").setAttribute("aria-expanded", String(chatting));
     positionNote();
   }
+  const divider=$("splitGrip");
+  let split=44;
+  try {split=Number(localStorage.getItem("piper.spaceSplit"))||44;}catch{}
+  function resizeWorkspace(percent,persist=false){
+    const maximum=100*(innerWidth-$("rail").offsetWidth-402)/innerWidth;
+    const min=100*Math.min(410,innerWidth*.40)/innerWidth;
+    const width=Math.max(min,Math.min(maximum,percent));
+    document.body.style.setProperty("--pane",width+"vw");
+    divider.setAttribute("aria-valuenow",Math.round(width));
+    if(persist){
+      split=width;
+      try{localStorage.setItem("piper.spaceSplit",String(width));}catch{}
+    }
+    positionNote();
+  }
+  divider.onpointerdown=e=>{divider.setPointerCapture(e.pointerId);document.body.classList.add("sizing")};
+  divider.onpointermove=e=>{if(divider.hasPointerCapture(e.pointerId))resizeWorkspace(100-e.clientX*100/innerWidth)};
+  divider.onpointerup=e=>{resizeWorkspace(100-e.clientX*100/innerWidth,true)};
+  divider.onlostpointercapture=()=>document.body.classList.remove("sizing");
+  divider.ondblclick=()=>resizeWorkspace(44,true);
+  divider.onkeydown=e=>{
+    if(!["ArrowLeft","ArrowRight","Home"].includes(e.key))return;
+    e.preventDefault();
+    resizeWorkspace(e.key==="Home"?44:split+(e.key==="ArrowLeft"?3:-3),true);
+  };
+  window.addEventListener("resize",()=>resizeWorkspace(split));
+  const selectionBar=$("excerptTools");
+  let excerpt,drag;
+  function selectedExcerpt(){
+    const s=getSelection();
+    if(!s?.rangeCount||s.isCollapsed)return null;
+    const node=s.anchorNode;
+    const p=(node?.nodeType===1?node:node?.parentElement)?.closest("#thread .richMessage");
+    if(!p||!p.contains(s.focusNode))return null;
+    const text=s.toString().trim();
+    const id=p.closest("article").dataset.message;
+    const author=messages.find(row=>String(row.id)===id)?.name||"Message";
+    return text?{text,author,ai:p.closest("article").classList.contains("ai"),rect:s.getRangeAt(0).getBoundingClientRect()}:null;
+  }
+  function markExcerpt(){
+    const value=selectedExcerpt();
+    if(!value) return;
+    excerpt=value;
+    selectionBar.hidden=false;
+    selectionBar.style.left=Math.max(6,Math.min(innerWidth-selectionBar.offsetWidth-6,value.rect.left))+"px";
+    selectionBar.style.top=Math.max(4,value.rect.top-46)+"px";
+  }
+  function closeExcerpt(){selectionBar.hidden=true;excerpt=null;}
+  thread.addEventListener("pointerup",()=>setTimeout(markExcerpt,0));
+  thread.addEventListener("keyup",markExcerpt);
+  thread.addEventListener("scroll",closeExcerpt);
+  document.addEventListener("pointerdown",e=>{if(!selectionBar.contains(e.target))closeExcerpt()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeExcerpt()});
+  selectionBar.onclick=e=>{
+    const action=e.target.dataset.excerpt;
+    if(!action||!excerpt)return;
+    const {text,ai,author}=excerpt;
+    closeExcerpt();
+    if(action==="reply"){
+      if(say.disabled||say.readOnly)return;
+      if(!say.value&&!cardRef)draftAudience=audience;
+      cardRef=(author.slice(0,40)+(ai?" · AI":"")+" — "+text.slice(0,180)).replace(/\s+/g," ");
+      $("quote").querySelector("span").textContent=cardRef;
+      $("quote").hidden=false;
+      say.focus();
+      return;
+    }
+    if(action==="think")return think(text);
+    if(!editor.hidden)return announce("Finish your open card first.");
+    openView("canvas");
+    openNote(action);
+    draft.value=text.slice(0,850);
+    aiDraft=ai;
+    $("draftMark").textContent=ai?"AI":"";
+    draft.focus();
+    if(text.length>850)announce("Trimmed to 850 characters. Review before sharing.");
+  };
+  function decorateMessage(row,item,message,pinKind,pin){
+    message.className="richMessage";
+    if(row.text.includes("```")){
+      message.replaceChildren();
+      row.text.split("```").forEach((part,i)=>{
+        message.append(i%2?el("pre",part.replace(/^[\w-]*\n/,"")):document.createTextNode(part));
+      });
+    }
+    const previous=messages.filter(r=>(r.channel||"general")===channel);
+    const prior=previous[previous.indexOf(row)-1];
+    if(prior?.name===row.name&&prior.role===row.role&&prior.audience===row.audience&&row.time-prior.time<180000&&!row.request)item.classList.add("continuation");
+    item.dataset.message=row.id;
+    const grip=el("button","⠿","dragMessage");
+    grip.setAttribute("aria-label","Move message to canvas");
+    grip.title="Drag onto the canvas or click to pin";
+    grip.onclick=()=>pin.click();
+    grip.draggable=true;
+    grip.ondragstart=e=>{
+      if(!editor.hidden||row.text.length>850||pinned.has(String(row.id))||config.secure){e.preventDefault();return}
+      drag={id:uid(),row,kind:pinKind.value};
+      e.dataTransfer.setData("application/x-piper-message",drag.id);
+      e.dataTransfer.effectAllowed="copy";
+      openView("canvas");
+    };
+    grip.ondragend=()=>{drag=null;clearDrop()};
+    if(!config.secure&&row.text.length<=850)item.querySelector(".messageActions").append(grip);
+  }
+  area.addEventListener("dragover",e=>{
+    if(!drag||!e.dataTransfer.types.includes("application/x-piper-message"))return;
+    e.preventDefault();
+    area.classList.add("dragging");
+    const pos=snapDrop(e);
+    const ghost=$("ghost");
+    ghost.hidden=false;
+    ghost.style.left=stage.x()+(pos.x+W/2)*stage.scaleX()+"px";
+    ghost.style.top=stage.y()+(pos.y+H/2)*stage.scaleY()+"px";
+  });
+  area.addEventListener("drop",e=>{
+    if(!drag||e.dataTransfer.getData("application/x-piper-message")!==drag.id||!editor.hidden)return;
+    e.preventDefault();
+    const {row,kind}=drag;drag=null;clearDrop();
+    const added=appendPin(kind,row.text,row.role==="ai",null,snapDrop(e));
+    if(added){pinned.set(String(row.id),added.id);onCanvasDraw();}
+  });
   function openView(next) {
     view = next;
     toggle(!compact.matches);
@@ -132,6 +255,7 @@
     $("channelSelect").add(new Option(label, label));
   }
   function switchChannel(next) {
+    closeExcerpt();
     if (say.disabled) {
       $("channelSelect").value = channel;
       return;
@@ -281,12 +405,13 @@
     observations.set(id, { status, text });
     updateReport();
   }
-  function appendPin(kind, text, ai = false, parent = null) {
+  function appendPin(kind, text, ai = false, parent = null, point = null) {
     if (!editor.hidden) {
       status("Finish your open card first.");
       return;
     }
     select(parent);
+    placement=point;
     const count = board.cards.length;
     add(kind, text, ai);
     return board.cards.length > count ? board.cards.at(-1) : null;
@@ -770,9 +895,16 @@
       tools.append(pin, pinKind);
       body.append(tools);
       item.append(body);
+      decorateMessage(row,item,message,pinKind,pin);
       content.push(item);
     }
+    const distance=thread.scrollHeight-thread.scrollTop;
+    const wasFocused=thread.contains(document.activeElement);
+    const focusId=document.activeElement.closest("article")?.dataset.message;
+    const focusClass=document.activeElement.className;
     thread.replaceChildren(...content);
+    if(!end)thread.scrollTop=thread.scrollHeight-distance;
+    if(wasFocused&&focusId)content.find(node=>node.dataset.message===focusId)?.querySelector(focusClass==="pinKind"?".pinKind":"button")?.focus({preventScroll:true});
     if (lastId && lastId !== rows.at(-1)?.id && end) PiperMotion.enter(thread.lastElementChild);
     if (end || rows.at(-1)?.name === name)
       thread.scrollTop = thread.scrollHeight;
@@ -996,7 +1128,7 @@
       ]);
       say.value = "";
       clearRef();
-      if (message.toLowerCase().includes("@piper"))
+      if (message.split("\n").slice(message.startsWith("↳ ")?1:0).join(" ").toLowerCase().includes("@piper"))
         status("Preview only · Start a hosted space for live AI.");
     } else {
       if (

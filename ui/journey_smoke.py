@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory() as home, sync_playwright() as pw:
         m = a.locator("#thread article").last
         m.hover()
         m.locator(".pinKind").select_option("Decision")
-        m.locator("button").click()
+        m.locator("button[data-message-id]").click()
         t = open_page(desk)
         tap(t, "Home")
         tap(t, "Resume")

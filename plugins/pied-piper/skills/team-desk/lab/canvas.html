@@ -71,7 +71,7 @@
       select,
       textarea,
       summary {
-        font-family: Inter, sans-serif;
+        font-family: Geist, sans-serif;
       }
       button,
       summary {
@@ -407,7 +407,7 @@
         width: 100%;
         height: 116px;
         font:
-          400 17px/1.5 Inter,
+          400 17px/1.5 Geist,
           sans-serif;
         padding: 13px;
         border: 1px solid var(--line);
@@ -499,7 +499,7 @@
         display: grid;
         text-align: left;
         font:
-          500 14px/1.4 Inter,
+          500 14px/1.4 Geist,
           sans-serif;
         overflow-wrap: anywhere;
         min-width: 0;
@@ -798,7 +798,7 @@
       }
       .seed b {
         font:
-          600 13px Inter,
+          600 13px Geist,
           sans-serif;
         letter-spacing: 0;
         text-transform: none;
@@ -1185,6 +1185,7 @@
       #empty .seed:hover{background:var(--soft)}
       #deck,.toolbar,#editor,.panel{border-radius:6px;box-shadow:none}
       #deck button{border-radius:4px}
+      <!--studio-css-->
       <!--space-css-->
       <!--flow-css-->
     </style>
@@ -1210,6 +1211,9 @@
             <summary aria-label="Canvas controls">•••</summary>
             <div class="panel">
               <label>Select a card<select id="list"></select></label>
+              <button id="compare">Compare branches</button>
+              <button id="sequence">Card sequence</button>
+              <button id="versions">Version history</button>
               <button id="remove">Delete selected</button>
               <details>
                 <summary>Canvas outline</summary>
@@ -1228,6 +1232,7 @@
       </header>
       <section id="paper" aria-label="Brainstorm canvas">
         <div id="area" aria-hidden="true"></div>
+        <div id="candidate" hidden aria-hidden="true"></div>
         <div id="ghost" hidden class="print"></div>
         <div id="stats"></div>
         <div id="empty">
@@ -1239,11 +1244,12 @@
             ><button class="seed right" hidden></button>
           </div>
         </div>
+        <div id="overviewMap" hidden role="group" aria-label="Canvas minimap"></div>
         <div class="toolbar">
           <button id="minus" aria-label="Zoom out">−</button
           ><small id="zoom"></small
           ><button id="plus" aria-label="Zoom in">+</button
-          ><button id="fit">Fit</button><button id="undo">Undo</button>
+          ><button id="fit">Fit</button><button id="undo">Undo</button><button id="redo" disabled>Redo</button><button id="present" title="Present cards (P)">Present</button>
         </div>
       </section>
       <nav id="deck" aria-label="Pick a card to add"></nav>
@@ -1665,7 +1671,7 @@
           $("kind").value = kind;
         }
         $("empty").hidden = true;
-        $("draftMark").textContent = edit && c.ai ? "✦ AI" : "";
+        $("draftMark").textContent = edit && c.ai ? "AI" : "";
         $("add").hidden = edit;
         $("add").textContent = c ? "Link card" : "Place card";
         $("edit").disabled = $("branch").disabled = !edit;
@@ -1676,9 +1682,12 @@
             : matchMedia("(pointer: coarse)").matches
               ? ""
               : "⌘ / Ctrl + Enter to place   ·   Esc to close";
+        editor.dataset.inline=String(edit);
         editor.hidden = false;
+        overview.hidden=true;
         paintDraft();
         positionNote();
+        PiperMotion.enter(editor,0,4);
         suggest();
         draft.focus({ preventScroll: true });
       }
@@ -1701,7 +1710,7 @@
         if (e.key === "Escape" && !editor.hidden && e.target !== draft)
           select(null);
         if (
-          editor.hidden &&
+          editor.hidden && !document.querySelector("dialog[open]") &&
           !$("menu").open &&
           !e.ctrlKey &&
           !e.metaKey &&
@@ -1713,7 +1722,7 @@
         }
       });
       function reveal(show) {
-        if (!show) active = -1;
+        if (!show) {active = -1; previewSuggestion(null);}
         $("results").hidden = !show;
         positionNote();
         $("ideas").setAttribute("aria-expanded", String(show));
@@ -1788,6 +1797,8 @@
           );
           return;
         }
+        redoStack.length=0;
+        $("redo").disabled=true;
         historyStack.push(structuredClone(board));
         if (historyStack.length > 35) historyStack.shift();
         dirty = true;
@@ -1921,7 +1932,7 @@
               width: 162,
               text: badge(c),
               fontStyle: "bold",
-              fontFamily: "Inter, Arial",
+              fontFamily: "Geist, Arial",
               fontSize: 12,
               fill: colors[c.kind],
             }),
@@ -1932,7 +1943,7 @@
               y: 46,
               width: 218,
               height: 103,
-              fontFamily: c.kind === "API" ? "Geist Mono, monospace" : "Inter, Arial",
+              fontFamily: c.kind === "API" ? "Geist Mono, monospace" : "Geist, Arial",
               fontSize: c.kind === "API" ? 15 : c.text.length < 65 ? 18 : 16,
               fontStyle: "normal",
               lineHeight: 1.25,
@@ -1968,7 +1979,7 @@
               y: -10,
               width: 20,
               fontSize: 19,
-              fontFamily: "Inter, Arial",
+              fontFamily: "Geist, Arial",
               align: "center",
               fill: colors[c.kind],
             }),
@@ -1981,12 +1992,16 @@
           group.on("mouseenter", () => (area.style.cursor = "pointer"));
           group.on("mouseleave", () => (area.style.cursor = ""));
           group.on("click tap", () => editNote(c.id));
-          group.on("dragmove", () => edges.forEach((e) => e()));
+          group.on("contextmenu", e=>{e.evt.preventDefault();if(editor.hidden)canvasMenu(c)});
+          group.on("dragmove", (e) => {
+            if(!e.evt?.altKey)alignCard(group,c.id);
+            edges.forEach(update=>update());
+          });
           group.on("dragend", () => {
             snapshot();
             c.x = Math.round(group.x());
             c.y = Math.round(group.y());
-            $("undo").disabled = false;
+            $("undo").disabled = false;mapView();
           });
           layer.add(group);
           $("list").add(
@@ -2048,6 +2063,10 @@
         $("list").value = selected || "";
         onCanvasDraw?.();
         $("undo").disabled = !historyStack.length;
+        $("redo").disabled = !redoStack.length;
+        $("versions").disabled = !historyStack.length;
+        $("sequence").disabled=$("compare").disabled=$("present").disabled=!board.cards.length;
+        mapView();
         $("edit").disabled = $("remove").disabled = !current();
 
         if (nodes.has(arrival)) settle(nodes.get(arrival));
@@ -2153,7 +2172,23 @@
         suggest();
         announce(ai ? "AI suggestion added." : "Card added.");
       }
+      function previewSuggestion(choice) {
+        const preview = $("candidate");
+        preview.hidden = !choice;
+        if (!choice) return;
+        const label = document.createElement("strong");
+        label.textContent = (choice.ai ? "AI · " : "Library · ") + choice.kind;
+        preview.replaceChildren(label,document.createTextNode(choice.text));
+        const box = editor.getBoundingClientRect();
+        const paper = $("paper").getBoundingClientRect();
+        const right = paper.right - box.right;
+        const left = box.left - paper.left;
+        preview.hidden = Math.max(left,right) < 284;
+        preview.style.left = (right > left ? box.right - paper.left + 16 : left - 270) + "px";
+        preview.style.top = Math.max(65,Math.min(paper.height-198,box.top-paper.top)) + "px";
+      }
       function display(rows) {
+        previewSuggestion(null);
         active = -1;
         choices = rows.slice(0, 6);
         $("choices").replaceChildren();
@@ -2166,6 +2201,8 @@
           label.className = r.ai ? "tag" : "tag library";
           label.textContent = r.ai ? "AI · " + r.kind : "Library · Component";
           b.append(label, document.createTextNode(r.text));
+          b.onmouseenter = b.onfocus = () => previewSuggestion(r);
+          b.onmouseleave = b.onblur = () => previewSuggestion(null);
           b.onclick = () => add(r.kind, r.text, r.ai);
           $("choices").append(b);
         }
@@ -2321,6 +2358,7 @@
             choices[active].kind +
             " · " +
             choices[active].text;
+          previewSuggestion(choices[active]);
           $("choices").children[active].scrollIntoView({
             block: "nearest",
             inline: "nearest",
@@ -2362,13 +2400,6 @@
         board.cards = board.cards.filter((c) => c.id !== selected);
         for (const c of board.cards) if (c.parent === selected) c.parent = null;
         select(null);
-      };
-      $("undo").onclick = () => {
-        if (historyStack.length) {
-          board = historyStack.pop();
-          select(null);
-          fit();
-        }
       };
       $("plus").onclick = () => zoom(1.15);
       $("minus").onclick = () => zoom(0.87);
@@ -2476,6 +2507,7 @@
           if (dirty && !confirm("Replace unsaved work with this canvas?"))
             return;
           $("live").checked = false;
+          redoStack.length=0;
           historyStack.length = 0;
           board = { version: 1, title: obj.title, cards };
           dirty = false;
@@ -2509,13 +2541,14 @@
         draw();
       });
       document.fonts.ready.then(() => layer.batchDraw());
+      <!--flow-js-->
+      <!--studio-js-->
       draw();
       fit();
       suggest();
       const initialKind = new URLSearchParams(location.search).get("card");
       if (!board.cards.length && Object.hasOwn(colors, initialKind))
         openNote(initialKind);
-      <!--flow-js-->
       <!--space-js-->
     </script>
   </body>

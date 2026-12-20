@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     message = page.locator("#thread article").last
     message.hover()
     message.locator(".pinKind").select_option("Decision")
-    message.locator("button").click()
+    message.locator("button[data-message-id]").click()
     page.click('#rail [data-view=run]')
     first, second = page.locator(".tabsDemo form > button").all()
     first.click()
@@ -50,6 +50,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     second.click()
     expect(page.locator(".compareBox:visible")).to_contain_text("Leo original")
     page.mouse.move(10,890)
+    if os.getenv("PP_SCREEN"):
+        expect(page.locator("#message")).to_be_hidden()
     capture(page, "space")
     page.click("#rail [data-view=canvas]")
     capture(page, "space-canvas")

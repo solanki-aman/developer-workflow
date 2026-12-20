@@ -103,7 +103,7 @@ Use a private brief in your coding tool or explicitly invite a profile to a mode
 
 Start with [the team guide](plugins/pied-piper/skills/team-desk/team.md) and a private configuration repository. Developers preview and approve the exact snapshot on each machine. Project guidance can override team defaults. Keep personal coaching, paths, notes and outcomes local.
 
-**Home** shows your feature and its next action. **Spaces** opens a local conversation and canvas. **Review** combines findings, diffs and experiments. **Ship** collects evidence for the PR. Open **Settings** for preferences, [Watches](plugins/pied-piper/skills/team-desk/dots.md) and [Outcomes](assets/outcomes.webp). Outcome totals are self-reported estimates. Local watches work while Team Desk or the watcher runs.
+**Home** shows your feature and its next action. **Spaces** opens a local conversation and canvas. **Review** combines findings, diffs and experiments. **Incubator** lets you pick an AI teammate. **Library** holds Memory and Replay. Use the feature bar to jump to **Ship** for PR evidence. Press **⌘/Ctrl K**, type to filter, then use the arrow keys and Enter. Open **Settings** for preferences, [Watches](plugins/pied-piper/skills/team-desk/dots.md) and [Outcomes](assets/outcomes.webp). Outcome totals are self-reported estimates. Local watches work while Team Desk or the watcher runs.
 
 [Discover repositories and switch agents](plugins/pied-piper/skills/team-desk/journey.md#discover-checkouts-and-switch-agents) · [Verify the current revision](plugins/pied-piper/skills/team-desk/review.md#verify-the-current-revision)
 
@@ -180,7 +180,11 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/replay.py plugins/pied-pi
 
 > Open a canvas for the streaming results flow. Suggest review comments, user-facing text and components from our UI repo.
 
-**Opening the canvas** · Pick a card from the toolbar, drag it where you want it, or click a blank spot and start writing. Press **N** for a new idea.
+**Opening the canvas** · Pick a card from the toolbar, drag it where you want it, or click a blank spot and start writing. Press **N** for a new idea. Hover over a suggestion or use the arrow keys to preview it when there’s room. Press Escape to dismiss it.
+
+**Review the options** · Right-click a card to compare branches or present a path. Press **P** to present and **F** to fit. Hold Alt while dragging to skip alignment. Open **Card sequence** to inspect API lines in the order you wrote them. **Version history** keeps up to 35 previous edits in the standalone canvas session. Save a copy before closing.
+
+**Work from a conversation** · In [the demo Space](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo), select part of a message to reply or draft a question, decision or action. Drag a short message into Canvas using its handle. Use the divider or its arrow keys to resize the workspace. Paired secure sessions use the explicit pin controls.
 
 ![The green Pied Piper with a laptop above two AI suggestions and a toolbar with seven card types](examples/research/canvas-start.png)
 
@@ -316,6 +320,8 @@ The [coaching guide](plugins/pied-piper/skills/team-desk/coaching.md) explains s
 ## Review interaction design
 
 > Follow the new chart from its API event to its first visible frame. What happens when the next text block finishes first or the user prefers reduced motion?
+
+[Review an interface](plugins/pied-piper/skills/design-review/) with a task walkthrough and a ten-part rubric. The optional local check captures mobile and desktop views in both themes and records accessibility findings when axe is available. Review the captures before sharing.
 
 [Design motion](plugins/pied-piper/skills/design-motion/) checks the existing components, visible order, keyboard interaction, accessible announcements and latency. For a recorded feature in Team Desk, open **Home → Resume → Impact** to inspect a caller or **Timeline** to play through decisions and checks. Replay never changes the checkout.
 

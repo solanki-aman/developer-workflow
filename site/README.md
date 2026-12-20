@@ -1,6 +1,6 @@
 # Pied Piper on GitHub Pages
 
-The homepage uses the same Inter and Geist Mono typography, color tokens and line icons as the canvas. JavaScript and CSS are local. The sample canvas runs offline and uses the same generator as the plugin. The site uses the public demo data and never reads a visitor’s repository. Installation commands only run when a visitor runs them.
+The homepage uses the same Geist and Geist Mono typography, color tokens and line icons as the canvas. JavaScript and CSS are local. The sample canvas runs offline and uses the same generator as the plugin. The site uses the public demo data and never reads a visitor’s repository. Installation commands only run when a visitor runs them.
 
 ## Preview from the repository root
 
@@ -10,6 +10,7 @@ Use a new output directory. Setup requires Python 3.10+ and npm. Browser checks 
 python3 -I plugins/pied-piper/skills/team-desk/scripts/lab.py setup
 python3 site/build.py release-web
 python3 site/test_site.py release-web
+python3 ui/design_smoke.py release-web
 python3 -m http.server --bind 127.0.0.1 --directory release-web 8000
 ```
 
@@ -29,7 +30,7 @@ The review map uses four fictional repositories. It deliberately marks the agent
 
 The latency chart adapts the polygon geometry and animation of [EvilCharts’ isometric bar chart](https://github.com/legions-developer/evilcharts/blob/main/src/registry/blocks/recharts/b-isometric-bar-chart.tsx) to browser SVG ([MIT notice](evilcharts-MIT.txt)).
 
-Inter and Geist Mono are bundled under the SIL Open Font License in the [shared style directory](../plugins/pied-piper/skills/team-desk/lab/press/). The canvas contains its own notices.
+Geist and Geist Mono are bundled under the SIL Open Font License in the [shared style directory](../plugins/pied-piper/skills/team-desk/lab/press/). The canvas contains its own notices.
 
 ## Installation references
 

@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     expect(page.get_by_text("Selected", exact=True)).to_be_visible()
     page.reload()
     expect(page.get_by_text("Selected", exact=True)).to_be_visible()
-    click("Home")
+    click("Library")
     click("Replay")
     expect(page.get_by_text("private sentinel")).to_have_count(0)
     expect(page.get_by_text("Preserves edits")).to_be_visible()
@@ -61,6 +61,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     expect(page.locator("#history .row:visible")).to_have_count(2)
     page.keyboard.press("Control+k")
     page.fill("#query", "record a decision")
+    page.press("#query", "ArrowDown")
+    expect(page.locator("#results .cursor")).to_have_count(1)
     page.keyboard.press("Enter")
     field("text", "<img src=x onerror=alert(1)>")
     field("reason", "Test markup escaping")
@@ -122,7 +124,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         "Brief",
         "Spaces","Arena",
         "Review","Diff",
-        "Home","Memory",
+        "Library","Memory",
         "Replay",
         "Incubator","Settings","Outcomes",
         "Home","Coach",

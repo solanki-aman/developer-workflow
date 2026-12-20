@@ -9,7 +9,7 @@ body {
   color: var(--ink);
   margin: 0;
   font:
-    15px/1.5 Inter,
+    15px/1.5 Geist,
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -501,7 +501,7 @@ body {font-size:14px;line-height:1.5}
 header .bar{min-height:64px}
 .brand{font-size:19px;letter-spacing:-.65px}
 .brand img{width:38px;height:38px}
-.small,.tag {font:500 12px/18px Inter,sans-serif;letter-spacing:0}
+.small,.tag {font:500 12px/18px Geist,sans-serif;letter-spacing:0}
 .wrap button {border-radius:7px;font-size:14px;font-weight:500;padding:7px 12px}
 #nav{display:block;padding:0;margin:0 0 20px}
 .topNav,.subNav{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
@@ -577,3 +577,63 @@ body{background:var(--paper)}
 .mapArea .impactNode.selected{background:var(--active);border-color:var(--forest)}
 .replayTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
 .replayTools select{width:auto}
+
+/* One persistent feature, with tasks available from any workspace. */
+.featureBar,.stageNav{display:flex;align-items:center;gap:8px}
+.featureBar{min-height:44px;gap:12px;margin-bottom:6px}
+.featureBar>strong{font:500 13px "Geist Mono",monospace;color:var(--forest);max-width:20%}
+.featureBar>span,.featureBar>strong{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.featureBar>span{font-weight:500}
+.stageNav{margin-left:auto;flex-shrink:0;gap:0}
+#nav .stageNav button{color:var(--muted);padding:6px 9px;font-size:13px}
+#nav .stageNav button:hover,#nav .stageNav .stageActive{color:var(--forest);background:var(--active)}
+#nav .topNav button:last-child{margin-top:auto}
+#mode{color:var(--muted);background:none;font-weight:450;font-size:13px}
+#results .cursor{background:var(--active);color:var(--forest)}
+.wrap .hero{background:none;padding:4px 0 20px;color:var(--ink)}
+.wrap .hero p,.wrap .hero .small{color:var(--muted)}
+.wrap .hero div>.small:first-child{display:none}
+.wrap .panel .tag.hot{color:var(--berry)}
+.wrap .tag,.wrap small{font-size:13px}
+.wrap .row .body{line-height:1.55}
+.wrap .row .body p{font-size:13px}
+.wrap .grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.wrap .panel h2{letter-spacing:-.02em}
+.wrap .panel button:not(.primary),.wrap .row button{font-size:13px;padding:6px 9px}
+.wrap .panel .row:focus-within,.wrap .panel .row:hover{background:var(--base)}
+@media(hover:hover) and (min-width:1000px){
+ .row .findingActions{opacity:0;transition:opacity .12s}
+ .row:focus-within .findingActions,.row:hover .findingActions{opacity:1}
+}
+.directory{display:grid;grid-template-columns:minmax(190px,27%) 1fr;border-block:1px solid var(--line);min-height:360px}
+.directoryList{padding:16px 16px 16px 0;border-right:1px solid var(--line)}
+.directoryList button{display:flex;width:100%;align-items:center;text-align:left;gap:14px;border:none;background:none;margin-bottom:4px}
+.directoryList button:hover{background:var(--base)}
+.directoryList button[aria-pressed=true]{background:var(--soft);color:var(--forest)}
+.directoryList small{display:block;color:var(--muted);font-weight:400}
+.monogram{display:grid;place-items:center;width:36px;flex:none;aspect-ratio:1;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:18px}
+.directory section{padding:28px clamp(18px,4vw,62px);min-width:0;max-width:800px}
+.directory section h2{font-size:22px}
+.directory h3{margin:32px 0 6px;font-size:14px;font-weight:600}
+.directory p{white-space:pre-wrap;max-width:68ch;line-height:1.65}
+.directory .fine{margin-top:26px;font-size:13px}
+.directory .privateNote{padding:0;background:none;font-style:normal;color:var(--muted)}
+@media(max-width:999px){
+ .wrap .grid,.directory{grid-template-columns:1fr}
+ .featureBar{flex-wrap:wrap;gap:4px 10px;margin-top:10px}
+ .featureBar>strong{max-width:36%}
+ .featureBar>span{flex:1}
+ .stageNav{width:100%;justify-content:space-between}
+ #nav .stageNav button{padding:8px 2px;font-size:12px}
+ #nav .stageNav button+button:before{display:none}
+ .directoryList{display:flex;gap:6px;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 0}
+ .directoryList button{width:max-content;white-space:nowrap;flex:none}
+ .directory section{padding:16px 0}
+ .directory{grid-template-columns:minmax(0,1fr)}
+}
+#nav .stageNav{gap:3px}
+.wrap .hero button[data-act=roast]{background:transparent;color:var(--muted);border:1px solid var(--line);font-size:13px}
+.hero button[data-act=roast]:hover{background:var(--soft)}
+#nav .stageNav button:focus-visible{outline-offset:-2px}
+@media(max-width:380px){#nav .stageNav button{font-size:11.5px}}
+#commandHint{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}

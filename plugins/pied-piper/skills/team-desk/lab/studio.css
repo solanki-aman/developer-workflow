@@ -1,0 +1,232 @@
+#overviewMap {
+  position: absolute;
+  bottom: 18px;
+  right: 22px;
+  width: 140px;
+  height: 92px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+#overviewMap button {
+  position: absolute;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 2px;
+  border: 0;
+}
+#overviewMap button:hover {
+  opacity: 1 !important;
+}
+#paper .toolbar {
+  gap: 1px;
+}
+#paper .toolbar button {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 8px;
+}
+#paper .toolbar button:hover {
+  background: var(--soft);
+}
+#paper .toolbar button:disabled {
+  opacity: 0.45;
+}
+#menu .panel {
+  max-height: 74dvh;
+  overflow: auto;
+}
+#paper:has(#empty:not([hidden])) .toolbar:has(#redo:enabled) {
+  display: flex;
+}
+#editor .sheet {
+  border-radius: 7px;
+  box-shadow: 0 6px 20px #091c3614;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+#editor #draft {
+  font-size: 16px;
+  line-height: 1.45;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+}
+#editor #draft:focus {
+  border: 1px solid var(--forest);
+  outline: none;
+}
+#editor #draft:focus-visible {
+  box-shadow: 0 0 0 1px var(--forest);
+}
+#editor #results {
+  border-radius: 6px;
+  box-shadow: 0 5px 20px #06132b15;
+}
+#editor #starters button {
+  border-radius: 4px;
+  background: var(--base);
+  font-size: 12px;
+}
+#editor #choices button {
+  border-radius: 4px;
+}
+#editor #choices button:is(:hover, :focus, [aria-selected="true"]) {
+  background: var(--active);
+}
+#editor #choices button:has(.tag:not(.library)) {
+  border-left: 2px solid var(--forest);
+}
+#editor #choices .tag {
+  letter-spacing: 0;
+}
+#editor #draftMark {
+  font-size: 13px;
+}
+#editor #hint {
+  font-size: 12px;
+}
+#editor[data-inline="true"] #starters,
+#editor[data-inline="true"] #hint {
+  display: none;
+}
+#editor[data-inline="true"] #draft {
+  min-height: 104px;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+#editor[data-inline="true"] .sheet {
+  border-color: var(--forest);
+}
+#paper #stats {
+  letter-spacing: 0;
+  font-size: 12px;
+  text-transform: none;
+}
+#deck button .etch {
+  box-shadow: none;
+}
+.studioPanel.flowDialog {
+  border-radius: 8px;
+  width: min(800px, 94vw);
+}
+.studioPanel article {
+  padding: 24px 0 30px;
+}
+.studioPanel article p,
+.studioPanel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 14px;
+  font-size: clamp(19px, 2.3vw, 34px);
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+.studioPanel pre {
+  font-size: 16px;
+}
+.studioPanel small {
+  display: block;
+  font:
+    500 13px "Geist Mono",
+    monospace;
+  margin: 12px 0;
+  color: var(--forest);
+}
+.studioPanel .branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 18px;
+}
+.studioPanel .branches article {
+  border-top: 1px solid var(--line);
+}
+.studioPanel .branches p {
+  font-size: 18px;
+}
+.steps {
+  display: grid;
+  gap: 6px;
+}
+.steps button {
+  text-align: left;
+}
+.studioPanel del,
+.studioPanel ins {
+  display: block;
+  padding: 8px;
+  white-space: pre-wrap;
+}
+.studioPanel del {
+  color: var(--berry);
+}
+.studioPanel ins {
+  background: var(--active);
+  text-decoration: none;
+}
+.studioPanel .flowBar:last-child {
+  margin-top: 18px;
+}
+@media (max-width: 750px), (max-height: 560px) {
+  #overviewMap {
+    display: none;
+  }
+  #stats {
+    display: none;
+  }
+  #paper .toolbar {
+    right: 8px;
+    max-width: 96%;
+    overflow: auto;
+  }
+  #paper .toolbar button {
+    padding: 6px;
+    font-size: 12px;
+  }
+}
+.inSpace #overviewMap,
+.inSpace #stats {
+  display: none;
+}
+#candidate {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  width: 254px;
+  padding: 16px;
+  height: 160px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--paper);
+  border: 1px dashed var(--forest);
+  border-radius: 6px;
+  opacity: 0.87;
+  font-size: 16px;
+}
+#candidate strong {
+  display: block;
+  color: var(--forest);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.apiSteps {
+  padding: 0 12px;
+  margin: 0 0 12px;
+}
+.apiSteps li {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  font:
+    13px/1.7 "Geist Mono",
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.apiSteps span {
+  color: var(--forest);
+}

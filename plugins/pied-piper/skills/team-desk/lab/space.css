@@ -26,7 +26,7 @@ body.inSpace[data-view="closed"] main {
   top: 0;
   bottom: 0;
   font:
-    14px/1.48 Inter,
+    14px/1.48 Geist,
     sans-serif;
   color: var(--ink);
 }
@@ -69,7 +69,7 @@ body.inSpace[data-view="closed"] main {
 #artifacts small,
 .events h3 {
   font:
-    600 10.5px/1.45 Inter,
+    600 10.5px/1.45 Geist,
     sans-serif;
   text-transform: uppercase;
   letter-spacing: 1.3px;
@@ -112,7 +112,7 @@ body.inSpace[data-view="closed"] main {
 #channels button:before {
   content: "#";
   font:
-    500 18px/16px Inter,
+    500 18px/16px Geist,
     sans-serif;
   width: 16px;
   text-align: center;
@@ -284,7 +284,7 @@ body.inSpace[data-view="closed"] main {
 }
 #thread p {
   font:
-    400 15px/1.55 Inter,
+    400 15px/1.55 Geist,
     sans-serif;
   letter-spacing: -0.12px;
   white-space: pre-wrap;
@@ -365,7 +365,7 @@ body.inSpace[data-view="closed"] main {
   border: 0;
   color: var(--ink);
   font:
-    15px/1.4 Inter,
+    15px/1.4 Geist,
     sans-serif;
   margin: 0 0 12px;
 }
@@ -852,7 +852,7 @@ body.inSpace #editor #results {
   color: var(--muted);
   background: transparent;
   font:
-    500 12px Inter,
+    500 12px Geist,
     sans-serif;
   border: none;
   width: 92px;
@@ -933,7 +933,7 @@ body.inSpace #editor #results {
 }
 #files .flowBar h3 {
   font:
-    600 16px Inter,
+    600 16px Geist,
     sans-serif;
   margin-right: auto;
 }
@@ -951,10 +951,10 @@ body.inSpace #editor #results {
   }
 }
 #rail h2,.project small,.saved small,#artifacts small,.events h3,#thread time,#spaceStatus{
- font:500 12px/18px Inter,sans-serif;letter-spacing:0;text-transform:none}
+ font:500 12px/18px Geist,sans-serif;letter-spacing:0;text-transform:none}
 #thread article{margin:20px 0;position:relative}
 #thread strong,#featureName,#channelTitle,.wordmark {font-weight:600}
-#thread p{font:400 14px/21px Inter,sans-serif;letter-spacing:normal}
+#thread p{font:400 14px/21px Geist,sans-serif;letter-spacing:normal}
 #thread .ai{background:var(--base);border:0;border-left:2px solid var(--beam);border-radius:4px}
 #roster button{padding:0;font-size:13px}
 .messageActions{display:flex;align-items:center;gap:6px}
@@ -973,3 +973,33 @@ body.inSpace #editor #results {
 #rail,#workspace,#space{box-shadow:none}
 #rail{background:var(--base)}
 #rail button,#space button,#workspace button,#workspace article,#workspace form,#space textarea{border-radius:5px;box-shadow:none}
+@media(min-width:1000px){
+ body.inSpace:not([data-view=closed]){--work:var(--pane,44vw)}
+ body.sizing{user-select:none;cursor:col-resize}
+ body.sizing iframe{pointer-events:none}
+ #splitGrip{position:fixed;right:calc(var(--work) - 5px);width:10px;height:100%;z-index:14;cursor:col-resize;touch-action:none}
+ #splitGrip:after{content:"";position:absolute;top:calc(50% - 18px);left:3px;width:3px;height:36px;border-radius:4px;background:var(--line)}
+ #splitGrip:hover:after,#splitGrip:focus-visible:after,.sizing #splitGrip:after{background:var(--forest)}
+ .workBar{padding-inline:10px;gap:2px}
+ .workBar button{font-size:13px;padding:7px 9px}
+}
+#thread article{margin:16px 0;padding:8px 0}
+#thread article.continuation{margin-top:-24px;padding-top:0}
+#thread article.continuation>div>strong,#thread article.continuation>div>time{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#thread article.continuation>:first-child{visibility:hidden}
+#thread .richMessage{font-size:15px;line-height:1.5;user-select:text}
+#thread .richMessage pre{font-size:13px;white-space:pre-wrap;background:var(--base);padding:12px;border-radius:5px}
+#thread .messageActions{gap:4px;max-width:100%}
+#thread .dragMessage{font-size:20px;cursor:grab;padding:3px 6px}
+#thread .dragMessage:active{cursor:grabbing}
+#thread .ai strong{font-weight:600}
+#excerptTools{display:flex;position:fixed;z-index:40;padding:3px;gap:2px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--float);border-radius:6px;max-width:97vw;overflow:auto}
+#excerptTools button{font-size:12px;padding:6px;white-space:nowrap;border:none;border-radius:4px}
+#excerptTools button:hover{background:var(--active)}
+#spacePanel #speak{box-shadow:none;border-radius:8px;border:1px solid var(--line)}
+#spacePanel #speak:focus-within{border-color:var(--forest)}
+#spaceStatus{min-height:24px}
+#rail .project small,#rail h2{letter-spacing:.02em;font-size:13px;text-transform:none}
+#rail .project small{display:none}
+#rail .project{padding-block:15px}
+@media(max-width:999px){#thread .dragMessage{display:none}}

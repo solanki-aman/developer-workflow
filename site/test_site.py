@@ -57,6 +57,13 @@ with sync_playwright() as pw:
         expect(tab.locator("#traceTitle")).to_contain_text("survives")
         tab.click("#restartTrace")
         expect(tab.locator("#stepCount")).to_have_text("1 / 5")
+        tab.click('[data-choice="1"]')
+        expect(tab.locator('#ship [data-plan="name"]')).to_have_text("Keep a separate copy")
+        expect(tab.locator('#understand [data-plan="name"]')).to_have_text("Keep a separate copy")
+        tab.click('.scrubTools button:last-of-type')
+        expect(tab.locator('.moment')).to_contain_text("reopen his copy")
+        tab.click('[data-choice="0"]')
+        expect(tab.locator('.moment')).to_contain_text("both titles")
         for i, term in enumerate(('Stale draft','retry behavior','local draft','unchanged caller')):
             file_button=tab.locator('.network button').nth(i)
             file_button.click()
@@ -74,7 +81,7 @@ with sync_playwright() as pw:
                 chapter.locator('.visual img').evaluate_all("imgs=>Promise.all(imgs.map(img=>img.decode()))")
                 assert chapter.locator('.source').get_attribute('href')
                 chapter.locator('.ask button').click()
-                assert tab.evaluate('navigator.clipboard.readText()')==chapter.locator('blockquote').inner_text()
+                assert tab.evaluate('navigator.clipboard.readText()')==chapter.locator('blockquote').text_content()
                 assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 if stage=='review' and category.inner_text()=='Cross-repo review':
                     assert tab.locator('.network').evaluate("""net=>[...net.querySelectorAll('button')].every(b=>
@@ -127,7 +134,7 @@ with sync_playwright() as pw:
         expect(board.locator('#draft')).to_have_value('My decision')
         if os.getenv('AXE'):
             board.add_script_tag(path=os.environ['AXE'])
-            assert not board.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
+            violations=board.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])");assert not violations,violations
         board.click("#add")
         expect(board.locator('#list option').last).to_contain_text("My decision")
         board.goto(url+'/canvas.html?space=demo')
@@ -142,7 +149,7 @@ with sync_playwright() as pw:
         board.emulate_media(color_scheme='dark')
         if os.getenv('AXE'):
             board.add_script_tag(path=os.environ['AXE'])
-            assert not board.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
+            violations=board.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])");assert not violations,violations
         if width < 1000:
             board.click('.compact [data-view=run]')
         for save in board.locator('.tabsDemo form button').all():
@@ -165,7 +172,7 @@ with sync_playwright() as pw:
         if width >= 1000:
             board.click('#startCanvas')
             expect(board.locator('body')).to_have_attribute('data-view','canvas')
-        pin=board.locator('#thread .ai button')
+        pin=board.locator('#thread .ai button[data-message-id]')
         board.locator('#thread .ai').hover()
         pin.click()
         expect(pin).to_have_text('View on canvas')

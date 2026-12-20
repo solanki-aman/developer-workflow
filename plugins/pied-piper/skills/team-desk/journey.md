@@ -2,6 +2,8 @@
 
 Use your Jira ticket key or a feature name as the feature ID. The examples use the fictional Jira key `JIRA-203`. Use the same local home and user across agents. The default is the current OS user and `~/.pied-piper`. A feature ID names a shared canvas within that home. Use separate trusted homes for separate teams. The home is a local trust boundary. Display names are not authentication.
 
+In Team Desk, the feature bar keeps the current feature visible as you move from discussion to verification and shipping. Use **Home → Resume** for the next check and **Library → Replay** for the history. The standalone canvas revision slider is separate from the feature record and resets when you close or replace the canvas.
+
 ## Discover checkouts and switch agents
 
 Run inside a trusted project. Resume, Scan, Ship, verification and watches automatically use the current Git checkout if the feature has no saved or explicit scope. The local base is selected from origin's default branch, main, master or HEAD. No fetch occurs. Supply explicit bases when reviewing a branch against a particular revision.
