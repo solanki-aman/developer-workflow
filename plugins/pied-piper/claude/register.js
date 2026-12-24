@@ -105,6 +105,16 @@ export function register(on) {
   on("command.run", { command: "piper" }, async ($, e) => {
     if (sending) return { text: "Waiting for the channel receipt." };
     const parts = (e.args || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) {
+      const draft = "Use Pied Piper’s coach skill on my current task. Check the evidence first, stay quiet on routine work and raise only the most important unresolved trade-off.";
+      try {
+        const result = await $.prompt.fill({ text: draft + "\n", mode: "append" });
+        if (result.isFilled) return { text: "Coaching prompt added. Review it before sending." };
+      } catch {
+        // Hosts without prompt editing can still display the request.
+      }
+      return { text: draft };
+    }
     let mode = "",
       target = "",
       feature = "";
@@ -447,7 +457,7 @@ export function register(on) {
   on("session.start", async ($, e, next) => {
     await $.command.register({
       name: "piper",
-      description: "Open Team Pulse, review, board or a shared room",
+      description: "Draft a coaching request or open a named workspace view",
       argumentHint: "[demo|FEATURE] [pulse|review|board|room|resume] [channel:CHANNEL_ID]",
     });
     await $.command.register({

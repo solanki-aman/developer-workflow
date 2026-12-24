@@ -2,6 +2,7 @@
 """Agent lifecycle adapters and one read-only development check. Python 3.10+."""
 
 from pathlib import Path
+import runpy
 import argparse, hashlib, json, os, re, shlex, subprocess, sys
 from datetime import datetime, timezone
 
@@ -20,7 +21,11 @@ def load(path):
 
 def profile(path):
     cfg, _ = load(path)
-    if not cfg["contracts"] or not cfg["repos"] or not cfg["acceptance"]:
+    if cfg.get("coaching") is True:
+        cfg.setdefault("contracts", [])
+    if (not isinstance(cfg.get("contracts"), list)
+            or (not cfg["contracts"] and cfg.get("coaching") is not True)
+            or not cfg["repos"] or not cfg["acceptance"]):
         raise ValueError("Missing contracts, repos or acceptance criteria")
     roots = {k: (path.parent / v).resolve() for k, v in cfg["repos"].items()}
     if len(set(roots.values())) != len(roots):
@@ -103,6 +108,31 @@ def brief(cfg):
     )
 
 
+def coaching_hint(roots, payload):
+    inp = payload.get("tool_input")
+    if not isinstance(inp, dict):
+        return ""
+    file = inp.get("file_path") or inp.get("path")
+    paths = [file] if isinstance(file, str) and file else []
+    patch = inp.get("patch") or inp.get("input")
+    if not paths and isinstance(patch, str) and payload.get("tool_name") == "apply_patch":
+        paths = re.findall(r"^\*\*\* (?:Update|Add|Delete) File: (.+)$", patch[:MAX_BYTES], re.M)
+    scoped = []
+    for name in paths:
+        path = (Path(payload.get("cwd") or os.getcwd()) / name).resolve()
+        for root in roots.values():
+            if path.is_relative_to(root):
+                scoped.append(path.relative_to(root).as_posix())
+    if not scoped:
+        return ""
+    guide = Path(__file__).resolve().parents[1] / "plugins/pied-piper/skills/coach/scripts/guide.py"
+    advice = runpy.run_path(str(guide))["route"]("build", scoped)
+    if not advice["guidance"]:
+        return ""
+    return ("Piper · " + advice["level"] + " · " + advice["guidance"] +
+            " Check the diff first. Skip routine edits and already answered questions.")
+
+
 def hook(cfg, roots, host, event, payload):
     where = payload.get("workspace_roots") or [payload.get("cwd") or os.getcwd()]
     if not any(
@@ -111,6 +141,8 @@ def hook(cfg, roots, host, event, payload):
         return {}
     if event == "start":
         msg = brief(cfg)
+        if cfg.get("coaching") is True:
+            msg += " Use the coach skill for consequential choices. Group review findings before editing."
         if cfg.get("git_coaching") is True:
             coach = Path(__file__).resolve().parents[1] / "plugins/pied-piper/skills/team-desk/scripts/coach.py"
             cmd = [sys.executable, "-I", str(coach), "--brief"]
@@ -151,6 +183,8 @@ def hook(cfg, roots, host, event, payload):
                         )
                     ]
         msg = message(rows)
+        if not msg and event == "edited" and cfg.get("coaching") is True:
+            msg = coaching_hint(roots, payload)
         if not msg:
             return {}
     if event == "stop":
@@ -253,6 +287,8 @@ def main():
         if args.action == "start":
             print(brief(cfg))
             return 0
+        if not cfg["contracts"]:
+            raise ValueError("No contracts configured. Coaching alone cannot verify behavior.")
         rows = inspect(cfg, roots)
         codes = {"match": 0, "mismatch": 1, "incomplete": 2}
         code = max(codes[r["status"]] for r in rows)

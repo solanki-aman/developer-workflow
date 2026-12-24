@@ -3,5 +3,5 @@
   "owner": "Pied Piper",
   "name": "pied-piper",
   "version": "0.24.0",
-  "description": "Plan features, see team activity, review related repositories and draft PRs inside your coding agent."
+  "description": "Coach developers in their coding assistant. Challenge risky choices, review related repositories and draft PRs with evidence."
 }

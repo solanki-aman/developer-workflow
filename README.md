@@ -1,5 +1,5 @@
 <h1 align="center">Pied Piper</h1>
-<p align="center"><strong>From first thought to production. Without losing context.</strong></p>
+<p align="center"><strong>AI writes code. You own it.</strong></p>
 <p align="center">
   <a href="https://solanki-aman.github.io/developer-workflow/">Explore the website</a> ·
   <a href="https://solanki-aman.github.io/developer-workflow/canvas.html">Try the canvas</a> ·
@@ -7,7 +7,21 @@
   <a href="examples/workspace/">Read a sample PR</a>
 </p>
 
-Pied Piper connects a feature’s decisions, code and evidence across **Claude Code, Codex and Cursor**. Resume a feature, trace callers across repositories and bring the reasoning into your pull request.
+Pied Piper coaches developers inside **Claude Code, Codex and Cursor**. It helps you challenge a risky assumption, check the code that depends on it and explain the decision in your PR.
+
+## Start in your coding assistant
+
+> Piper, help me implement JIRA-203. Check how older clients retry before changing the API. Challenge me if the evidence leaves a real choice.
+
+1. **Plan** around the intended outcome and an example that could fail.
+2. **Build** with guidance relevant to the change. Routine edits stay quiet.
+3. **Review** the diff and unchanged callers in one private pass. Choose fixes together.
+4. **Ship** a draft that distinguishes current checks from assumptions and missing evidence.
+
+Use the [coach skill](plugins/pied-piper/skills/coach/) in a normal conversation. With Claude mods enabled, bare `/piper` drafts a coaching request for you to review. Explicit commands such as `/piper demo` and `/piper JIRA-203 pulse` retain their workspace views. [Local memory](plugins/pied-piper/skills/coach/memory.md) and [edit hooks](checks/) are optional. The host determines which skills and hooks run. Coaching never grants permission to publish.
+
+<details>
+<summary>Optional workspace, collaboration and visual tools</summary>
 
 [Set up your team](plugins/pied-piper/skills/team-desk/team.md) · [Create an AI teammate](#incubator) · [Try the interactive demo](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo)
 
@@ -19,6 +33,8 @@ Pied Piper connects a feature’s decisions, code and evidence across **Claude C
 | [Sketch options with AI-labeled cards](#brainstorm-on-a-canvas) | [Talk with teammates and @piper in a space](#start-a-space) | [Check response order, latency and database calls](#preserve-the-order-people-experience) |
 | [Test a first click against API evidence](#design-from-api-evidence) | [Practice with questions based on your Git history](#learn-from-your-commits) | [Interrogate a PR or challenge your own diff](#use-it-during-a-feature) |
 | [Give design a handoff with real constraints](#hand-a-feature-to-design) | [Find reusable code and challenge duplicate flags](#decide-what-ships-together) | [Draft the PR, demo storyboard and slide brief](#add-optional-tools) |
+
+</details>
 
 **[Run the five-step trace](https://solanki-aman.github.io/developer-workflow/).** Compare the original version with the latest version. A teammate edits a title while your draft is still open. Does your next save protect their work? [Try the interactive Space](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Follow a decision into a PR](#from-a-question-to-a-pr) or [explore the workflow and copy a prompt](https://solanki-aman.github.io/developer-workflow/#story).
 
@@ -49,7 +65,7 @@ codex plugin marketplace add https://github.com/solanki-aman/developer-workflow.
 codex plugin add pied-piper@pied-piper-tools
 ```
 
-Start a new session and ask **“Run the Pied Piper demo. Which check failed and who else is working on the fix?”**
+Start a new session and ask **“Piper, review my current change in one batch. What could break in an unchanged caller?”**
 
 **ChatGPT and Cursor** · Workspace admins can import the repository URL through [ChatGPT marketplace import](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github) or [Cursor team marketplaces](https://forum.cursor.com/t/cursor-2-6-team-marketplaces-for-plugins/153484). These paths depend on workspace settings and have not been tested in a managed workspace. Use a local agent for checkout-dependent checks and Claude Code for native terminal panes.
 

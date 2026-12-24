@@ -65,3 +65,21 @@ Keep the report with the inspected commit IDs. Share only verified, sanitized re
 ## Optional private Git coaching
 
 For an individual developer’s trusted local profile, add `"git_coaching": true` at the top level. On session start only, the hook runs the bundled [Git coach](../plugins/pied-piper/skills/team-desk/coaching.md) against the mapped checkouts. Only repeated topic names and a coaching instruction enter the coding agent’s context. The helper has a two-second hook budget. A timeout leaves the usual feature brief intact. No extra Git work runs on edits or stops. Leave this off for shared profiles and remove the setting to disable it.
+
+## Optional inline coaching
+
+For a trusted profile, set `"coaching": true`. This is separate from opt-in personal Git analysis. Use a full repository checkout for the hook script and its bundled selector. A coaching-only profile can omit contracts.
+
+```json
+{
+  "id": "JIRA-203",
+  "goal": "Keep both editors' work",
+  "acceptance": ["An older client cannot overwrite an unseen change"],
+  "repos": {"app": "./app"},
+  "coaching": true
+}
+```
+
+Preview with `python3 devflow.py --profile /trusted/feature.json config claude` or substitute `cursor` or `codex`. Review the commands and merge them with your approved host configuration. Nothing installs automatically. To disable coaching remove the field and retain a valid contract profile, or remove the coaching-only hooks.
+
+Session start introduces the coaching policy. After recognized edit events, a mapped contract problem takes priority. Otherwise the hook uses scoped filenames to return one topic hint. It does not read the changed source to classify risk. Unknown tool formats may provide no filename. Hints can recur on subsequent edits. The skill checks the actual change and suppresses redundant questions in conversation. Hooks never authorize a command and post-edit hints cannot prevent a write. Without contracts, verify and review exit 2. The ordinary skill works without hooks.
