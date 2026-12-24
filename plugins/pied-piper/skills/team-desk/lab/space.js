@@ -262,6 +262,7 @@
     }
     drafts.set(channel, { text: say.value, ref: cardRef, draftAudience });
     channel = next;
+    if (revision >= 0 && !demo && !config.secure && !join.open) scheduleSync();
     $("channelSelect").value = channel;
     $("channelTitle").textContent = channel;
     $("channels")
@@ -974,12 +975,37 @@
     $("recovery").hidden = true;
     backup = null;
   };
-  function next(delay = 0) {
+  // Notifications carry only a cursor. The single sync loop owns all state changes.
+  let listening = false, pendingUpdate = false, typingTimer;
+  async function listen(sequence) {
+    if (listening || demo || config.secure || !Number.isSafeInteger(sequence)) return;
+    listening = true;
+    try {
+      const response = await fetch("/updates", {
+        method: "POST",
+        headers: { "X-Space": key, "Content-Type": "application/json" },
+        body: JSON.stringify({ sid, sequence }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) return;
+      const update = await response.json();
+      if (update.sequence !== sequence) {
+        if (working) pendingUpdate = true;
+        else scheduleSync();
+      } else if (!working) scheduleSync();
+    } catch {
+      // The normal heartbeat recovers from proxies that drop long polls.
+    } finally {
+      listening = false;
+    }
+  }
+  function scheduleSync(delay = 0) {
     clearTimeout(timerId);
     timerId = setTimeout(sync, delay);
   }
   async function sync() {
-    if (working || demo) return;
+    if (demo) return;
+    if (working) { pendingUpdate = true; return; }
     working = true;
     let wait = 850;
     const action = queue[0];
@@ -1053,7 +1079,12 @@
                 : " · Encrypted locally")
             : (config.feature ? config.feature + " · Synced · " : "") + agent,
       );
-      if (queue.length) wait = 0;
+      if (!config.secure && Number.isSafeInteger(state.sequence)) {
+        listen(state.sequence);
+        if (!deferred) wait = 5500;
+      }
+      if (queue.length || pendingUpdate) wait = 0;
+      pendingUpdate = false;
     } catch (err) {
       if (join.open) {
         $("joinError").textContent =
@@ -1075,11 +1106,11 @@
     } finally {
       working = false;
     }
-    next(wait);
+    scheduleSync(wait);
   }
   function enqueue(action) {
     queue.push(action);
-    next();
+    scheduleSync();
   }
   function clearRef() {
     cardRef = "";
@@ -1103,7 +1134,13 @@
   };
   say.oninput = () => {
     if (!say.value && !cardRef) draftAudience = audience;
+    const wasTyping = Date.now() < typingUntil;
     typingUntil = say.value ? Date.now() + 3200 : 0;
+    if (!demo && !config.secure) {
+      clearTimeout(typingTimer);
+      if (wasTyping !== !!typingUntil) scheduleSync();
+      if (typingUntil) typingTimer = setTimeout(() => scheduleSync(), 3250);
+    }
   };
   say.onkeydown = (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {

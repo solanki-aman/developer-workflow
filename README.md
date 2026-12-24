@@ -20,6 +20,12 @@ Pied Piper coaches developers inside **Claude Code, Codex and Cursor**. It helps
 
 Use the [coach skill](plugins/pied-piper/skills/coach/) in a normal conversation. With Claude mods enabled, bare `/piper` drafts a coaching request for you to review. Explicit commands such as `/piper demo` and `/piper JIRA-203 pulse` retain their workspace views. [Local memory](plugins/pied-piper/skills/coach/memory.md) and [edit hooks](checks/) are optional. The host determines which skills and hooks run. Coaching never grants permission to publish.
 
+## Three things to try on a feature
+
+- **“Learn from my commits here.”** [Personal coaching](plugins/pied-piper/skills/team-desk/coaching.md) looks for recurring risks in your own changes. Enable it per checkout, mute a topic or forget the setting.
+- **“Open a live Space for this decision.”** [Work together](plugins/pied-piper/skills/team-desk/lab.md#start-a-space) on chat and canvas cards. Remote teammates need an approved private HTTPS route to the host.
+- **“Prepare this feature for review.”** [Build a showcase](plugins/pied-piper/skills/prepare-pr/showcase/) with a silent annotated walkthrough and one editable slide from approved captures. Keep both outside the code repository.
+
 <details>
 <summary>Optional workspace, collaboration and visual tools</summary>
 
@@ -32,7 +38,7 @@ Use the [coach skill](plugins/pied-piper/skills/coach/) in a normal conversation
 | [Debate a ticket and override assumptions](#use-it-during-a-feature) | [Spot overlapping edits on Team Pulse](#what-needs-my-attention) | [Trace unchanged callers across repos](#trace-a-change-across-repositories) |
 | [Sketch options with AI-labeled cards](#brainstorm-on-a-canvas) | [Talk with teammates and @piper in a space](#start-a-space) | [Check response order, latency and database calls](#preserve-the-order-people-experience) |
 | [Test a first click against API evidence](#design-from-api-evidence) | [Practice with questions based on your Git history](#learn-from-your-commits) | [Interrogate a PR or challenge your own diff](#use-it-during-a-feature) |
-| [Give design a handoff with real constraints](#hand-a-feature-to-design) | [Find reusable code and challenge duplicate flags](#decide-what-ships-together) | [Draft the PR, demo storyboard and slide brief](#add-optional-tools) |
+| [Give design a handoff with real constraints](#hand-a-feature-to-design) | [Find reusable code and challenge duplicate flags](#decide-what-ships-together) | [Draft the PR and build the demo and slide](#add-optional-tools) |
 
 </details>
 
@@ -344,7 +350,7 @@ The [coaching guide](plugins/pied-piper/skills/team-desk/coaching.md) explains s
 ## Add optional tools
 
 - **Development hooks** — [Map actual checkouts](checks/) in a trusted profile. Run `python3 checks/devflow.py --profile /path/to/feature.json review` for a JSON report. Replace `review` with `config claude`, `config cursor` or `config codex` to preview hook settings. Only mapped JSON identifiers are compared. No automatic service discovery or runtime guarantees.
-- **Feature media** — Embed screenshots in the PR. Keep the silent annotated MP4 and editable executive slide in a separate showcase repo under the same feature ID. The MVP drafts the [storyboard and slide brief](plugins/pied-piper/skills/prepare-pr/assets/showcase.md). Use the [optional Motion Canvas renderer](plugins/pied-piper/skills/prepare-pr/video/) for a silent 1080p walkthrough from approved screenshots. Capture, slide rendering and publication are separate steps.
+- **Feature media** — Embed approved screenshots in the PR. Use the [showcase builder](plugins/pied-piper/skills/prepare-pr/showcase/) to export both files together. The [Motion Canvas renderer](plugins/pied-piper/skills/prepare-pr/video/) remains available for video alone.
 
 - **Browser examples** — The [Team Desk walkthrough](examples/team-desk/) and [Review Lab](examples/review-lab/) show the optional dashboard. Only `--dashboard` starts the local server. The [standalone board demo](ui/index.html) stores its own data in the browser.
 

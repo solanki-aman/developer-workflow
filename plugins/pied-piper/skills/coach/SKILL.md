@@ -3,7 +3,7 @@ name: coach
 description: Use for Pied Piper inline engineering coaching, or while implementing a change that affects API compatibility, access control, schema migrations, dependencies, agent calls or UI behavior. Select guidance for the current task and help the developer explain important choices.
 ---
 
-Work in the current coding session. Use the host model. Never launch a dashboard, connect a service, sample personal history, start a watcher or create media unless requested or required by the project.
+Work in the current coding session. Use the host model. Keep ordinary edits inline. For private feature work, use [personal Git coaching](../team-desk/coaching.md) once per session if enabled. Honor skip requests. Keep personal evidence out of shared work. For live collaboration, follow [Start a space](../team-desk/lab.md#start-a-space) on request. At feature handoff, use prepare-pr for the demo and slide. Get authorization before launching services, connecting tools or sharing anything.
 
 ## Choose the smallest useful intervention
 

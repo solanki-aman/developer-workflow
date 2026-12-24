@@ -53,6 +53,8 @@ Use a [secure Space](secure.md) for an encrypted local canvas and a selected-car
 
 A Space combines three discussion channels with one shared canvas. Use **Start a space** on a solo canvas for a prompt to give the installed plugin. It never uploads your open work. Save a JSON copy if you want to bring those cards. [Preview a scripted example](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo).
 
+Ordinary Spaces use a token-protected POST to `/updates` that waits up to five seconds for a change. The browser then refreshes through `/sync`. Allow both paths on the private proxy. Periodic refresh covers dropped waits. Check with two browser profiles by exchanging a message and editing the same card from stale copies. Resolve any conflict before continuing. All participants can access all three channels. This shares discussion and cards only. Use a separate approved pairing tool for simultaneous source edits.
+
 Run setup as above. From the repository root, launch a new space in a terminal you can leave running.
 
 ```sh
