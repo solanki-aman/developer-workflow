@@ -20,6 +20,10 @@ Pied Piper coaches developers inside **Claude Code, Codex and Cursor**. It helps
 
 Use the [coach skill](plugins/pied-piper/skills/coach/) in a normal conversation. With Claude mods enabled, bare `/piper` drafts a coaching request for you to review. Explicit commands such as `/piper demo` and `/piper JIRA-203 pulse` retain their workspace views. [Local memory](plugins/pied-piper/skills/coach/memory.md) and [edit hooks](checks/) are optional. The host determines which skills and hooks run. Coaching never grants permission to publish.
 
+## Set up an organization or team
+
+[Walk through onboarding](plugins/pied-piper/skills/team-desk/team.md#guided-onboarding) with the bundled Python CLI. Start with “Piper, preview team setup for this workspace.” Review a proposed repository map and recurring PR feedback, then bring committed guidance into each assistant with one local approval. Run `doctor` to compare snapshots and inspect dependencies.
+
 ## Three things to try on a feature
 
 - **“Learn from my commits here.”** [Personal coaching](plugins/pied-piper/skills/team-desk/coaching.md) looks for recurring risks in your own changes. Enable it per checkout, mute a topic or forget the setting.

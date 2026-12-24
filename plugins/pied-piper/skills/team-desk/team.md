@@ -2,6 +2,57 @@
 
 Keep shared standards in a private Git repository. Developers use their own approved checkout and review changes before applying them. The plugin needs no hosted database for this workflow.
 
+## Guided onboarding
+
+Ask Piper to guide setup for your role, or run the commands below. Use a trusted checkout of Piper and Python 3.10+. The following shell function is a shortcut for this session. It does not modify your shell profile.
+
+```sh
+PIPER_CLI="$PWD/plugins/pied-piper/skills/team-desk/scripts/piper.py"
+piper() { python3 -I "$PIPER_CLI" "$@"; }
+```
+
+### Platform owner
+
+Use an existing private Git checkout. Preview the defaults, create the file, then tailor enterprise.json and have it reviewed and committed through your normal process.
+
+```sh
+piper init --enterprise --name Example --directory /trusted/org
+piper init --enterprise --name Example --directory /trusted/org --write
+```
+
+Set required constraints, challenge prompts, recommendations and approved assistants. Use CI and managed settings for enforcement. Piper can flag conflicts locally. It cannot prevent access through an unmanaged client.
+
+### Team lead
+
+Use a separate private team configuration checkout. Omit --enterprise-config for an independent team. The workspace scan checks the chosen directory and its direct Git children only. It lists stack markers and guidance filenames and matches root package.json dependency names across local repositories. Inspect the links for test-only dependencies and ambiguous names. Nested packages and runtime relationships require manual review.
+
+```sh
+piper init --team --name Editors --directory /trusted/team --enterprise-config /trusted/org --workspace /projects
+```
+
+For optional review evidence, append `--github OWNER/REPO` to read up to 100 recent inline PR comments through your authenticated gh CLI. Confirm the intended GitHub host and repository first. Alternatively use `--reviews /private/comments.json` with an array of GitHub review comments from one repo. The helper looks for reuse, regression testing, compatibility and latency terms on at least two distinct PRs with User-type authors. It returns proposal text and PR numbers. Check context and inspect source comments before accepting a suggestion. A match can include a rejected suggestion or a resolved issue.
+
+Repeat with --write to create piper.json. Add --include-proposals to include all proposed edges and suggestions in the draft, or add selected items manually. Review the final file. Remove outdated references and add decisions with rationale and evidence. Local paths, raw comments and review authors stay out of the file. Commit through your normal review process. Existing files are never overwritten. Re-run without --write to refresh your evidence and compare manually.
+
+### Developer
+
+Verify the configuration sources through your organization. Use committed HEAD in each approved checkout. The organization label checks consistency only. It does not authenticate a repository. Include --project only for a checkout with a committed .piper.json.
+
+```sh
+piper join /trusted/team --enterprise-config /trusted/org --project /projects/web
+piper join /trusted/team --enterprise-config /trusted/org --project /projects/web --approve REVIEWED_DIGEST
+piper context --project /projects/web --assistant claude
+piper doctor --config /trusted/team --enterprise-config /trusted/org --project /projects/web
+```
+
+Use the digest returned by your preview. Review and approve each project separately. Use --home with a dedicated directory per team and pass the same home and user to Team Desk. For separate enterprise checkouts use piper join instead of desk.py --setup. For a shared checkout keep enterprise.json and piper.json together. Joining never enables [personal history](coaching.md), installs hooks or posts messages.
+
+Doctor compares the approved snapshot with local commits only. Update trusted checkouts separately, review changes and join again. Existing snapshots remain usable offline until replaced or disconnected. No automatic revocation. Use Team Desk Preferences to disconnect. A hook reference is a static indicator only. Verify actual events with your approved client. Run with --check-auth for a gh authentication check. Set NODE_PATH as in the [showcase guide](../prepare-pr/showcase/README.md) when using external dependencies. Slack and Conduit require separate checks in the company environment.
+
+### Continue a feature
+
+After joining, have each assistant use the same feature ID, user and home. Use [local decision memory](../coach/memory.md) for accepted choices and reasons. Resume with `desk.py --feature JIRA-203 --next --json` and confirm that the evidence still applies. Use [Spaces](lab.md#start-a-space) for live collaboration and keep personal coaching out of handoffs.
+
 ## Set up once per team
 
 Run the commands below from the installed team-desk/scripts directory. The directory you pass should be a trusted checkout of your team's private configuration repo. Use a separate local home for each team if you work with more than one. The default is ~/.pied-piper.

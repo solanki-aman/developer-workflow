@@ -34,8 +34,8 @@ def member(d):
     return dict(name=name, instructions=text(d["instructions"], 1000))
 
 
-def snapshot(root, project=False):
-    path = "HEAD:" + (".piper.json" if project else "piper.json")
+def committed(root, filename):
+    path = "HEAD:" + filename
 
     def read(*args):
         return subprocess.check_output(
@@ -48,11 +48,31 @@ def snapshot(root, project=False):
         read("-t").strip() == b"blob" and int(read("-s")) <= 65536,
         "Expected a committed JSON file under 64 KiB",
     )
-    config = json.loads(read("blob"))
+    return json.loads(read("blob"))
+
+
+def organization(root):
+    config = committed(root, "enterprise.json")
+    require(isinstance(config, dict) and set(config) == {
+        "organization", "required", "challenge", "recommend", "assistants"
+    }, "Check enterprise.json fields")
+    text(config["organization"], 80)
+    for key in ("required", "challenge", "recommend", "assistants"):
+        values = config[key]
+        require(isinstance(values, list) and len(values) <= 32)
+        for value in values:
+            text(value)
+    require(config["assistants"] and set(config["assistants"]) <= {"claude", "cursor", "codex"},
+            "Select at least one supported assistant")
+    return config
+
+
+def snapshot(root, project=False):
+    config = committed(root, ".piper.json" if project else "piper.json")
     allowed = (
         {"defaults", "guidance"}
         if project
-        else {"team", "required", "defaults", "guidance", "repositories", "incubator"}
+        else {"team", "enterprise", "required", "defaults", "guidance", "repositories", "incubator"}
     )
     require(
         isinstance(config, dict) and not set(config) - allowed,
@@ -60,6 +80,8 @@ def snapshot(root, project=False):
     )
     if not project:
         text(config.get("team"), 80)
+        if "enterprise" in config:
+            text(config["enterprise"], 80)
         members = config.get("incubator", [])
         require(isinstance(members, list) and len(members) <= 32)
         config["incubator"] = [member(m) for m in members]
@@ -79,8 +101,15 @@ def snapshot(root, project=False):
     return config
 
 
-def setup(db, user, root, project, approval):
+def setup(db, user, root, project, approval, enterprise=None):
     team = snapshot(root)
+    if enterprise or "enterprise" in team:
+        policy = organization(enterprise or root)
+        require(team.get("enterprise") == policy["organization"],
+                "Team and enterprise names do not match")
+        team["policy"] = policy
+        team["required"] = policy["required"] + team.get("required", [])
+        team["guidance"] = policy["recommend"] + team.get("guidance", [])
     plan = dict(
         team=team,
         project=snapshot(project, True) if project else {},
@@ -141,6 +170,10 @@ def load(db, user, feature="", repos=()):
             for k, v in projects.items()
         },
     )
+    if "policy" in team:
+        policy = team["policy"]
+        context.update(enterprise=policy["organization"], challenge=policy["challenge"],
+                       assistants=policy["assistants"])
     shared = team.get("incubator", [])
     saved = get("notebook", feature) or {}
     notes = {
