@@ -11,6 +11,24 @@ PIPER_CLI="$PWD/plugins/pied-piper/skills/team-desk/scripts/piper.py"
 piper() { python3 -I "$PIPER_CLI" "$@"; }
 ```
 
+### Join in the browser
+
+Ask “Piper, set me up with Decision Intelligence for this project.” Use an existing approved checkout of the configuration. Preview the wizard with fictional data or choose one of the real examples.
+
+```sh
+piper onboard --demo --open
+piper onboard /trusted/team --enterprise-config /trusted/org --project /projects/web --open
+piper onboard /trusted/teams --team "Decision Intelligence" --project /projects/web --open
+```
+
+A named search reads committed piper.json files in direct Git children of the supplied directory. A missing or ambiguous name requires an explicit checkout. Add --enterprise-config if enterprise.json lives separately. Use --home for a dedicated team home. The optional --project selects a local Git checkout. Piper loads committed .piper.json when present. No project file is needed for coaching.
+
+1. Check the workspace and allowed assistants. Opt into personal coaching only if you want it for the current Git identity. Leaving the box unchecked preserves any existing choice.
+2. Check the sources, required rules and suggestions. Expand Full configuration to see all settings. Save once to approve that exact snapshot. Changed guidance requires a fresh review.
+3. Copy the starter prompt into your preferred assistant. The wizard installs no client hooks and grants no account access.
+
+Keep the link private. The local server stops after saving or after ten minutes. If your browser runs on another machine, use the [terminal workflow](#developer) below. The demo never writes settings.
+
 ### Platform owner
 
 Use an existing private Git checkout. Preview the defaults, create the file, then tailor enterprise.json and have it reviewed and committed through your normal process.

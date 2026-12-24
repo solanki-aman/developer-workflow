@@ -203,14 +203,19 @@ def main():
     join = sub.add_parser("join", help="Preview or approve committed guidance")
     join.add_argument("config", type=Path)
     join.add_argument("--approve")
+    wizard = sub.add_parser("onboard", help="Review a team in your local browser")
+    wizard.add_argument("config", type=Path, nargs="?", help="Trusted team checkout or parent with --team")
+    wizard.add_argument("--team", help="Match the team name in a trusted directory of checkouts")
+    wizard.add_argument("--demo", action="store_true", help="Try sample settings without saving")
+    wizard.add_argument("--open", action="store_true", help="Open the private link in a browser")
     health = sub.add_parser("doctor", help="Check local dependencies and compare committed settings")
     health.add_argument("--config", type=Path)
     health.add_argument("--check-auth", action="store_true")
     context = sub.add_parser("context", help="Read approved local guidance in any assistant")
     context.add_argument("--assistant", choices=["claude", "cursor", "codex"])
-    for p in (create, join, health):
+    for p in (create, join, health, wizard):
         p.add_argument("--enterprise-config", type=Path)
-    for p in (join, health, context):
+    for p in (join, health, context, wizard):
         p.add_argument("--project", type=Path)
         p.add_argument("--home", type=Path, default=Path.home()/".pied-piper")
         p.add_argument("--user", default=os.getenv("USER", "Developer"))
@@ -222,6 +227,9 @@ def main():
         else:
             args.user = text(args.user, 100)
             db = args.home / "desk.sqlite"
+            if args.action == "onboard":
+                runpy.run_path(str(HERE / "onboard.py"))["launch"](args, team)
+                return
             if args.action == "context":
                 repos = [("current", args.project, "HEAD")] if args.project else []
                 result = team["load"](db, args.user, repos=repos)["context"]

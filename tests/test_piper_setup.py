@@ -5,6 +5,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/pied-piper/skills/team-desk/scripts"
 
@@ -88,6 +90,72 @@ class Setup(unittest.TestCase):
         result = self.cli(*args)
         self.assertEqual(result["project_hooks"]["codex"], "Piper reference found")
         self.assertNotIn("private", json.dumps(result))
+
+    def wizard(self, *args):
+        proc = subprocess.Popen([sys.executable, "-I", SCRIPTS/"piper.py", "onboard",
+                                 "--home", self.home, *args], stdout=subprocess.PIPE,
+                                text=True, cwd=self.root)
+        def cleanup():
+            if proc.poll() is None:
+                proc.terminate()
+            proc.wait(timeout=5)
+            proc.stdout.close()
+        self.addCleanup(cleanup)
+        self.assertIn("Private setup", proc.stdout.readline())
+        address, token = proc.stdout.readline().strip().split("/#")
+        def post(route, body=None, key=token, origin=address):
+            req = Request(address + "/" + route, json.dumps(body or {}).encode(),
+                          {"Origin": origin, "X-Piper": key, "Content-Type":"application/json"})
+            with urlopen(req, timeout=5) as response:
+                return json.load(response)
+        return post, proc
+
+    def test_demo_without_writes(self):
+        post, proc = self.wizard("--demo")
+        for options in (dict(key="wrong"), dict(origin="https://example.invalid")):
+            with self.assertRaises(HTTPError) as error:
+                post("preview", **options)
+            self.assertEqual(error.exception.code, 403)
+        sample = post("preview")
+        self.assertTrue(sample["demo"])
+        self.assertTrue(post("apply", dict(approval="demo", coach=True))["demo"])
+        self.assertEqual(proc.wait(timeout=4), 0)
+        self.assertFalse(self.home.exists())
+
+    def test_named_team_and_coaching(self):
+        self.configure()
+        self.git(self.app, "config", "user.email", "user@example.invalid")
+        post, proc = self.wizard(self.root, "--team", "editors", "--project", self.app,
+                                 "--enterprise-config", self.org)
+        state = post("preview")
+        self.assertNotIn("user@example.invalid", str(state))
+        self.assertTrue(state["coaching"])
+        self.assertFalse(self.home.exists())
+        self.assertTrue(post("apply", dict(approval=state["plan"]["approval"], coach=True))["enabled"])
+        self.assertEqual(proc.wait(timeout=4), 0)
+        self.assertTrue((self.home/"private-coaching/preferences.sqlite").exists())
+        self.assertEqual(self.cli("context", "--home", self.home)["team"], "Editors")
+
+    def test_project_change_requires_new_preview(self):
+        self.configure()
+        post, _ = self.wizard(self.team, *self.opts)
+        approval = post("preview")["plan"]["approval"]
+        (self.app/".piper.json").write_text('{"guidance":["Changed"]}')
+        self.commit(self.app)
+        with self.assertRaises(HTTPError) as error:
+            post("apply", dict(approval=approval, coach=False))
+        self.assertEqual(error.exception.code, 409)
+        self.assertFalse(self.home.exists())
+
+    def test_project_without_rules(self):
+        self.configure()
+        (self.app/".piper.json").unlink()
+        self.commit(self.app)
+        post, _ = self.wizard(self.team, *self.opts)
+        plan = post("preview")["plan"]
+        self.assertEqual(plan["project"], {})
+        post("apply", dict(approval=plan["approval"], coach=False))
+        self.assertFalse((self.home/"private-coaching").exists())
 
     def test_wrong_organization(self):
         self.configure()
