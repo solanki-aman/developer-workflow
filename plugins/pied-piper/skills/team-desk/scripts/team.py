@@ -57,11 +57,18 @@ def organization(root):
 
 
 def validate_org(config):
-    require(isinstance(config, dict) and set(config) - {"design"} == {
+    require(isinstance(config, dict) and set(config) - {"design", "agent_access"} == {
         "organization", "required", "challenge", "recommend", "assistants"
     }, "Check enterprise.json fields")
     if "design" in config:
         runpy.run_path(str(Path(__file__).with_name("design.py")))["validate"](config["design"])
+    access = config.get("agent_access", {})
+    require(isinstance(access,dict) and set(access) <= {"claude","codex","cursor","acp"},
+            "Check standalone agent names")
+    for modes in access.values():
+        require(isinstance(modes,list) and 0 < len(modes) <= 6 and
+                all(isinstance(m,str) and m in ("discuss","research","prototype","implement","review","ship")
+                    for m in modes), "Check standalone agent modes")
     text(config["organization"], 80)
     for key in ("required", "challenge", "recommend", "assistants"):
         values = config[key]
@@ -70,6 +77,7 @@ def validate_org(config):
             text(value)
     require(config["assistants"] and set(config["assistants"]) <= {"claude", "cursor", "codex"},
             "Select at least one supported assistant")
+    require(set(access) - {"acp"} <= set(config["assistants"]), "Agent excluded from assistant list")
     return config
 
 
@@ -217,6 +225,7 @@ def load(db, user, feature="", repos=(), include_design=False):
             context["assistants"] = assigned["policy"]["assistants"]
     if "policy" in team:
         policy = team["policy"]
+        context["agent_access"] = policy.get("agent_access", {})
         context.update(enterprise=policy["organization"], challenge=policy["challenge"],
                        assistants=policy["assistants"])
     if include_design:

@@ -329,7 +329,10 @@ class Space:
             return state
 
 
-def server(page, data, model=None, port=0, origin=None, generate=answer, shared=None, vault=None):
+def server(page, data, model=None, port=0, origin=None, generate=answer, shared=None, vault=None, runtime=None):
+    if runtime:
+        check(not (vault or origin or model))
+        private = runpy.run_path(str(Path(__file__).with_name("agents.py")))["private_request"]
     if vault:
         check(not (origin or model or shared or data.get("profiles")))
     if origin:
@@ -370,6 +373,8 @@ def server(page, data, model=None, port=0, origin=None, generate=answer, shared=
                 )
             ):
                 return self.reply(403)
+            if runtime and self.path.startswith("/agent/"):
+                return private(self, runtime, local.removeprefix("http://"))
             if self.path == "/enter":
                 return self.reply(200, page.encode(), "text/html; charset=utf-8")
             if self.path not in (("/sync", "/devices") if vault else ("/sync", "/updates")):
@@ -431,7 +436,13 @@ def serve(page, data, model, args):
             vault.configure(args.direct)
             threading.Thread(target=vault.worker,args=(shutdown,),daemon=True).start()
     shared = (args.home / "desk.sqlite", args.feature) if args.feature and not vault else None
-    http, url = server(page, data, model, args.port, args.origin, shared=shared,vault=vault)
+    runtime = None
+    if getattr(args, "agents", False):
+        runtime = runpy.run_path(str(Path(__file__).with_name("agents.py")))["Runtime"](
+            args.home, args.user, args.acp)
+    http, url = server(page, data, model, args.port, args.origin, shared=shared,vault=vault,runtime=runtime)
+    if runtime:
+        print("My agent · local pairing code · never share:", runtime.secret, flush=True)
     print(
         "Private space · Keep this link secret · Ctrl+C ends the space", url, flush=True
     )
@@ -451,3 +462,5 @@ def serve(page, data, model, args):
             pass
         finally:
             shutdown.set()
+            if runtime:
+                runtime.close()

@@ -1,0 +1,17 @@
+#agentDesk{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:15px;width:min(590px,94vw);max-height:90dvh;overflow:auto;padding:0;box-sizing:border-box}
+#agentDesk::backdrop{background:#091a3080}
+#agentDesk section{padding:clamp(16px,4vw,28px);display:block}
+#agentDesk header{position:static;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;height:auto;background:none;padding:0;border:0}
+#agentDesk h2{margin:0;font-size:24px;letter-spacing:-.03em}
+#agentDesk p,#agentDesk small{font-size:14px;color:var(--muted);line-height:1.5}
+#agentDesk form{display:grid;gap:14px}
+#agentDesk label{display:grid;gap:5px;min-width:0;font-size:14px;font-weight:550}
+#agentDesk :is(button,textarea,select,input){background:var(--base);border:1px solid var(--line);color:var(--ink);padding:10px;border-radius:8px;min-width:0;max-width:100%;box-sizing:border-box;font-size:14px;height:auto}
+#agentDesk textarea{width:100%;resize:vertical;min-height:100px}
+#agentDesk button{cursor:pointer;font-weight:600}
+#agentDesk button:disabled{cursor:default;opacity:.55}
+#agentDesk #agentRun,#agentPair button{background:var(--forest);color:var(--paper)}
+#agentDesk .agentChoices,#agentDesk .agentContinue{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#agentDesk .agentChoices label{flex:1 1 135px}
+#agentDesk pre{font:15px/1.55 Geist,system-ui;white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;overflow:auto;user-select:text}
+#agentDesk [hidden]{display:none!important}

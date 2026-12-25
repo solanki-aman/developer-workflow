@@ -57,6 +57,8 @@ function workspace() {
   const labels = {claude:"Claude Code",cursor:"Cursor",codex:"Codex"};
   rows([["Organization",t.enterprise],["Project",state.project?.split(/[\\/]/).pop() || "Team settings only"],
         ["Allowed tools",t.policy?.assistants.map(a=>labels[a]).join(" · ")],
+        ["Private agent tasks",t.policy ? Object.entries(t.policy.agent_access || {}).map(
+          ([id,modes])=>(labels[id] || "ACP")+" · "+modes.join(", ")).join(" / ") || "Disabled for this team" : ""],
         ["Repositories",(t.repositories || []).slice(0,3).join(" · ") + (t.repositories?.length>3?" …":"") || ""]]);
   if(t.repositories?.length>3){
     const more=add(content,"details");

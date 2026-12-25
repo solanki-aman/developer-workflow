@@ -101,7 +101,7 @@ def init(args):
         require(not any((args.workspace, args.enterprise_config, args.github, args.reviews)),
                 "Discovery is for team setup")
         filename = "enterprise.json"
-        draft = dict(organization=name, assistants=["claude", "cursor", "codex"],
+        draft = dict(organization=name, agent_access={}, assistants=["claude", "cursor", "codex"],
                      required=["Keep personal history out of shared artifacts.",
                                "Use approved services and sanitized demo data."],
                      challenge=["Explain new dependencies and irreversible operations."],
@@ -153,7 +153,7 @@ def hook_status(path):
 
 def doctor(args, db):
     tools = {name: bool(shutil.which(name)) for name in
-             ("git", "gh", "claude", "cursor", "codex", "node", "ffmpeg", "ffprobe")}
+             ("git", "gh", "claude", "cursor", "cursor-agent", "codex", "node", "ffmpeg", "ffprobe")}
     state = team["load"](db, args.user)
     report = dict(installed=tools, team=state["context"]["team"],
                   snapshot="uncompared" if state["digest"] else "not joined",
@@ -194,10 +194,13 @@ def doctor(args, db):
 
 
 def main():
+    if sys.argv[1:2] == ["agents"]:
+        return runpy.run_path(str(HERE / "agents.py"))["main"](sys.argv[2:])
     if sys.argv[1:2] == ["design"]:
         return runpy.run_path(str(HERE / "design.py"))["main"](sys.argv[2:])
     parser = argparse.ArgumentParser(prog="piper", description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("agents", help="Detect approved local coding agents or open a private panel")
     sub.add_parser("design", help="Discover, prototype, compare or import a design system")
     create = sub.add_parser("init", help="Preview a starter. Add --write to create it")
     kind = create.add_mutually_exclusive_group(required=True)

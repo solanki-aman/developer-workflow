@@ -28,6 +28,10 @@ Replay a synthetic finance response in three layouts. Step through a late update
 python3 -I plugins/pied-piper/skills/team-desk/scripts/piper.py design prototype examples/handoff/handoff.json --out /tmp/finance-review.html
 ```
 
+## Ask your coding agent privately
+
+Run `python3 -I plugins/pied-piper/skills/team-desk/scripts/piper.py agents serve` from the checkout. Pair locally, select an approved agent and task, and review the answer before sharing. [My agent](plugins/pied-piper/skills/team-desk/private-agents.md) also works inside local people-only Spaces. Enterprise teams opt in per agent and task.
+
 ## Join your team
 
 On [managed Macs](plugins/pied-piper/skills/team-desk/team.md#managed-macs), ask “Piper, set me up.” IT can distribute the team and enterprise settings in a macOS configuration profile. Run `piper onboard --open` with the documented CLI shortcut to review your assigned team without a configuration checkout.
