@@ -51,7 +51,8 @@ function rows(values) {
 }
 function workspace() {
   const t = state.plan.team;
-  $("#demo").hidden = !state.demo;
+  $("#demo").hidden = !state.demo && !t.managed;
+  $("#demo").textContent = t.managed ? "Managed by your organization" : "Sample · no changes";
   heading(0,t.team,"Check your workspace and choose how Piper should help you. You’ll review the team rules before anything is saved.");
   const labels = {claude:"Claude Code",cursor:"Cursor",codex:"Codex"};
   rows([["Organization",t.enterprise],["Project",state.project?.split(/[\\/]/).pop() || "Team settings only"],

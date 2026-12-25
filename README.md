@@ -22,6 +22,8 @@ Use the [coach skill](plugins/pied-piper/skills/coach/) in a normal conversation
 
 ## Join your team
 
+On [managed Macs](plugins/pied-piper/skills/team-desk/team.md#managed-macs), ask “Piper, set me up.” IT can distribute the team and enterprise settings in a macOS configuration profile. Run `piper onboard --open` with the documented CLI shortcut to review your assigned team without a configuration checkout.
+
 > Piper, set me up with Decision Intelligence for this project.
 
 Use the [local setup wizard](plugins/pied-piper/skills/team-desk/team.md#join-in-the-browser) to confirm your workspace, choose personal Git coaching and review your team settings. Start with the sample below from this checkout. It uses fictional data and saves nothing.

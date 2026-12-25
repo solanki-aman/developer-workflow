@@ -62,7 +62,15 @@ class Session:
         self.db = args.home / "desk.sqlite"
         self.user = args.user
         self.setup = team["setup"]
-        self.root = resolve_team(args.config, args.team, team)
+        assigned = team["managed_team"]()
+        if assigned:
+            if args.team and args.team.strip().casefold() != assigned["team"].strip().casefold():
+                raise ValueError("Requested team differs from your device assignment. Contact IT.")
+            if args.config or args.enterprise_config:
+                raise ValueError("Use onboard without configuration paths on this managed Mac.")
+            self.root = None
+        else:
+            self.root = resolve_team(args.config, args.team, team)
         self.enterprise = args.enterprise_config
         self.project = None
         self.checkout = None
@@ -84,8 +92,8 @@ class Session:
         except subprocess.SubprocessError as exc:
             raise ValueError("Check committed piper.json, enterprise.json and project settings") from exc
         previous = team["load"](self.db, self.user)["context"]["team"]
-        self.preview = dict(plan=plan, previous=previous, source=str(self.root),
-                            policySource=str(self.enterprise or self.root) if "policy" in plan["team"] else None,
+        self.preview = dict(plan=plan, previous=previous, source="Managed by your organization" if assigned else str(self.root),
+                            policySource=str(self.enterprise or self.root) if not assigned and "policy" in plan["team"] else None,
                             project=str(self.checkout) if self.checkout else None,
                             coaching=bool(self.email and "@" in self.email))
 

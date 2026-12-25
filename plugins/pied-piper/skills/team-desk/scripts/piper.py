@@ -154,6 +154,10 @@ def doctor(args, db):
     report = dict(installed=tools, team=state["context"]["team"],
                   snapshot="uncompared" if state["digest"] else "not joined",
                   github_auth="unchecked", slack="unchecked", conduit="unchecked")
+    if "management" in state["context"]:
+        report["management"] = state["context"]["management"]
+        report["assigned_team"] = state["context"].get("assigned_team")
+        report["snapshot"] = report["management"]
     if args.project:
         report["project_hooks"] = {
             client: hook_status(args.project / filename)
@@ -201,7 +205,11 @@ def main():
     create.add_argument("--include-proposals", action="store_true")
     create.add_argument("--write", action="store_true")
     join = sub.add_parser("join", help="Preview or approve committed guidance")
-    join.add_argument("config", type=Path)
+    export = sub.add_parser("mdm", help="Export a macOS team assignment for IT review")
+    export.add_argument("config", type=Path)
+    export.add_argument("--enterprise-config", type=Path, required=True)
+    export.add_argument("--output", type=Path, required=True)
+    join.add_argument("config", type=Path, nargs="?")
     join.add_argument("--approve")
     wizard = sub.add_parser("onboard", help="Review a team in your local browser")
     wizard.add_argument("config", type=Path, nargs="?", help="Trusted team checkout or parent with --team")
@@ -222,7 +230,15 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     try:
-        if args.action == "init":
+        if args.action == "mdm":
+            config = team["snapshot"](args.config)
+            policy = team["organization"](args.enterprise_config)
+            body = team["mdm"]["profile"](policy, config)
+            require(args.output.suffix == ".mobileconfig", "Choose a .mobileconfig output")
+            with args.output.open("xb") as out:
+                out.write(body)
+            result = dict(team=config["team"], output=str(args.output), signed=False, installed=False)
+        elif args.action == "init":
             result = init(args)
         else:
             args.user = text(args.user, 100)

@@ -4,6 +4,7 @@ import hashlib, json, re, runpy, subprocess
 from pathlib import Path
 from datetime import datetime, timezone
 
+mdm = runpy.run_path(str(Path(__file__).with_name("managed.py")))
 memory = runpy.run_path(str(Path(__file__).with_name("memory.py")))
 
 
@@ -52,7 +53,10 @@ def committed(root, filename):
 
 
 def organization(root):
-    config = committed(root, "enterprise.json")
+    return validate_org(committed(root, "enterprise.json"))
+
+
+def validate_org(config):
     require(isinstance(config, dict) and set(config) == {
         "organization", "required", "challenge", "recommend", "assistants"
     }, "Check enterprise.json fields")
@@ -68,7 +72,10 @@ def organization(root):
 
 
 def snapshot(root, project=False):
-    config = committed(root, ".piper.json" if project else "piper.json")
+    return validate_config(committed(root, ".piper.json" if project else "piper.json"), project)
+
+
+def validate_config(config, project=False):
     allowed = (
         {"defaults", "guidance"}
         if project
@@ -101,15 +108,35 @@ def snapshot(root, project=False):
     return config
 
 
-def setup(db, user, root, project, approval, enterprise=None):
-    team = snapshot(root)
-    if enterprise or "enterprise" in team:
-        policy = organization(enterprise or root)
+def combine(team, policy):
+    if policy:
         require(team.get("enterprise") == policy["organization"],
                 "Team and enterprise names do not match")
         team["policy"] = policy
         team["required"] = policy["required"] + team.get("required", [])
         team["guidance"] = policy["recommend"] + team.get("guidance", [])
+    return team
+
+
+def managed_team():
+    assignment = mdm["assignment"]()
+    if assignment is None:
+        return None
+    team = validate_config(assignment["team"])
+    team["managed"] = True
+    return combine(team, validate_org(assignment["organization"]))
+
+
+def setup(db, user, root, project, approval, enterprise=None):
+    team = managed_team()
+    if team is not None:
+        require(root is None and enterprise is None,
+                "This Mac has an assigned team. Omit team and enterprise paths.")
+    else:
+        require(root is not None, "No managed team found. Supply a trusted team checkout.")
+        team = snapshot(root)
+        if enterprise or "enterprise" in team:
+            combine(team, organization(enterprise or root))
     plan = dict(
         team=team,
         project=snapshot(project, True) if project else {},
@@ -148,10 +175,19 @@ def load(db, user, feature="", repos=()):
     get = lambda k, f="": memory["lookup"](db, f, user, k)
     cache = get("team") or {}
     team = cache.get("team", {})
+    assigned = managed_team()
+    status = None
+    if assigned is not None:
+        status = "current" if team == assigned else "review required"
+        if status != "current":
+            cache, team = {}, {}
+    elif team.get("managed"):
+        status = "assignment removed"
+        cache, team = {}, {}
     projects = {}
     for alias, root, _ in repos:
         record = get("project:" + str(Path(root).resolve()))
-        if record and record["digest"] == cache.get("digest"):
+        if team and record and record["digest"] == cache.get("digest"):
             projects[alias] = record["config"]
     personal = get("members") or []
     prefs = get("preferences") or {}
@@ -170,6 +206,11 @@ def load(db, user, feature="", repos=()):
             for k, v in projects.items()
         },
     )
+    if status:
+        context["management"] = status
+        if assigned:
+            context["assigned_team"] = assigned["team"]
+            context["assistants"] = assigned["policy"]["assistants"]
     if "policy" in team:
         policy = team["policy"]
         context.update(enterprise=policy["organization"], challenge=policy["challenge"],

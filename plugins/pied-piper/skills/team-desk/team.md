@@ -11,6 +11,36 @@ PIPER_CLI="$PWD/plugins/pied-piper/skills/team-desk/scripts/piper.py"
 piper() { python3 -I "$PIPER_CLI" "$@"; }
 ```
 
+### Managed Macs
+
+IT can deliver one assigned team per Mac. Developers need Piper and Python on the Mac. They do not need access to the configuration repositories. Install Piper through the existing approved software channel separately.
+
+**Prepare the assignment.** On the release machine, verify the organization and team commits and inspect enterprise.json and piper.json. Run the exporter with trusted checkouts. Use the same directory twice if both files live together.
+
+```sh
+piper mdm /trusted/team --enterprise-config /trusted/org --output Editors.mobileconfig
+plutil -lint Editors.mobileconfig
+plutil -p Editors.mobileconfig
+```
+
+The exporter reads committed HEAD, validates the organization match and creates a new unsigned device profile. Inspect the embedded text for secrets, private URLs and inappropriate guidance. The profile includes shared AI teammate instructions if configured. It excludes local preferences, credentials from the environment, project checkouts and personal history. It does not sanitize arbitrary text in the files. The assignment is readable on the target device.
+
+**Pilot through MDM.** Follow your organization's signing and distribution process for [Apple managed preferences](https://developer.apple.com/documentation/devicemanagement/managedpreferences). Target one test Mac before expanding scope. The preference domain is `io.github.solanki-aman.piedpiper`. The forced key `TeamAssignment` contains a versioned JSON string. Only forced values are accepted. Use one assignment at a time. The identifiers are stable across exports so IT can replace the profile. Avoid overlapping groups.
+
+**Developer experience.** Ask “Piper, set me up” or use the following commands.
+
+```sh
+piper doctor
+piper onboard --open
+piper context --assistant claude
+```
+
+The wizard labels the managed source. Review the team settings once. Add --project /projects/web to include committed project guidance and offer optional coaching. Personal history remains a separate local choice. For terminal-only approval use `piper join` and then `piper join --approve REVIEWED_DIGEST`. Omit configuration paths. If the Mac reports no assignment when one is expected, check MDM delivery and the user session with IT.
+
+**Test updates and removal.** Expect doctor to report review required before approval, then current. Change a shared rule, regenerate and deploy the replacement. The next read should withhold stale guidance until reviewed again. Remove the profile and verify the previously approved managed team reports assignment removed and its guidance disappears. After removal normal unmanaged setup becomes available. Existing local journal data is retained. Restart ongoing assistant sessions to clear previously supplied context.
+
+The managed profile controls the source for Piper team setup. Use managed assistant settings, repository permissions and CI for access control and enforcement. This feature does not enroll devices, install hooks, revoke credentials or transmit analytics. Validate the Core Foundation read on an enrolled Mac before rollout.
+
 ### Join in the browser
 
 Ask “Piper, set me up with Decision Intelligence for this project.” Use an existing approved checkout of the configuration. Preview the wizard with fictional data or choose one of the real examples.
