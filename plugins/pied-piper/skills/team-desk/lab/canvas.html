@@ -1187,6 +1187,16 @@
       #deck button{border-radius:4px}
       <!--studio-css-->
       <!--space-css-->
+      #paper{background-color:var(--base);background-image:radial-gradient(var(--grid) .8px,transparent .9px);background-size:20px 20px}
+      #empty .firstMoves{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto;margin:20px 0;max-width:94%}
+      #empty .firstMoves button,#empty .firstMoves #start{margin:0;min-height:42px;padding:9px 15px;border-radius:var(--piper-radius);font-size:14px;font-weight:550}
+      #empty .firstMoves button:not(#start){border:var(--piper-rule);color:var(--ink);background:var(--paper)}
+      #empty .firstMoves button:not(#start):hover{background:var(--active)}
+      #empty .art{gap:12px;max-width:92%}
+      #empty .seed{border:var(--piper-rule);background:var(--paper);border-radius:var(--piper-radius);box-shadow:var(--depth)}
+      #paper .toolbar{border:var(--piper-rule);box-shadow:var(--float);border-radius:12px}
+      @media(max-height:590px){#empty .art,#empty .hero{display:none}}
+      @media(max-width:550px){#empty .firstMoves{gap:5px}#empty .firstMoves button,#empty .firstMoves #start{padding:8px;font-size:13px}#empty .art{display:none}}
       <!--flow-css-->
     </style>
   </head>
@@ -1237,8 +1247,12 @@
         <div id="stats"></div>
         <div id="empty">
           <img class="hero" data-piper alt="Pied Piper working on a laptop" />
-          <h2 class="pressTitle">Start with a question</h2>
-          <button id="start">New card</button>
+          <h2 class="pressTitle">What needs a decision?</h2>
+          <div class="firstMoves" role="group" aria-label="Start a canvas">
+            <button id="start" data-first="Idea">Sketch an idea</button>
+            <button data-first="Question">Ask a question</button>
+            <button data-first="API">Map an API</button>
+          </div>
           <div class="art">
             <button class="seed left" hidden></button
             ><button class="seed right" hidden></button>
@@ -1818,11 +1832,13 @@
           (c.edited ? " · edited" : "")
         );
       }
-      $("start").onclick = () => {
-        openNote();
-        reveal(true);
-        suggest();
-      };
+      document.querySelectorAll("[data-first]").forEach(button => {
+        button.onclick = () => {
+          openNote(button.dataset.first);
+          reveal(true);
+          suggest();
+        };
+      });
       const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
       let finishArrival = () => {};
       reduceMotion.addEventListener("change", () => finishArrival());

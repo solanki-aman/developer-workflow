@@ -128,7 +128,11 @@ class Session:
 
 def server(session):
     token = secrets.token_urlsafe(32)
-    assets = {"/": ("assets/onboard.html", "text/html; charset=utf-8"),
+    assets = {"/press.css": ("lab/press/press.css", "text/css"),
+              "/press.js": ("lab/press/press.js", "application/javascript"),
+              "/sans.woff2": ("lab/press/sans.woff2", "font/woff2"),
+              "/mono.woff2": ("lab/press/mono.woff2", "font/woff2"),
+              "/": ("assets/onboard.html", "text/html; charset=utf-8"),
               "/style.css": ("assets/onboard.css", "text/css"),
               "/app.js": ("assets/onboard.js", "application/javascript"),
               "/font": ("lab/press/sans.woff2", "font/woff2"),

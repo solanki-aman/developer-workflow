@@ -1,6 +1,6 @@
 "use strict";
 // Local review panes. All profile, Git and journal values are rendered as text.
-const labState = { roast: false, version: "7", policy: "guard", selected: 0 };
+const labState = { filter: "all", roast: false, version: "7", policy: "guard", selected: 0 };
 function mine(kind) {
   return state.rows.filter((e) => e.kind === kind && e.actor === state.user);
 }
@@ -55,11 +55,17 @@ function reviewLab() {
     contract: "The client and the API are in different meetings.",
     tests: "That one test got the whole stage. Bring back the ensemble.",
   };
+  const rating = f => state.feedback.rated.find(x => x.key === f.key && x.feature === state.feature);
+  const pending = r.findings.filter(f => !rating(f));
+  const choices = [["all","All",r.findings.length],["open","Unrated",pending.length],
+                   ["rated","Rated",r.findings.length-pending.length]];
+  const filters = '<div class="reviewFilters" role="group" aria-label="Filter by rating">' +
+    choices.map(([key,label,count]) => '<button type="button" data-act="reviewFilter" data-id="'+key+
+      '" aria-pressed="'+(labState.filter===key)+'">'+label+' <b>'+count+'</b></button>').join("") + '</div>';
   const findings = r.findings
+    .filter(f => labState.filter === "all" || Boolean(rating(f)) === (labState.filter === "rated"))
     .map((f) => {
-      const rated = state.feedback.rated.find(
-        (x) => x.key === f.key && x.feature === state.feature,
-      );
+      const rated = rating(f);
       return row(
         badge(f.topic, "hot"),
         (labState.roast
@@ -137,12 +143,12 @@ function reviewLab() {
     .join("");
   const gaps = r.gaps.map((g) => row(badge("Gap", "alt"), esc(g))).join("");
   return (
-    '<div class="hero"><div><span class="small">' +
+    '<div class="hero reviewIntro"><div><span class="small">' +
     esc(state.feature) +
     " · SELF-REVIEW</span><h1>" +
-    r.findings.length +
-    (r.findings.length === 1 ? " finding" : " findings") +
-    " to review</h1><p>" +
+    (pending.length ? pending.length + (pending.length === 1 ? " unrated finding" : " unrated findings")
+      : r.findings.length ? "All findings rated" : "No findings reported") +
+    "</h1><p>" +
     r.files.length +
     (r.files.length === 1 ? " changed path · " : " changed paths · ") +
     r.routes.length +
@@ -156,8 +162,9 @@ function reviewLab() {
     '<div class="grid"><div>' +
     box(
       "Review findings",
-      findings ||
-        empty("No configured check raised a finding. Check coverage below."),
+      filters + '<small>Ratings record usefulness. Check fixes separately.</small>' +
+        (findings || empty(r.findings.length ? "No findings match this filter." :
+          "No configured check raised a finding. Check coverage below.")),
       button("Report a miss", "miss"),
     ) +
     box(
@@ -444,6 +451,12 @@ function coach() {
 function customAction(act, id) {
   if (["think", "reproduce", "recordTest", "detach"].includes(act))
     return handleFinding(act, id);
+  if (act === "reviewFilter" && ["all","open","rated"].includes(id)) {
+    labState.filter = id;
+    render();
+    document.querySelector('.reviewFilters [aria-pressed="true"]')?.focus({preventScroll:true});
+    return;
+  }
   if (act === "roast") {
     labState.roast = !labState.roast;
     render();

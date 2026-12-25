@@ -53,11 +53,17 @@ function workspace() {
   const t = state.plan.team;
   $("#demo").hidden = !state.demo && !t.managed;
   $("#demo").textContent = t.managed ? "Managed by your organization" : "Sample · no changes";
-  heading(0,t.team,"Check your workspace and choose how Piper should help you. You’ll review the team rules before anything is saved.");
+  heading(0,t.team,"Confirm your workspace. You’ll review the rules before saving.");
   const labels = {claude:"Claude Code",cursor:"Cursor",codex:"Codex"};
   rows([["Organization",t.enterprise],["Project",state.project?.split(/[\\/]/).pop() || "Team settings only"],
         ["Allowed tools",t.policy?.assistants.map(a=>labels[a]).join(" · ")],
         ["Repositories",(t.repositories || []).slice(0,3).join(" · ") + (t.repositories?.length>3?" …":"") || ""]]);
+  if(t.repositories?.length>3){
+    const more=add(content,"details");
+    add(more,"summary","View all "+t.repositories.length+" repository entries");
+    const list=add(more,"ul");
+    for(const item of t.repositories)add(list,"li",item);
+  }
   if (state.previous && state.previous!==t.team)
     add(content,"p","This replaces the active team, "+state.previous+". Use a separate Piper home to keep both.").className="warning";
   if (state.coaching) {
@@ -84,6 +90,9 @@ function review() {
   };
   group("Configuration sources",[...new Set([state.source,state.policySource,state.project].filter(Boolean))],true);
   group("Required",t.required,true);
+  for(const [label,pack] of [["Enterprise",t.policy?.design],["Team",t.design]]) {
+    if(pack) group(label+" design files",Object.keys(pack));
+  }
   group("Questions Piper may ask",t.policy?.challenge);
   group("Recommendations",t.guidance);
   group("Project guidance",state.plan.project.guidance);

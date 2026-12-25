@@ -1003,3 +1003,27 @@ body.inSpace #editor #results {
 #rail .project small{display:none}
 #rail .project{padding-block:15px}
 @media(max-width:999px){#thread .dragMessage{display:none}}
+
+/* Links into the shared board stay separate from private notes. */
+#spacePanel #cardJump{
+  display:flex;align-items:center;gap:6px;overflow-x:auto;
+  padding:10px clamp(12px,2vw,30px);flex:none;
+  scrollbar-width:thin;border-bottom:var(--piper-rule)
+}
+#spacePanel #cardJump[hidden],#cardJump [hidden]{display:none}
+#cardJump button{
+  flex:none;min-height:34px;border:var(--piper-rule);background:var(--paper);
+  border-radius:var(--piper-radius);color:var(--ink);padding:6px 10px;
+  font-size:13px;font-weight:550;white-space:nowrap
+}
+#cardJump button:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--blue)}
+#cardJump button[data-jump="Question"]:before{background:var(--violet)}
+#cardJump button[data-jump="Decision"]:before{background:var(--forest)}
+#cardJump button:hover{border-color:var(--forest);background:var(--active)}
+#spacePanel #thread article.ai{background:var(--soft);border-left:3px solid var(--forest);border-radius:0 var(--piper-radius) var(--piper-radius) 0}
+#spacePanel #speak{background:var(--paper);border-radius:12px;box-shadow:var(--depth)}
+#spacePanel #speak:focus-within{box-shadow:0 0 0 3px var(--halo)}
+#rail #channels button[aria-pressed="true"]{background:var(--active);color:var(--forest);box-shadow:inset 3px 0 var(--forest);font-weight:650}
+#rail .project strong{letter-spacing:-.025em}
+#spacePanel #recovery{background:var(--soft);color:var(--berry);border-left:3px solid var(--berry)}
+@media(max-height:520px){#spacePanel #cardJump{display:none}}

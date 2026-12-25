@@ -288,6 +288,25 @@
   switchChannel(channel);
 
   function artifacts() {
+    const shortcuts = $("cardJump");
+    shortcuts.hidden = true;
+    for (const button of shortcuts.querySelectorAll("[data-jump]")) {
+      const kind = button.dataset.jump;
+      const matches = board.cards.filter(c => c.kind === kind);
+      button.hidden = !matches.length;
+      if (!matches.length) continue;
+      shortcuts.hidden = false;
+      button.textContent = matches.length + " " + kind.toLowerCase() + (matches.length === 1 ? "" : "s");
+      button.title = "Go to the next " + kind.toLowerCase() + " on the canvas";
+      button.onclick = () => {
+        if (!editor.hidden) return announce("Finish your open card first.");
+        const index = (matches.findIndex(c => c.id === selected) + 1) % matches.length;
+        openView("canvas");
+        select(matches[index].id);
+        fit();
+        announce(kind + " " + (index+1) + " of " + matches.length);
+      };
+    }
     $("artifactCount").textContent = board.cards.length;
     const cards = board.cards.map((card, i) => {
       const link = el("button", "");
