@@ -122,6 +122,10 @@ def init(args):
             draft["guidance"] = [s["proposal"] for s in signals]
             require(len(edges) + len(repos) <= 32, "Select a smaller scope or curate dependency links manually")
             draft["repositories"].extend(edges)
+    if args.design_system:
+        draft["design"] = runpy.run_path(str(HERE / "design.py"))["bundle"](args.design_system)
+        require(len((json.dumps(draft, indent=2)+"\n").encode()) <= 65536,
+                "Reduce the design bundle to fit the 64 KiB settings file")
     output = args.directory / filename
     if args.write:
         with output.open("x", encoding="utf8") as f:
@@ -190,8 +194,11 @@ def doctor(args, db):
 
 
 def main():
+    if sys.argv[1:2] == ["design"]:
+        return runpy.run_path(str(HERE / "design.py"))["main"](sys.argv[2:])
     parser = argparse.ArgumentParser(prog="piper", description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("design", help="Discover, prototype, compare or import a design system")
     create = sub.add_parser("init", help="Preview a starter. Add --write to create it")
     kind = create.add_mutually_exclusive_group(required=True)
     kind.add_argument("--enterprise", action="store_true")
@@ -199,6 +206,7 @@ def main():
     create.add_argument("--name", required=True)
     create.add_argument("--directory", type=Path, default=Path.cwd())
     create.add_argument("--workspace", type=Path)
+    create.add_argument("--design-system", type=Path)
     source = create.add_mutually_exclusive_group()
     source.add_argument("--github", metavar="OWNER/REPO")
     source.add_argument("--reviews", type=Path)

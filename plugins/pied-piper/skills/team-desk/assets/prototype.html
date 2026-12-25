@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Design review · Pied Piper</title>
+<style>
+:root{--accent:#086b55;--ink:#102c45;--line:#d6e1e7}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:#f1f5f7;overflow-wrap:anywhere}
+header{background:#10263f;color:white;padding:17px 5%;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header strong{color:#86edbf}main{max-width:1200px;margin:auto;padding:30px 4vw}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.15;letter-spacing:-.04em;margin:9px 0 12px}
+h2{font-size:21px;line-height:1.25;margin:6px 0 14px}h3{margin:0 0 10px;font-size:15px}
+small,dt{font-size:12px;font-weight:650;color:#48627b;text-transform:uppercase;letter-spacing:.07em}
+p{margin:5px 0 16px}nav,footer,.buttons{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+nav{margin:25px 0 14px}button,select{font:inherit;color:inherit;background:white;border:1px solid #bccdd5;border-radius:9px;padding:10px 14px;max-width:100%}
+button{cursor:pointer;font-weight:600}button[aria-pressed=true],#save{color:white;background:var(--accent);border-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #c4781a;outline-offset:3px}
+section,details{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;margin:12px 0}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:end}
+label{display:grid;gap:7px;min-width:0;flex:1 1 195px}
+#canvas{padding:clamp(16px,3vw,36px);border-top:4px solid var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:16px}
+.card{padding:17px;border:1px solid var(--line);border-radius:10px}
+.timeline .card{border:0;border-left:3px solid var(--accent);border-radius:0;margin:8px 0;background:#f6f9fa}
+dl{margin:0}dd{margin:2px 0 11px;font-size:17px}
+.bar{background:#dbe6e8;height:13px;margin:8px 0 16px;border-radius:4px;overflow:hidden}
+.bar div{background:var(--accent);height:100%}
+pre{white-space:pre-wrap;font:13px/1.6 monospace;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:650}footer{justify-content:space-between;padding:8px 0 20px}
+.notice{color:#733046;background:#fff0ee;padding:13px 16px;border-radius:9px}
+#trace{color:#51647b;font-size:13px}
+body.clean header,body.clean main>*:not(#canvas):not(#restore){display:none}
+body.clean #restore{display:block}#restore{display:none}
+</style></head>
+<body>
+<header><strong>Pied Piper</strong><span id="meta"></span></header>
+<main>
+<small id="feature"></small><h1 id="title"></h1><p id="task"></p>
+<nav aria-label="Design directions"></nav>
+<section class="controls">
+<label>Operation<select id="operation"></select></label>
+<label>Scenario<select id="scenario"></select></label>
+<div class="buttons"><button id="reset">Restart</button><button id="step">Next event</button></div>
+</section>
+<section id="canvas" aria-live="polite"></section>
+<button id="restore">Back to review</button>
+<footer><button id="clean">Isolate prototype</button><button id="save">Save direction</button></footer>
+<p id="trace"></p>
+<details><summary>API evidence and recovery</summary><div id="evidence"></div></details>
+<details><summary>Components and design guidance</summary><div id="rules"></div></details>
+<details><summary>Acceptance checks and open questions</summary><div id="questions"></div></details>
+</main>
+<script type="application/json" id="brief">__DATA__</script>
+<script>
+"use strict";
+const stamp = "__STAMP__";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("brief").textContent);
+const operations=data.api.filter(a=>a.examples.length);
+const design=data.design;
+const color=design.tokens["--color-primary"]||design.tokens["--accent"];
+if(/^#[\da-f]{6}$/i.test(color||"")){
+ const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+ if(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]<=.183)document.documentElement.style.setProperty("--accent",color);
+}
+function make(parent,tag,text,cls){
+ const el=document.createElement(tag);
+ if(text!=null)el.textContent=String(text);
+ if(cls)el.className=cls;
+ parent.append(el);return el;
+}
+function note(parent,label,value){make(parent,"h3",label);make(parent,"pre",typeof value==="string"?value:JSON.stringify(value,null,2))}
+$("meta").textContent="Design review · "+data.feature;
+$("feature").textContent=data.revision;
+$("title").textContent=data.title;$("task").textContent=data.task;
+const directions=["Focus","Compare","Timeline"];
+let direction=directions[0],op,scenario,events,n;
+for(const d of directions){
+ const b=make(document.querySelector("nav"),"button",d);
+ b.onclick=()=>{direction=d;draw()};
+}
+operations.forEach((a,i)=>$("operation").add(new Option(a.operation,i)));
+function change(){
+ op=operations[$("operation").selectedIndex];
+ $("scenario").replaceChildren();
+ op.examples.forEach((c,i)=>$("scenario").add(new Option(c.state,i)));
+ choose();
+}
+function choose(){
+ scenario=op.examples[$("scenario").selectedIndex];
+ events=Array.isArray(scenario.response)?scenario.response:[scenario.response];
+ n=events.length;draw();
+}
+function card(parent,event,label){
+ const block=make(parent,"div",null,"card");
+ make(block,"small",label);
+ const obj=event && typeof event==="object"&&!Array.isArray(event)?event:{value:event};
+ const list=make(block,"dl");
+ for(const [key,value] of Object.entries(obj)){
+  if(key==="blockId"||key==="event")continue;
+  make(list,"dt",key);
+  make(list,"dd",value===null?"Unavailable":typeof value==="object"?JSON.stringify(value):value);
+ }
+ if(typeof obj.amount==="number" && typeof obj.plan==="number" && obj.plan>0 && obj.amount>=0){
+  if(direction==="Focus"){
+   const delta=obj.amount-obj.plan;
+   make(block,"h2",Math.abs(delta).toLocaleString("en-US")+(delta>0?" above plan":delta<0?" below plan":" difference from plan"));
+   return;
+  }
+  const max=Math.max(obj.amount,obj.plan);
+  for(const k of ["plan","amount"]){
+   make(block,"small",k);
+   make(make(block,"div",null,"bar"),"div").style.width=(obj[k]/max*100)+"%";
+  }
+ }
+}
+function draw(){
+ for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-pressed",String(b.textContent===direction));
+ const canvas=$("canvas");canvas.replaceChildren();
+ make(canvas,"small",op.evidence+" · "+scenario.state+" · "+n+" / "+events.length);
+ make(canvas,"h2",n<events.length?"Waiting for results…":scenario.state);
+ if(direction==="Focus")make(canvas,"p",data.task);
+ if(direction==="Compare")make(canvas,"p","Review the current values alongside the expected behavior.");
+ if(direction==="Timeline")make(canvas,"p","Inspect each response in arrival order, including intermediate values.");
+ $("step").disabled=n>=events.length;$("reset").disabled=!n;
+ const seen=events.slice(0,n);
+ if(!events.length)make(canvas,"p","No results in this response.");
+ else if(direction==="Timeline"){
+  const list=make(canvas,"div",null,"timeline");
+  seen.forEach((e,i)=>card(list,e,(i+1)+" · "+(e?.event||"Response")));
+ }else{
+  const slots=new Map();
+  seen.forEach((e,i)=>{
+   const key=e?.blockId!=null?"block:"+e.blockId:i;
+   if(e?.event==="complete")return;
+   slots.set(key,e?.event==="update"?{...slots.get(key),...e}:e);
+  });
+  const list=make(canvas,"div",null,direction==="Compare"?"grid":"timeline");
+  for(const [key,e] of slots)card(list,e,e?.event||"Response");
+  if(direction==="Compare" && n===events.length){
+   const panel=make(list,"div",null,"card");make(panel,"small","Expected behavior");make(panel,"p",scenario.ux);
+  }
+ }
+ if(n===events.length && (Number(scenario.status)>=400 || seen.some(e=>e?.event==="error")))
+  make(canvas,"p",scenario.ux,"notice");
+ $("trace").textContent=op.method+" "+op.route+" · "+op.evidence+" · "+op.source;
+ const ev=$("evidence");ev.replaceChildren();
+ note(ev,"Access",op.access);note(ev,"Fields",op.fields);note(ev,"Recovery",op.recovery);
+ note(ev,"Selected example",scenario);
+}
+$("operation").onchange=change;$("scenario").onchange=choose;
+$("step").onclick=()=>{n=Math.min(events.length,n+1);draw()};
+$("reset").onclick=()=>{n=0;draw()};
+$("clean").onclick=()=>{document.body.classList.add("clean");$("restore").focus()};
+$("restore").onclick=()=>{document.body.classList.remove("clean");$("clean").focus()};
+$("save").onclick=()=>{
+ const selected={fingerprint:stamp,feature:data.feature,revision:data.revision,direction,operation:op.operation,
+                  scenario:scenario.state,events:n,evidence:op.evidence};
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(selected,null,2)],{type:"application/json"}));
+ link.download="direction.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+for(const rule of design.rules)note($("rules"),rule.source,rule.text);
+note($("rules"),"Components from the handoff",data.components);
+note($("rules"),"Catalog",design.components);note($("rules"),"Local candidates",design.candidates);
+note($("rules"),"Tokens",design.tokens);
+note($("questions"),"Checks",data.checks);note($("questions"),"Open questions",data.questions);
+change();
+</script></body></html>

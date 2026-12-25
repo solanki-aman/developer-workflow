@@ -20,6 +20,14 @@ Pied Piper coaches developers inside **Claude Code, Codex and Cursor**. It helps
 
 Use the [coach skill](plugins/pied-piper/skills/coach/) in a normal conversation. With Claude mods enabled, bare `/piper` drafts a coaching request for you to review. Explicit commands such as `/piper demo` and `/piper JIRA-203 pulse` retain their workspace views. [Local memory](plugins/pied-piper/skills/coach/memory.md) and [edit hooks](checks/) are optional. The host determines which skills and hooks run. Coaching never grants permission to publish.
 
+## Try a design before implementing it
+
+Replay a synthetic finance response in three layouts. Step through a late update, switch to an access denial and save a direction. The [design workflow](plugins/pied-piper/skills/team-desk/prototype.md) supports approved enterprise and team design systems, local component discovery, visual comparisons and optional read-only Open Design imports.
+
+```sh
+python3 -I plugins/pied-piper/skills/team-desk/scripts/piper.py design prototype examples/handoff/handoff.json --out /tmp/finance-review.html
+```
+
 ## Join your team
 
 On [managed Macs](plugins/pied-piper/skills/team-desk/team.md#managed-macs), ask “Piper, set me up.” IT can distribute the team and enterprise settings in a macOS configuration profile. Run `piper onboard --open` with the documented CLI shortcut to review your assigned team without a configuration checkout.

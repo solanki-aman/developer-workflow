@@ -57,9 +57,11 @@ def organization(root):
 
 
 def validate_org(config):
-    require(isinstance(config, dict) and set(config) == {
+    require(isinstance(config, dict) and set(config) - {"design"} == {
         "organization", "required", "challenge", "recommend", "assistants"
     }, "Check enterprise.json fields")
+    if "design" in config:
+        runpy.run_path(str(Path(__file__).with_name("design.py")))["validate"](config["design"])
     text(config["organization"], 80)
     for key in ("required", "challenge", "recommend", "assistants"):
         values = config[key]
@@ -79,13 +81,15 @@ def validate_config(config, project=False):
     allowed = (
         {"defaults", "guidance"}
         if project
-        else {"team", "enterprise", "required", "defaults", "guidance", "repositories", "incubator"}
+        else {"team", "design", "enterprise", "required", "defaults", "guidance", "repositories", "incubator"}
     )
     require(
         isinstance(config, dict) and not set(config) - allowed,
         "Unsupported field. Only declarative configuration is accepted.",
     )
     if not project:
+        if "design" in config:
+            runpy.run_path(str(Path(__file__).with_name("design.py")))["validate"](config["design"])
         text(config.get("team"), 80)
         if "enterprise" in config:
             text(config["enterprise"], 80)
@@ -171,7 +175,7 @@ def setup(db, user, root, project, approval, enterprise=None):
     return dict(**plan, approval=digest, applied=bool(approval))
 
 
-def load(db, user, feature="", repos=()):
+def load(db, user, feature="", repos=(), include_design=False):
     get = lambda k, f="": memory["lookup"](db, f, user, k)
     cache = get("team") or {}
     team = cache.get("team", {})
@@ -215,6 +219,9 @@ def load(db, user, feature="", repos=()):
         policy = team["policy"]
         context.update(enterprise=policy["organization"], challenge=policy["challenge"],
                        assistants=policy["assistants"])
+    if include_design:
+        context["design"] = {k: v["design"] for k, v in
+                             (("Enterprise", team.get("policy", {})), ("Team", team)) if "design" in v}
     shared = team.get("incubator", [])
     saved = get("notebook", feature) or {}
     notes = {
