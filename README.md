@@ -52,7 +52,7 @@ python3 -I plugins/pied-piper/skills/team-desk/scripts/piper.py onboard --demo -
 
 - **“Learn from my commits here.”** [Personal coaching](plugins/pied-piper/skills/team-desk/coaching.md) looks for recurring risks in your own changes. Enable it per checkout, mute a topic or forget the setting.
 - **“Open a live Space for this decision.”** [Work together](plugins/pied-piper/skills/team-desk/lab.md#start-a-space) on chat and canvas cards. Remote teammates need an approved private HTTPS route to the host.
-- **“Prepare this feature for review.”** [Set up slide and demo branding once](plugins/pied-piper/skills/team-desk/team.md#slide-and-demo-branding), then [build a PPT Master showcase](plugins/pied-piper/skills/prepare-pr/showcase/) with a silent annotated walkthrough and one editable slide from approved captures. Keep both outside the code repository.
+- **“Prepare this feature for review.”** [Set up slide and demo branding once](plugins/pied-piper/skills/team-desk/team.md#slide-and-demo-branding), then [build a feature showcase](plugins/pied-piper/skills/prepare-pr/showcase/) with a silent annotated walkthrough and one editable slide from approved captures. Keep both outside the code repository.
 
 <details>
 <summary>Optional workspace, collaboration and visual tools</summary>
@@ -378,7 +378,7 @@ The [coaching guide](plugins/pied-piper/skills/team-desk/coaching.md) explains s
 ## Add optional tools
 
 - **Development hooks** — [Map actual checkouts](checks/) in a trusted profile. Run `python3 checks/devflow.py --profile /path/to/feature.json review` for a JSON report. Replace `review` with `config claude`, `config cursor` or `config codex` to preview hook settings. Only mapped JSON identifiers are compared. No automatic service discovery or runtime guarantees.
-- **Feature media** — Embed approved screenshots in the PR. Use the [showcase builder](plugins/pied-piper/skills/prepare-pr/showcase/) to export both files together. PPT Master authors the executive slide and demo frames. FFmpeg assembles the silent recording.
+- **Feature media** — Embed approved screenshots in the PR. Use the [showcase builder](plugins/pied-piper/skills/prepare-pr/showcase/) to export both files together. Piper generates the executive slide and demo frames. FFmpeg assembles the silent recording.
 
 - **Browser examples** — The [Team Desk walkthrough](examples/team-desk/) and [Review Lab](examples/review-lab/) show the optional dashboard. Only `--dashboard` starts the local server. The [standalone board demo](ui/index.html) stores its own data in the browser.
 

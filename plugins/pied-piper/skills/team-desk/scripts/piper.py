@@ -185,9 +185,8 @@ def doctor(args, db):
             ["gh", "auth", "status"], timeout=12, capture_output=True).returncode == 0
             else "check credentials or connectivity")
     report["media_modules"] = subprocess.run(
-        [sys.executable, "-I", "-c", "from PIL import Image, ImageOps"],
+        [sys.executable, "-I", "-c", "from PIL import Image, ImageOps, ImageFont; from pptx import Presentation; assert hasattr(ImageOps, 'contain')"],
         capture_output=True, timeout=6).returncode == 0
-    report["media_skill"] = "Check ppt-master in the host assistant"
     if args.config:
         plan = team["setup"](db, args.user, args.config, args.project, None, args.enterprise_config)
         active = team["memory"]["lookup"](db, "", args.user, "team") or {}
@@ -209,7 +208,7 @@ def main():
         return runpy.run_path(str(HERE / "design.py"))["main"](sys.argv[2:])
     parser = argparse.ArgumentParser(prog="piper", description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
-    sub.add_parser("showcase", help="Check branding, brief PPT Master or render a demo")
+    sub.add_parser("showcase", help="Check branding, preview a slide or render a demo")
     sub.add_parser("agents", help="Detect approved local coding agents or open a private panel")
     sub.add_parser("design", help="Discover, prototype, compare or import a design system")
     create = sub.add_parser("init", help="Preview a starter. Add --write to create it")

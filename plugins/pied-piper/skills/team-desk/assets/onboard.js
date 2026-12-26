@@ -102,7 +102,7 @@ function review() {
       if(!media.has(key))media.set(key,key+" · "+value.trim()+" ("+label+")");
     }
   }
-  group("PPT Master · slides and demos",[...media.values(),...(media.size<4?["Brand setup incomplete"]:[])]);
+  group("Executive slides and demos",[...media.values(),...(media.size<4?["Brand setup incomplete"]:[])]);
   group("Questions Piper may ask",t.policy?.challenge);
   group("Recommendations",t.guidance);
   group("Project guidance",state.plan.project.guidance);

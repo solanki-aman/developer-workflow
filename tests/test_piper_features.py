@@ -34,7 +34,7 @@ class Features(unittest.TestCase):
             from pptx import Presentation
             from PIL import Image
         except ImportError:
-            self.skipTest("Install python-pptx and Pillow for synthetic media fixtures")
+            self.skipTest("Install python-pptx and Pillow for local media rendering")
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             story = root / "story.json"
@@ -45,7 +45,6 @@ class Features(unittest.TestCase):
                         scenes=[dict(scene, clip="save.mp4"), dict(scene, image="result.png")])
             work = root/"work"
             def render(action="build"):
-
                 story.write_text(json.dumps(plan))
                 cmd=[sys.executable,"-I",SCRIPTS/"piper.py","showcase",action,story,
                      "--home",root,"--user","dev"]
@@ -63,26 +62,32 @@ class Features(unittest.TestCase):
             team=runpy.run_path(str(SCRIPTS/"team.py"))
             policy=dict(organization="Org",required=[],recommend=[],assistants=["claude"],challenge=[],
                         design={"tokens.css":"--media-background:#FFFFFF;--media-text:#000000;"})
+            media=runpy.run_path(str(SKILLS/"prepare-pr/showcase/media.py"))
+            with self.assertRaises(ValueError):
+                media["font_path"]("Piper Missing Test Family")
+            from PIL import ImageFont
+            face=ImageFont.truetype(media["font_path"]("DejaVu Sans" if sys.platform.startswith("linux") else "Arial"),24).getname()[0]
             config=dict(team="Team",enterprise="Org",design={"tokens.css":
-                "--media-background:#EEEEEE;--media-accent:#123456;--media-font:Arial;"})
+                "--media-background:#EEEEEE;--media-accent:#123456;--media-font:"+face+";"})
             team["memory"]["remember"](root/"desk.sqlite","","dev","team",
                 dict(team=team["combine"](config,policy),digest="fixture"))
             result=render("brief")
             self.assertEqual(result.returncode,0,result.stderr)
             brief=json.loads((work/"brief.json").read_text())
             self.assertEqual(brief["brand"]["background"],"#FFFFFF")
-            self.assertEqual(brief["brand"]["font"],"Arial")
-            self.assertEqual(brief["skill"],"ppt-master")
-            self.assertTrue((work/"poster.png").exists())
-            self.assertNotEqual(render().returncode,0)
-            ppt=Presentation()
-            ppt.slide_width=12192000
-            ppt.slide_height=6858000
-            slide=ppt.slides.add_slide(ppt.slide_layouts[0])
-            slide.shapes.title.text=plan["outcome"]+" head"
-            ppt.save(work/"executive-summary.pptx")
+            self.assertEqual(brief["brand"]["font"],face)
+            self.assertNotIn("skill",brief)
+            ppt=Presentation(work/"executive-summary.pptx")
+            self.assertEqual(len(ppt.slides),1)
+            texts=[s.text for s in ppt.slides[0].shapes if s.has_text_frame]
+            for key in ("outcome","before","benefit"):
+                self.assertIn(plan[key],texts)
+            self.assertTrue(any(s.shape_type==13 for s in ppt.slides[0].shapes))
             for scene in brief["scenes"]:
-                Image.new("RGB",(1920,1080),"white").save(work/scene["frame"])
+                with Image.open(work/scene["frame"]) as im:
+                    self.assertEqual(im.size,(1920,1080))
+                    self.assertEqual(im.getpixel((76,39)),(18,52,86))
+                    self.assertGreater(im.getpixel((960,540))[2],240)
             plan["benefit"]="Changed"
             self.assertIn("Regenerate",render().stderr)
             plan["benefit"]="Choose either draft"

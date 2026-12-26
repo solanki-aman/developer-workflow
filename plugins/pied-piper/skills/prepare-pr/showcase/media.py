@@ -1,4 +1,4 @@
-"""Prepare a PPT Master handoff and assemble reviewed assets locally."""
+"""Author and assemble branded slides and silent demos locally."""
 import argparse
 import hashlib
 import json
@@ -54,7 +54,7 @@ def brief(args):
                   "Check "+name)
             out[name] = value.strip()
         return out
-    task = dict(skill="ppt-master",brand=branding(args),poster=poster,scenes=[],
+    task = dict(layout="piper-1",brand=branding(args),poster=poster,scenes=[],
                 slide=fields(data,dict(feature=64,revision=64,outcome=96,before=126,benefit=126)))
     files = []
     for i,s in enumerate(scenes,1):
@@ -96,6 +96,139 @@ def still(file,scene):
         return cropped.convert("RGBA")
 
 
+def font_path(family):
+    """Resolve a real installed font. Fontconfig can silently substitute another family."""
+    from PIL import ImageFont
+    def matches(file):
+        try:
+            face, style = ImageFont.truetype(str(file), 32).getname()
+            return face.casefold() == family.casefold() and style.lower() in (
+                "regular", "normal", "book", "roman", "medium")
+        except (OSError, ValueError):
+            return False
+    if shutil.which("fc-match"):
+        file = subprocess.check_output(["fc-match","-f","%{file}",family], text=True,timeout=10)
+        if file and matches(file):
+            return file
+    for folder in (Path.home()/"Library/Fonts",Path("/Library/Fonts"),Path("/System/Library/Fonts"),
+                   Path(os.environ.get("WINDIR","C:/Windows"))/"Fonts",Path.home()/".local/share/fonts",
+                   Path("/usr/share/fonts"),Path("/usr/local/share/fonts")):
+        if folder.is_dir():
+            for file in sorted(folder.rglob("*")):
+                if file.suffix.lower() in (".ttf",".otf",".ttc") and matches(file):
+                    return str(file)
+    raise ValueError("Install the approved regular font family before rendering: "+family)
+
+
+def fit_text(path, text, width, height, maximum, minimum, single=False):
+    from PIL import ImageFont
+    for size in range(maximum,minimum-1,-1):
+        font = ImageFont.truetype(path,size)
+        lines = []
+        for word in text.split():
+            if font.getlength(word)>width:
+                break
+            if lines and font.getlength(lines[-1]+" "+word)<=width:
+                lines[-1]+=" "+word
+            else:
+                lines.append(word)
+        else:
+            if (not single or len(lines)==1) and len(lines)*size*1.3<=height:
+                return font,lines
+    raise ValueError("Shorten this text for the approved font: "+text[:48])
+
+
+def executive(task, folder, face):
+    from PIL import Image
+    from pptx import Presentation
+    from pptx.util import Pt
+    from pptx.dml.color import RGBColor
+    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.enum.text import MSO_ANCHOR
+    brand, copy = task["brand"],task["slide"]
+    deck = Presentation()
+    deck.slide_width,deck.slide_height = Pt(960),Pt(540)
+    slide = deck.slides.add_slide(deck.slide_layouts[6])
+    def color(key):
+        return RGBColor.from_string(brand[key][1:].upper())
+    slide.background.fill.solid()
+    slide.background.fill.fore_color.rgb = color("background")
+    def rule(x,y,w,h):
+        shape = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE,Pt(x),Pt(y),Pt(w),Pt(h))
+        shape.fill.solid()
+        shape.fill.fore_color.rgb = color("accent")
+        shape.line.fill.background()
+    def label(text,x,y,w,h,size,minimum,bold=False):
+        font,lines = fit_text(face,text,w*(.89 if bold else .96),h,size,minimum)
+        frame = slide.shapes.add_textbox(Pt(x),Pt(y),Pt(w),Pt(h)).text_frame
+        frame.margin_left=frame.margin_top=frame.margin_bottom=frame.margin_right=0
+        frame.word_wrap=False
+        frame.auto_size=None
+        frame.vertical_anchor=MSO_ANCHOR.TOP
+        for index,line in enumerate(lines):
+            p = frame.add_paragraph() if index else frame.paragraphs[0]
+            p.text=line
+            p.line_spacing=Pt(font.size*1.26)
+            p.space_before=p.space_after=Pt(0)
+            p.font.name=brand["font"]
+            p.font.size=Pt(font.size)
+            p.font.bold=bold
+            p.font.color.rgb=color("text")
+    rule(38,31,28,5)
+    label(copy["feature"],78,24,844,24,13,10,True)
+    label(copy["outcome"],38,59,884,99,36,23,True)
+    for i,(title,key) in enumerate((("Before","before"),("What changes","benefit"))):
+        y=178+155*i
+        rule(38,y,4,18)
+        label(title,52,y-1,292,24,15,13,True)
+        label(copy[key],38,y+31,310,117,17,13)
+    poster=folder/"poster.png"
+    with Image.open(poster) as im:
+        ratio=min(544/im.width,306/im.height)
+        w,h=im.width*ratio,im.height*ratio
+    slide.shapes.add_picture(str(poster),Pt(378+(544-w)/2),Pt(174+(306-h)/2),Pt(w),Pt(h))
+    rule(38,496,884,1)
+    label("Revision "+copy["revision"],38,505,884,20,11,9)
+    deck.save(folder/"executive-summary.pptx")
+
+
+def compose(overlay, capture, scene, brand):
+    from PIL import ImageDraw,ImageOps
+    im = ImageOps.contain(capture,(1776,784))
+    x,y = (1920-im.width)//2,158+(784-im.height)//2
+    overlay.alpha_composite(im,(x,y))
+    if "focus" in scene:
+        coords = [a+round(v*n) for a,v,n in zip((x,y)*2,rect(scene["focus"]),im.size*2)]
+        ImageDraw.Draw(overlay).rectangle(coords,outline=brand["accent"],width=5)
+
+
+def author(task,files,folder):
+    from PIL import Image,ImageDraw
+    brand=task["brand"]
+    face=font_path(brand["font"])
+    total=len(files)
+    for i,(scene,file) in enumerate(zip(task["scenes"],files),1):
+        capture=still(file,scene)
+        if i-1==task["poster"]:
+            capture.save(folder/"poster.png")
+        frame=Image.new("RGBA",(1920,1080),brand["background"])
+        draw=ImageDraw.Draw(frame)
+        def line(value,x,y,w,maximum,minimum,bold=False):
+            font,lines=fit_text(face,value,w,maximum*1.31,maximum,minimum,single=True)
+            check(len(lines)==1,"Shorten the caption")
+            draw.text((x,y),value,fill=brand["text"],font=font,anchor="lm",stroke_width=int(bold))
+        draw.rectangle((72,36,111,43),fill=brand["accent"])
+        line(task["slide"]["feature"],130,40,1460,26,19)
+        line(f"{i:02}  /  {total:02}",1690,40,158,26,20)
+        line(scene["title"],72,103,1776,50,32,True)
+        line(scene["caption"],72,1002,1776,36,24)
+        draw.rectangle((0,1070,round(1920*i/total)-1,1079),fill=brand["accent"])
+        compose(frame,capture,scene,brand)
+        frame.convert("RGB").save(folder/scene["frame"])
+    executive(task,folder,face)
+    validate_slide(folder/"executive-summary.pptx",task)
+
+
 def validate_slide(path,task):
     with zipfile.ZipFile(path) as deck:
         check(sum(n.startswith("ppt/slides/slide") and n.endswith(".xml") for n in deck.namelist())==1,
@@ -114,7 +247,7 @@ def validate_slide(path,task):
 
 
 def render(task,files,work,tmp):
-    from PIL import Image,ImageDraw,ImageOps
+    from PIL import Image
     dest = tmp/"export"
     dest.mkdir(mode=0o700)
     deck = local(work,"executive-summary.pptx")
@@ -127,21 +260,14 @@ def render(task,files,work,tmp):
             overlay = frame.convert("RGBA")
         layer = tmp/f"{i}.png"
         box = (72,158,1848,942)
-        color = task["brand"]["background"]
-        overlay.paste(color,box)
         if scene["clip"]:
+            color = task["brand"]["background"]
             overlay.paste((0,0,0,0),box)
             inputs = ["-i",file,"-i",layer,"-filter_complex",
                 "[0:v]setpts=PTS-STARTPTS,scale=1776:784:force_original_aspect_ratio=decrease,"
                 "pad=1920:1080:(ow-iw)/2:158+(784-ih)/2:color="+color+",setsar=1[app];"
                 "[app][1:v]overlay=0:0,fps=30[v]","-map","[v]"]
         else:
-            im = ImageOps.contain(still(file,scene),(1776,784))
-            x,y = (1920-im.width)//2,158+(784-im.height)//2
-            overlay.alpha_composite(im,(x,y))
-            if "focus" in scene:
-                coords = [a+round(v*n) for a,v,n in zip((x,y)*2,rect(scene["focus"]),im.size*2)]
-                ImageDraw.Draw(overlay).rectangle(coords,outline=task["brand"]["accent"],width=5)
             inputs = ["-loop","1","-framerate","30","-i",layer]
         overlay.save(layer)
         ff(*inputs,"-an","-sn","-map_metadata","-1","-t",str(scene["seconds"]),"-c:v","libx264",
@@ -185,14 +311,13 @@ def main(argv=None):
                 dest = tmp/"brief"
                 dest.mkdir(mode=0o700)
                 design["write"](dest/"brief.json",task)
-                i = task["poster"]
-                still(files[i],task["scenes"][i]).save(dest/"poster.png")
-                print("Use the installed ppt-master skill with brief.json and poster.png. Review all outputs before build.")
+                author(task,files,dest)
+                print("Review executive-summary.pptx and the annotated scene previews before build.")
             else:
-                check(args.reviewed,"Review the PPT Master slide and frame exports before --reviewed")
+                check(args.reviewed,"Review the generated slide and scene previews before --reviewed")
                 work = args.work.resolve(strict=True)
                 check(json.loads(design["read"](local(work,"brief.json")))==task,
-                      "Brand, story or captures changed. Regenerate the PPT Master brief.")
+                      "Brand, story or captures changed. Regenerate the showcase previews.")
                 dest = render(task,files,work,tmp)
             check(not os.path.lexists(args.out),"Choose a new output directory")
             dest.rename(args.out)
