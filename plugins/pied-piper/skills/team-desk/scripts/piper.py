@@ -126,6 +126,13 @@ def init(args):
         draft["design"] = runpy.run_path(str(HERE / "design.py"))["bundle"](args.design_system)
         require(len((json.dumps(draft, indent=2)+"\n").encode()) <= 65536,
                 "Reduce the design bundle to fit the 64 KiB settings file")
+    if args.media_tokens:
+        pack = draft.setdefault("design", {})
+        values = dict(zip(("background","text","accent","font"),args.media_tokens))
+        pack["tokens.css"] = pack.get("tokens.css","")+"\n:root {\n"+ "".join(
+            f"  --media-{k}: {v};\n" for k,v in values.items())+"}\n"
+        runpy.run_path(str(HERE / "design.py"))["validate"](pack)
+        require(len((json.dumps(draft, indent=2)+"\n").encode()) <= 65536,"Reduce the design bundle")
     output = args.directory / filename
     if args.write:
         with output.open("x", encoding="utf8") as f:
@@ -177,11 +184,10 @@ def doctor(args, db):
         report["github_auth"] = ("authenticated" if subprocess.run(
             ["gh", "auth", "status"], timeout=12, capture_output=True).returncode == 0
             else "check credentials or connectivity")
-    if tools["node"]:
-        report["media_modules"] = subprocess.run(
-            ["node", "-e", "require.resolve('pptxgenjs');require.resolve('@napi-rs/canvas')"],
-            cwd=HERE.parent.parent / "prepare-pr/showcase", capture_output=True, timeout=6
-        ).returncode == 0
+    report["media_modules"] = subprocess.run(
+        [sys.executable, "-I", "-c", "from PIL import Image, ImageOps"],
+        capture_output=True, timeout=6).returncode == 0
+    report["media_skill"] = "Check ppt-master in the host assistant"
     if args.config:
         plan = team["setup"](db, args.user, args.config, args.project, None, args.enterprise_config)
         active = team["memory"]["lookup"](db, "", args.user, "team") or {}
@@ -194,12 +200,16 @@ def doctor(args, db):
 
 
 def main():
+    if sys.argv[1:2] == ["showcase"]:
+        media = HERE.parents[1] / "prepare-pr/showcase/media.py"
+        return runpy.run_path(str(media))["main"](sys.argv[2:])
     if sys.argv[1:2] == ["agents"]:
         return runpy.run_path(str(HERE / "agents.py"))["main"](sys.argv[2:])
     if sys.argv[1:2] == ["design"]:
         return runpy.run_path(str(HERE / "design.py"))["main"](sys.argv[2:])
     parser = argparse.ArgumentParser(prog="piper", description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("showcase", help="Check branding, brief PPT Master or render a demo")
     sub.add_parser("agents", help="Detect approved local coding agents or open a private panel")
     sub.add_parser("design", help="Discover, prototype, compare or import a design system")
     create = sub.add_parser("init", help="Preview a starter. Add --write to create it")
@@ -210,6 +220,7 @@ def main():
     create.add_argument("--directory", type=Path, default=Path.cwd())
     create.add_argument("--workspace", type=Path)
     create.add_argument("--design-system", type=Path)
+    create.add_argument("--media-tokens",nargs=4,metavar=("BACKGROUND","TEXT","ACCENT","FONT"))
     source = create.add_mutually_exclusive_group()
     source.add_argument("--github", metavar="OWNER/REPO")
     source.add_argument("--reviews", type=Path)

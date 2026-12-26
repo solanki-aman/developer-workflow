@@ -95,7 +95,7 @@ piper doctor --config /trusted/team --enterprise-config /trusted/org --project /
 
 Use the digest returned by your preview. Review and approve each project separately. Use --home with a dedicated directory per team and pass the same home and user to Team Desk. For separate enterprise checkouts use piper join instead of desk.py --setup. For a shared checkout keep enterprise.json and piper.json together. Joining never enables [personal history](coaching.md), installs hooks or posts messages.
 
-Doctor compares the approved snapshot with local commits only. Update trusted checkouts separately, review changes and join again. Existing snapshots remain usable offline until replaced or disconnected. No automatic revocation. Use Team Desk Preferences to disconnect. A hook reference is a static indicator only. Verify actual events with your approved client. Run with --check-auth for a gh authentication check. Set NODE_PATH as in the [showcase guide](../prepare-pr/showcase/README.md) when using external dependencies. Slack and Conduit require separate checks in the company environment.
+Doctor compares the approved snapshot with local commits only. Update trusted checkouts separately, review changes and join again. Existing snapshots remain usable offline until replaced or disconnected. No automatic revocation. Use Team Desk Preferences to disconnect. A hook reference is a static indicator only. Verify actual events with your approved client. Run with --check-auth for a gh authentication check. For media, check Pillow, FFmpeg and the approved PPT Master skill in the host. Slack and Conduit require separate checks in the company environment.
 
 ### Continue a feature
 
@@ -183,3 +183,25 @@ printf '%s' '{"metric":"review","value":12,"evidence":"Sample only, 30 minutes b
 Metrics are review, onboarding, defects and resumes. Totals are voluntary observations, never verified tests, automatic telemetry or proof of ROI. No usage report is uploaded.
 
 The ordinary SQLite journal is unencrypted. Protect access at the OS level. Local user names separate views and are not authentication. Avoid sensitive payloads. Disable external models unless approved. Inspect any brief or export before sharing. Use separate homes for demonstrations and production teams. The sample dashboard uses a separate demo database. Enterprise installation, routing and access policies must be validated in your own environment.
+
+## Slide and demo branding
+
+An organization owner or team lead configures media once. From the team-desk directory, preview the settings below using approved values in place of the example palette. Choose one scope. Append `--write` to create the new configuration in the chosen settings checkout after review.
+
+```sh
+python3 -I scripts/piper.py init --enterprise --name Example --media-tokens '#FFFFFF' '#102442' '#00775C' 'Source Sans 3'
+python3 -I scripts/piper.py init --team --name Editors --media-tokens '#FFFFFF' '#102442' '#00775C' 'Source Sans 3'
+```
+
+For existing settings, merge these declarations into the design bundle's `tokens.css` and update the committed design snapshot. The existing `--design-system DIRECTORY` option imports the same file during initialization. Use one source per token.
+
+```css
+:root {
+  --media-background: #FFFFFF;
+  --media-text: #102442;
+  --media-accent: #00775C;
+  --media-font: Source Sans 3;
+}
+```
+
+Use six-digit hex colors with a text-to-background contrast ratio of at least 4.5. Specify one installed font family without quotes in CSS. Enterprise values win per token. Teams may supply missing values. Use the normal committed settings or managed profile flow. Review and join the updated snapshot. Run `python3 -I scripts/piper.py showcase brand` to verify the effective values. Missing branding blocks showcase generation only. See the [PPT Master workflow](../prepare-pr/showcase/README.md).

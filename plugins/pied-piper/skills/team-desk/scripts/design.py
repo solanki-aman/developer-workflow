@@ -37,10 +37,40 @@ def bundle(folder):
     return validate(result)
 
 
+# Narrow, portable subset of CSS for presentation and video authoring.
+MEDIA = ("background", "text", "accent", "font")
+
+
+def media_tokens(layers, complete=True):
+    result = {}
+    for label, pack in layers:
+        css = re.sub(r"/\*.*?\*/", "", pack.get("tokens.css", ""), flags=re.S)
+        seen = set()
+        for key, value in re.findall(r"--media-([\w-]+)\s*:\s*([^;{}]*)", css):
+            value = value.strip()
+            check(key in MEDIA and key not in seen, "Unknown or duplicate media token in " + label)
+            seen.add(key)
+            pattern = r"[A-Za-z][A-Za-z0-9 .-]{0,63}" if key == "font" else r"#[a-fA-F0-9]{6}"
+            check(re.fullmatch(pattern, value), "Invalid --media-" + key)
+            result.setdefault(key, value)
+    if complete:
+        missing = sorted(set(MEDIA) - result.keys())
+        check(not missing, "Set organization or team --media- tokens for " + ", ".join(missing))
+    if "background" in result and "text" in result:
+        def luminance(color):
+            channels = [int(color[i:i+2], 16)/255 for i in (1,3,5)]
+            linear = [v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4 for v in channels]
+            return sum(a*b for a,b in zip(linear, (.2126,.7152,.0722)))
+        low, high = sorted(luminance(result[k]) for k in ("text","background"))
+        check((high+.05)/(low+.05) >= 4.5, "Increase media text contrast against background")
+    return result
+
+
 def validate(data):
     check(isinstance(data, dict) and set(data) <= set(FILES), "Unsupported design file")
     for value in data.values():
         check(isinstance(value, str) and len(value.encode()) <= 65536, "Expected bounded design text")
+    media_tokens([("design",data)], complete=False)
     if "components.json" in data:
         catalog = json.loads(data["components.json"])
         check(isinstance(catalog, dict) and len(catalog) <= 150 and

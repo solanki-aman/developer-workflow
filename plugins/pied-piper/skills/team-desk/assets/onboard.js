@@ -95,6 +95,14 @@ function review() {
   for(const [label,pack] of [["Enterprise",t.policy?.design],["Team",t.design]]) {
     if(pack) group(label+" design files",Object.keys(pack));
   }
+  const media=new Map();
+  for(const [label,pack] of [["Enterprise",t.policy?.design],["Team",t.design]]){
+    const css=(pack?.["tokens.css"]||"").replace(/\/\*[\s\S]*?\*\//g,"");
+    for(const [,key,value] of css.matchAll(/--media-([\w-]+)\s*:\s*([^;{}]*)/g)){
+      if(!media.has(key))media.set(key,key+" · "+value.trim()+" ("+label+")");
+    }
+  }
+  group("PPT Master · slides and demos",[...media.values(),...(media.size<4?["Brand setup incomplete"]:[])]);
   group("Questions Piper may ask",t.policy?.challenge);
   group("Recommendations",t.guidance);
   group("Project guidance",state.plan.project.guidance);

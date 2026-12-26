@@ -1,0 +1,205 @@
+"""Prepare a PPT Master handoff and assemble reviewed assets locally."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
+
+SCRIPTS = Path(__file__).resolve().parents[2]/"team-desk/scripts"
+design = runpy.run_path(str(SCRIPTS/"design.py"))
+check = design["check"]
+
+
+def branding(args):
+    team = runpy.run_path(str(SCRIPTS/"team.py"))
+    ctx = team["load"](args.home/"desk.sqlite",args.user,include_design=True)["context"]
+    check(ctx.get("management") in (None,"current"),"Review your managed assignment first")
+    return design["media_tokens"](ctx["design"].items())
+
+
+def local(root, name):
+    check(isinstance(name,str) and not Path(name).is_absolute(),"Use a relative path")
+    file = (root/name).resolve(strict=True)
+    check(file.is_relative_to(root) and file.is_file() and file.stat().st_size <= 256*1024**2,
+          "Missing, oversized or external asset")
+    return file
+
+
+def rect(values):
+    x,y,w,h = values
+    check(0<=x<x+w<=1 and 0<=y<y+h<=1,"Invalid crop or focus")
+    return x,y,x+w,y+h
+
+
+def brief(args):
+    story = args.story.resolve(strict=True)
+    data = json.loads(design["read"](story))
+    check(data.get("approved") is True,"Review the story and mark approved first")
+    scenes = data["scenes"]
+    check(2<=len(scenes)<=12,"Supply 2–12 scenes")
+    check(all(s["revision"]==data["revision"] for s in scenes),"Capture revision mismatch")
+    poster = data.get("poster",len(scenes)-1)
+    check(type(poster) is int and 0<=poster<len(scenes),"Invalid poster")
+    def fields(obj, names):
+        out = {}
+        for name,size in names.items():
+            value = obj[name]
+            check(isinstance(value,str) and value.strip() and value.isprintable() and len(value)<=size,
+                  "Check "+name)
+            out[name] = value.strip()
+        return out
+    task = dict(skill="ppt-master",brand=branding(args),poster=poster,scenes=[],
+                slide=fields(data,dict(feature=64,revision=64,outcome=96,before=126,benefit=126)))
+    files = []
+    for i,s in enumerate(scenes,1):
+        check(("image" in s)!=("clip" in s),"Choose one image or clip")
+        clip = "clip" in s
+        file = local(story.parent,s["clip" if clip else "image"])
+        check(file.suffix.lower() in ((".mp4",".webm",".mov") if clip else (".png",".jpg",".jpeg",".webp")),
+              "Unsupported capture")
+        check(type(s["seconds"]) is int and 2<=s["seconds"]<=15,"Use 2–15 seconds")
+        scene = fields(s,dict(title=58,caption=94))
+        for key in ("crop","focus"):
+            if key in s:
+                check(not clip,"Crop and focus require a still")
+                rect(s[key])
+                scene[key] = s[key]
+        scene.update(seconds=s["seconds"],frame=f"frame-{i}.png",clip=clip,
+                     captureHash=hashlib.sha256(file.read_bytes()).hexdigest())
+        task["scenes"].append(scene)
+        files.append(file)
+    return task,files
+
+
+def ff(*args):
+    subprocess.run(["ffmpeg","-nostdin","-v","error","-protocol_whitelist","file,pipe",*args],
+                   check=True,timeout=180)
+
+
+def still(file,scene):
+    from PIL import Image
+    if scene["clip"]:
+        from io import BytesIO
+        file = BytesIO(subprocess.check_output(["ffmpeg","-nostdin","-v","error","-protocol_whitelist",
+            "file,pipe","-i",file,"-frames:v","1","-f","image2pipe","-vcodec","png","-"],timeout=60))
+    with Image.open(file) as im:
+        check(im.width*im.height<=32000000,"Capture too large")
+        box = rect(scene.get("crop",[0,0,1,1]))
+        cropped = im.crop(tuple(round(v*n) for v,n in zip(box,im.size*2)))
+        check(min(cropped.size)>=40,"Capture too small")
+        return cropped.convert("RGBA")
+
+
+def validate_slide(path,task):
+    with zipfile.ZipFile(path) as deck:
+        check(sum(n.startswith("ppt/slides/slide") and n.endswith(".xml") for n in deck.namelist())==1,
+              "Expected one executive slide")
+        def xml(name):
+            check(deck.getinfo(name).file_size<=8*1024**2,"Excessive slide XML")
+            return ET.fromstring(deck.read(name))
+        size = xml("ppt/presentation.xml").find("{*}sldSz")
+        check(size is not None and abs(int(size.attrib["cx"])/int(size.attrib["cy"])-16/9)<.001,
+              "Use a 16:9 slide")
+        slide = xml("ppt/slides/slide1.xml")
+        text = "".join(t.text or "" for t in slide.findall(".//{*}t"))
+        for key in ("outcome","revision"):
+            check("".join(task["slide"][key].split()) in "".join(text.split()),
+                  "Missing editable "+key+" on slide")
+
+
+def render(task,files,work,tmp):
+    from PIL import Image,ImageDraw,ImageOps
+    dest = tmp/"export"
+    dest.mkdir(mode=0o700)
+    deck = local(work,"executive-summary.pptx")
+    validate_slide(deck,task)
+    shutil.copyfile(deck,dest/deck.name)
+    parts = []
+    for i,(scene,file) in enumerate(zip(task["scenes"],files)):
+        with Image.open(local(work,scene["frame"])) as frame:
+            check(frame.format=="PNG" and frame.size==(1920,1080),"Expected 1920×1080 PNG")
+            overlay = frame.convert("RGBA")
+        layer = tmp/f"{i}.png"
+        box = (72,158,1848,942)
+        color = task["brand"]["background"]
+        overlay.paste(color,box)
+        if scene["clip"]:
+            overlay.paste((0,0,0,0),box)
+            inputs = ["-i",file,"-i",layer,"-filter_complex",
+                "[0:v]setpts=PTS-STARTPTS,scale=1776:784:force_original_aspect_ratio=decrease,"
+                "pad=1920:1080:(ow-iw)/2:158+(784-ih)/2:color="+color+",setsar=1[app];"
+                "[app][1:v]overlay=0:0,fps=30[v]","-map","[v]"]
+        else:
+            im = ImageOps.contain(still(file,scene),(1776,784))
+            x,y = (1920-im.width)//2,158+(784-im.height)//2
+            overlay.alpha_composite(im,(x,y))
+            if "focus" in scene:
+                coords = [a+round(v*n) for a,v,n in zip((x,y)*2,rect(scene["focus"]),im.size*2)]
+                ImageDraw.Draw(overlay).rectangle(coords,outline=task["brand"]["accent"],width=5)
+            inputs = ["-loop","1","-framerate","30","-i",layer]
+        overlay.save(layer)
+        ff(*inputs,"-an","-sn","-map_metadata","-1","-t",str(scene["seconds"]),"-c:v","libx264",
+           "-threads","3","-preset","veryfast","-crf","17","-pix_fmt","yuv420p",tmp/f"{i}.mp4")
+        parts.append(f"file '{i}.mp4'")
+    listing = tmp/"parts.txt"
+    listing.write_text("\n".join(parts)+"\n")
+    video = dest/"demo.mp4"
+    ff("-f","concat","-safe","1","-i",listing,"-c","copy","-movflags","+faststart",video)
+    streams = json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams",
+                                                 "-of","json",video],timeout=30))["streams"]
+    duration = sum(s["seconds"] for s in task["scenes"])
+    v = streams[0]
+    check(len(streams)==1 and (v["codec_name"],v["width"],v["height"],v["avg_frame_rate"])==
+          ("h264",1920,1080,"30/1") and abs(float(v["duration"])-duration)<.08,"Verify clip lengths and video format")
+    return dest
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="piper showcase")
+    sub = parser.add_subparsers(required=True,dest="action")
+    for action in ("brand","brief","build"):
+        p = sub.add_parser(action)
+        p.add_argument("--home",type=Path,default=Path.home()/".pied-piper")
+        p.add_argument("--user",default=os.getenv("USER","Developer"))
+        if action!="brand":
+            p.add_argument("story",type=Path)
+            p.add_argument("out",type=Path)
+        if action=="build":
+            p.add_argument("--work",type=Path,required=True)
+            p.add_argument("--reviewed",action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.action=="brand":
+            print(json.dumps(branding(args),indent=2))
+            return
+        task,files = brief(args)
+        with tempfile.TemporaryDirectory(dir=args.out.parent) as folder:
+            tmp = Path(folder)
+            if args.action=="brief":
+                dest = tmp/"brief"
+                dest.mkdir(mode=0o700)
+                design["write"](dest/"brief.json",task)
+                i = task["poster"]
+                still(files[i],task["scenes"][i]).save(dest/"poster.png")
+                print("Use the installed ppt-master skill with brief.json and poster.png. Review all outputs before build.")
+            else:
+                check(args.reviewed,"Review the PPT Master slide and frame exports before --reviewed")
+                work = args.work.resolve(strict=True)
+                check(json.loads(design["read"](local(work,"brief.json")))==task,
+                      "Brand, story or captures changed. Regenerate the PPT Master brief.")
+                dest = render(task,files,work,tmp)
+            check(not os.path.lexists(args.out),"Choose a new output directory")
+            dest.rename(args.out)
+    except (OSError,ValueError,KeyError,TypeError,IndexError,ArithmeticError,zipfile.BadZipFile,
+            ET.ParseError,subprocess.SubprocessError,ImportError) as exc:
+        parser.error(str(exc))
+
+
+if __name__=="__main__":
+    main()

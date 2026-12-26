@@ -18,13 +18,23 @@ SCRIPTS = SKILLS / "team-desk/scripts"
 
 
 class Features(unittest.TestCase):
+    def test_brand_setup(self):
+        for role in ("--enterprise","--team"):
+            cmd=[sys.executable,"-I",SCRIPTS/"piper.py","init",role,"--name","Example",
+                 "--media-tokens","#FFFFFF","#112233","#0055CC","Source Sans 3"]
+            self.assertIn("--media-font: Source Sans 3",json.loads(subprocess.check_output(cmd))["draft"]["design"]["tokens.css"])
+            for color in ("#EEEEEE","red; injected"):
+                cmd[-3]=color
+                self.assertNotEqual(subprocess.run(cmd,capture_output=True).returncode,0)
+
     def test_showcase(self):
-        if not all(shutil.which(t) for t in ("node", "ffmpeg", "ffprobe")):
+        if not all(shutil.which(t) for t in ("ffmpeg", "ffprobe")):
             self.skipTest("Missing media tools")
-        build = SKILLS / "prepare-pr/showcase/build.cjs"
-        if subprocess.run(["node", "-e", "require('pptxgenjs');require('@napi-rs/canvas')"],
-                          cwd=build.parent, capture_output=True).returncode:
-            self.skipTest("Install showcase dependencies")
+        try:
+            from pptx import Presentation
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Install python-pptx and Pillow for synthetic media fixtures")
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             story = root / "story.json"
@@ -33,9 +43,14 @@ class Features(unittest.TestCase):
             plan = dict(feature="Example", revision="head", outcome="Both drafts survive",
                         before="A lost edit", benefit="Choose either draft",
                         scenes=[dict(scene, clip="save.mp4"), dict(scene, image="result.png")])
-            def render():
+            work = root/"work"
+            def render(action="build"):
+
                 story.write_text(json.dumps(plan))
-                return subprocess.run(["node", build, story, dest], capture_output=True, text=True)
+                cmd=[sys.executable,"-I",SCRIPTS/"piper.py","showcase",action,story,
+                     "--home",root,"--user","dev"]
+                cmd.extend([dest,"--work",work,"--reviewed"] if action=="build" else [work])
+                return subprocess.run(cmd, capture_output=True, text=True)
             self.assertIn("approved", render().stderr)
             plan.update(approved=True, revision="other")
             self.assertIn("revision mismatch", render().stderr)
@@ -44,6 +59,33 @@ class Features(unittest.TestCase):
             subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
                             "color=blue:s=320x180:r=30:d=2", "-frames:v", "1", "-threads", "1",
                             root/"result.png", "-c:v", "libx264", root/"save.mp4"], check=True)
+            self.assertIn("Set organization", render("brief").stderr)
+            team=runpy.run_path(str(SCRIPTS/"team.py"))
+            policy=dict(organization="Org",required=[],recommend=[],assistants=["claude"],challenge=[],
+                        design={"tokens.css":"--media-background:#FFFFFF;--media-text:#000000;"})
+            config=dict(team="Team",enterprise="Org",design={"tokens.css":
+                "--media-background:#EEEEEE;--media-accent:#123456;--media-font:Arial;"})
+            team["memory"]["remember"](root/"desk.sqlite","","dev","team",
+                dict(team=team["combine"](config,policy),digest="fixture"))
+            result=render("brief")
+            self.assertEqual(result.returncode,0,result.stderr)
+            brief=json.loads((work/"brief.json").read_text())
+            self.assertEqual(brief["brand"]["background"],"#FFFFFF")
+            self.assertEqual(brief["brand"]["font"],"Arial")
+            self.assertEqual(brief["skill"],"ppt-master")
+            self.assertTrue((work/"poster.png").exists())
+            self.assertNotEqual(render().returncode,0)
+            ppt=Presentation()
+            ppt.slide_width=12192000
+            ppt.slide_height=6858000
+            slide=ppt.slides.add_slide(ppt.slide_layouts[0])
+            slide.shapes.title.text=plan["outcome"]+" head"
+            ppt.save(work/"executive-summary.pptx")
+            for scene in brief["scenes"]:
+                Image.new("RGB",(1920,1080),"white").save(work/scene["frame"])
+            plan["benefit"]="Changed"
+            self.assertIn("Regenerate",render().stderr)
+            plan["benefit"]="Choose either draft"
             result = render()
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((dest/"demo.mp4").stat().st_size)
