@@ -28,6 +28,12 @@ Replay a synthetic finance response in three layouts. Step through a late update
 python3 -I plugins/pied-piper/skills/team-desk/scripts/piper.py design prototype examples/handoff/handoff.json --out /tmp/finance-review.html
 ```
 
+## Work with remote teammates through Conduit
+
+Use the [existing Conduit MCP connection](plugins/pied-piper/skills/team-desk/conduit.md) in your coding assistant. Try “Piper, remember this Slack thread for APP-42 and read Jira APP-42.” Later ask “Catch me up on APP-42 and draft a reply.” Supply the Slack permalink on first use. Posting requires an explicit send request and an authorized thread reply tool.
+
+Piper stores only local feature references for this integration. The host performs requests on demand with the permissions IT grants. Browser Spaces do not mirror Slack automatically. No new service is needed.
+
 ## Ask your coding agent privately
 
 Run `python3 -I plugins/pied-piper/skills/team-desk/scripts/piper.py agents serve` from the checkout. Pair locally, select an approved agent and task, and review the answer before sharing. [My agent](plugins/pied-piper/skills/team-desk/private-agents.md) also works inside local people-only Spaces. Enterprise teams opt in per agent and task.

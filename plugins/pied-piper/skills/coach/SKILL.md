@@ -11,6 +11,8 @@ For substantial work, read the approved local settings once via `python3 -I ../t
 
 For an assistant change, resume the selected [feature record](memory.md). Recheck decisions against the current code. At a high-impact checkpoint, ask for a prediction about a specific failure, try the smallest test, and record the agreed result and reason when local memory is enabled. Avoid scoring the developer.
 
+For an explicit Slack thread or Jira context request, use [Conduit MCP](../team-desk/conduit.md) in the current assistant. Keep messages private unless the user explicitly directs a send.
+
 ## Choose the smallest useful intervention
 
 1. Read the request and inspect the relevant code. For spelling, formatting and proven behavior-preserving changes, skip coaching entirely. Do the requested work. A small diff can still change a contract.

@@ -164,7 +164,7 @@ def doctor(args, db):
     state = team["load"](db, args.user)
     report = dict(installed=tools, team=state["context"]["team"],
                   snapshot="uncompared" if state["digest"] else "not joined",
-                  github_auth="unchecked", slack="unchecked", conduit="unchecked")
+                  github_auth="unchecked", slack="unchecked", conduit="Check MCP tools in the active assistant")
     if "management" in state["context"]:
         report["management"] = state["context"]["management"]
         report["assigned_team"] = state["context"].get("assigned_team")
@@ -199,6 +199,8 @@ def doctor(args, db):
 
 
 def main():
+    if sys.argv[1:2] == ["mcp"]:
+        return runpy.run_path(str(HERE / "conduit.py"))["main"](sys.argv[2:])
     if sys.argv[1:2] == ["showcase"]:
         media = HERE.parents[1] / "prepare-pr/showcase/media.py"
         return runpy.run_path(str(media))["main"](sys.argv[2:])
@@ -208,6 +210,7 @@ def main():
         return runpy.run_path(str(HERE / "design.py"))["main"](sys.argv[2:])
     parser = argparse.ArgumentParser(prog="piper", description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("mcp", help="Manage local Jira and Slack references for host Conduit tools")
     sub.add_parser("showcase", help="Check branding, preview a slide or render a demo")
     sub.add_parser("agents", help="Detect approved local coding agents or open a private panel")
     sub.add_parser("design", help="Discover, prototype, compare or import a design system")

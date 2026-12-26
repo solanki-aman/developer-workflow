@@ -1,7 +1,9 @@
 ---
 name: team-desk
-description: Use when explicitly asked for Team Desk, a Space, real-time collaboration, Open Design, UI prototypes, visual canvas, Incubator, personal watches, enterprise onboarding, join, doctor, team setup, feature history, Git coaching, research, handoff, replay, or a dashboard. For ordinary inline engineering guidance use coach.
+description: Use when explicitly asked for Team Desk, Conduit MCP, Slack thread catch-up, linking Jira and Slack, a Space, real-time collaboration, Open Design, UI prototypes, visual canvas, Incubator, personal watches, enterprise onboarding, join, doctor, team setup, feature history, Git coaching, research, handoff, replay, or a dashboard. For ordinary inline engineering guidance use coach.
 ---
+
+For a requested Slack catch-up, reply, Jira lookup or Conduit connection check, follow [Conduit MCP](conduit.md). Use the active host's existing connection. Local feature references confer no authority. Do not start a Space server for a Slack request.
 
 Keep work in the current coding assistant by default. For an explicit private second opinion or standalone agent picker, follow [My agent](private-agents.md). Let the developer pair locally and choose the text to send. Never collect pairing codes, select an untrusted executable or relay room history automatically.
 
