@@ -4,6 +4,7 @@ import hashlib, json, re, runpy, subprocess
 from pathlib import Path
 from datetime import datetime, timezone
 
+mdm = runpy.run_path(str(Path(__file__).with_name("managed.py")))
 memory = runpy.run_path(str(Path(__file__).with_name("memory.py")))
 
 
@@ -34,8 +35,8 @@ def member(d):
     return dict(name=name, instructions=text(d["instructions"], 1000))
 
 
-def snapshot(root, project=False):
-    path = "HEAD:" + (".piper.json" if project else "piper.json")
+def committed(root, filename):
+    path = "HEAD:" + filename
 
     def read(*args):
         return subprocess.check_output(
@@ -48,18 +49,58 @@ def snapshot(root, project=False):
         read("-t").strip() == b"blob" and int(read("-s")) <= 65536,
         "Expected a committed JSON file under 64 KiB",
     )
-    config = json.loads(read("blob"))
+    return json.loads(read("blob"))
+
+
+def organization(root):
+    return validate_org(committed(root, "enterprise.json"))
+
+
+def validate_org(config):
+    require(isinstance(config, dict) and set(config) - {"design", "agent_access"} == {
+        "organization", "required", "challenge", "recommend", "assistants"
+    }, "Check enterprise.json fields")
+    if "design" in config:
+        runpy.run_path(str(Path(__file__).with_name("design.py")))["validate"](config["design"])
+    access = config.get("agent_access", {})
+    require(isinstance(access,dict) and set(access) <= {"claude","codex","cursor","acp"},
+            "Check standalone agent names")
+    for modes in access.values():
+        require(isinstance(modes,list) and 0 < len(modes) <= 6 and
+                all(isinstance(m,str) and m in ("discuss","research","prototype","implement","review","ship")
+                    for m in modes), "Check standalone agent modes")
+    text(config["organization"], 80)
+    for key in ("required", "challenge", "recommend", "assistants"):
+        values = config[key]
+        require(isinstance(values, list) and len(values) <= 32)
+        for value in values:
+            text(value)
+    require(config["assistants"] and set(config["assistants"]) <= {"claude", "cursor", "codex"},
+            "Select at least one supported assistant")
+    require(set(access) - {"acp"} <= set(config["assistants"]), "Agent excluded from assistant list")
+    return config
+
+
+def snapshot(root, project=False):
+    return validate_config(committed(root, ".piper.json" if project else "piper.json"), project)
+
+
+def validate_config(config, project=False):
     allowed = (
         {"defaults", "guidance"}
         if project
-        else {"team", "required", "defaults", "guidance", "repositories", "incubator"}
+        else {"team", "design", "enterprise", "required", "defaults", "guidance", "repositories", "incubator"}
     )
     require(
         isinstance(config, dict) and not set(config) - allowed,
         "Unsupported field. Only declarative configuration is accepted.",
     )
     if not project:
+        if "design" in config:
+            runpy.run_path(str(Path(__file__).with_name("design.py")))["validate"](config["design"])
         text(config.get("team"), 80)
+        if "enterprise" in config:
+            text(config["enterprise"], 80)
         members = config.get("incubator", [])
         require(isinstance(members, list) and len(members) <= 32)
         config["incubator"] = [member(m) for m in members]
@@ -79,8 +120,35 @@ def snapshot(root, project=False):
     return config
 
 
-def setup(db, user, root, project, approval):
-    team = snapshot(root)
+def combine(team, policy):
+    if policy:
+        require(team.get("enterprise") == policy["organization"],
+                "Team and enterprise names do not match")
+        team["policy"] = policy
+        team["required"] = policy["required"] + team.get("required", [])
+        team["guidance"] = policy["recommend"] + team.get("guidance", [])
+    return team
+
+
+def managed_team():
+    assignment = mdm["assignment"]()
+    if assignment is None:
+        return None
+    team = validate_config(assignment["team"])
+    team["managed"] = True
+    return combine(team, validate_org(assignment["organization"]))
+
+
+def setup(db, user, root, project, approval, enterprise=None):
+    team = managed_team()
+    if team is not None:
+        require(root is None and enterprise is None,
+                "This Mac has an assigned team. Omit team and enterprise paths.")
+    else:
+        require(root is not None, "No managed team found. Supply a trusted team checkout.")
+        team = snapshot(root)
+        if enterprise or "enterprise" in team:
+            combine(team, organization(enterprise or root))
     plan = dict(
         team=team,
         project=snapshot(project, True) if project else {},
@@ -115,14 +183,23 @@ def setup(db, user, root, project, approval):
     return dict(**plan, approval=digest, applied=bool(approval))
 
 
-def load(db, user, feature="", repos=()):
+def load(db, user, feature="", repos=(), include_design=False):
     get = lambda k, f="": memory["lookup"](db, f, user, k)
     cache = get("team") or {}
     team = cache.get("team", {})
+    assigned = managed_team()
+    status = None
+    if assigned is not None:
+        status = "current" if team == assigned else "review required"
+        if status != "current":
+            cache, team = {}, {}
+    elif team.get("managed"):
+        status = "assignment removed"
+        cache, team = {}, {}
     projects = {}
     for alias, root, _ in repos:
         record = get("project:" + str(Path(root).resolve()))
-        if record and record["digest"] == cache.get("digest"):
+        if team and record and record["digest"] == cache.get("digest"):
             projects[alias] = record["config"]
     personal = get("members") or []
     prefs = get("preferences") or {}
@@ -141,6 +218,19 @@ def load(db, user, feature="", repos=()):
             for k, v in projects.items()
         },
     )
+    if status:
+        context["management"] = status
+        if assigned:
+            context["assigned_team"] = assigned["team"]
+            context["assistants"] = assigned["policy"]["assistants"]
+    if "policy" in team:
+        policy = team["policy"]
+        context["agent_access"] = policy.get("agent_access", {})
+        context.update(enterprise=policy["organization"], challenge=policy["challenge"],
+                       assistants=policy["assistants"])
+    if include_design:
+        context["design"] = {k: v["design"] for k, v in
+                             (("Enterprise", team.get("policy", {})), ("Team", team)) if "design" in v}
     shared = team.get("incubator", [])
     saved = get("notebook", feature) or {}
     notes = {

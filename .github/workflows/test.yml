@@ -1,0 +1,27 @@
+name: Test
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/piper-env"
+          echo "$RUNNER_TEMP/piper-env/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/piper-env/bin/python3" -m pip install --only-binary=:all: -r plugins/pied-piper/skills/team-desk/secure-requirements.txt
+      - name: Run tests and planted bugs
+        run: tests/run.sh
+      - name: Build and verify the package
+        run: |
+          python3 pluginctl.py build --out release
+          python3 pluginctl.py check --out release

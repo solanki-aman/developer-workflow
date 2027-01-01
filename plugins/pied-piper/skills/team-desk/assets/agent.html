@@ -1,0 +1,28 @@
+<dialog id="agentDesk" aria-labelledby="privateTitle">
+  <section>
+    <header><h2 id="privateTitle">My agent</h2><button id="closeAgent" type="button">Close</button></header>
+    <p>Private on this device. Only the text below and any selected prior exchanges go to the agent. Your CLI may use its own tools and retain data.</p>
+    <form id="agentPair">
+      <label>Local pairing code<input id="agentKey" type="password" required autocomplete="off" maxlength="64"></label>
+      <button>Check agents</button>
+    </form>
+    <form id="agentForm" hidden>
+      <div class="agentChoices">
+        <label>Agent<select id="agentChoice"></select></label>
+        <label>Task<select id="agentMode"></select></label>
+        <label>Model<select id="agentModel"></select></label>
+      </div>
+      <small id="agentInfo"></small>
+      <label>Private request<textarea id="agentInput" rows="5" maxlength="8000" required placeholder="What could fail with this change?"></textarea></label>
+      <label class="agentContinue"><input id="agentResume" type="checkbox" disabled> Include the last three exchanges</label>
+      <div class="agentChoices">
+        <button id="agentRun">Ask privately</button>
+        <button type="button" id="agentStop" disabled>Stop</button>
+        <button type="button" id="agentClear">Clear session</button>
+      </div>
+    </form>
+    <p id="agentStatus" role="status"></p>
+    <pre id="agentAnswer" tabindex="0"></pre>
+    <button id="agentCopy" type="button" hidden>Copy answer</button>
+  </section>
+</dialog>

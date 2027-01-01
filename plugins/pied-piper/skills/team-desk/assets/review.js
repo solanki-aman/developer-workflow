@@ -1,6 +1,6 @@
 "use strict";
 // Local review panes. All profile, Git and journal values are rendered as text.
-const labState = { roast: false, version: "7", policy: "guard", selected: 0 };
+const labState = { filter: "all", roast: false, version: "7", policy: "guard", selected: 0 };
 function mine(kind) {
   return state.rows.filter((e) => e.kind === kind && e.actor === state.user);
 }
@@ -47,23 +47,25 @@ function reviewNudge() {
 function reviewLab() {
   const r = state.report;
   if (!r || r.error)
-    return box(
-      "Shadow reviewer",
-      empty(
-        r?.error ||
-          "Waiting for the diff to settle. The review updates automatically.",
-      ),
-    );
+    return sectionHead("Self-review",
+      r?.error || "Checking the latest changes. Findings will appear automatically.",
+      button("Inspect changes", "Diff"));
   const jokes = {
     performance: "Your performance budget just filed for Chapter 11.",
     contract: "The client and the API are in different meetings.",
     tests: "That one test got the whole stage. Bring back the ensemble.",
   };
+  const rating = f => state.feedback.rated.find(x => x.key === f.key && x.feature === state.feature);
+  const pending = r.findings.filter(f => !rating(f));
+  const choices = [["all","All",r.findings.length],["open","Unrated",pending.length],
+                   ["rated","Rated",r.findings.length-pending.length]];
+  const filters = '<div class="reviewFilters" role="group" aria-label="Filter by rating">' +
+    choices.map(([key,label,count]) => '<button type="button" data-act="reviewFilter" data-id="'+key+
+      '" aria-pressed="'+(labState.filter===key)+'">'+label+' <b>'+count+'</b></button>').join("") + '</div>';
   const findings = r.findings
+    .filter(f => labState.filter === "all" || Boolean(rating(f)) === (labState.filter === "rated"))
     .map((f) => {
-      const rated = state.feedback.rated.find(
-        (x) => x.key === f.key && x.feature === state.feature,
-      );
+      const rated = rating(f);
       return row(
         badge(f.topic, "hot"),
         (labState.roast
@@ -141,25 +143,28 @@ function reviewLab() {
     .join("");
   const gaps = r.gaps.map((g) => row(badge("Gap", "alt"), esc(g))).join("");
   return (
-    '<div class="hero"><div><span class="small">' +
+    '<div class="hero reviewIntro"><div><span class="small">' +
     esc(state.feature) +
-    " · SHADOW REVIEW</span><h1>" +
-    r.findings.length +
-    (r.findings.length === 1 ? " finding" : " findings") +
-    " to review</h1><p>" +
+    " · SELF-REVIEW</span><h1>" +
+    (pending.length ? pending.length + (pending.length === 1 ? " unrated finding" : " unrated findings")
+      : r.findings.length ? "All findings rated" : "No findings reported") +
+    "</h1><p>" +
     r.files.length +
     (r.files.length === 1 ? " changed path · " : " changed paths · ") +
     r.routes.length +
     " downstream paths · " +
     r.gaps.length +
     " coverage gaps</p></div>" +
-    button(labState.roast ? "Back to plain review" : "Roast my PR", "roast") +
+    '<div class="actions">' +
+    button(labState.roast ? "Standard review" : "Roast my PR", "roast") +
+    button("Prepare PR draft", "Ship", "", "primary") + "</div>" +
     "</div>" +
     '<div class="grid"><div>' +
     box(
       "Review findings",
-      findings ||
-        empty("No configured check raised a finding. Check coverage below."),
+      filters + '<small>Ratings record usefulness. Check fixes separately.</small>' +
+        (findings || empty(r.findings.length ? "No findings match this filter." :
+          "No configured check raised a finding. Check coverage below.")),
       button("Report a miss", "miss"),
     ) +
     box(
@@ -247,12 +252,9 @@ function playground() {
         ? "Lost update. A stale edit overwrote Maya’s title."
         : "Saved against the current version.";
   return (
-    box(
-      "PR Playground",
-      empty(
-        "Offline simulation · Maya saved version 8. Try sending version 7, then change the retry policy. No requests leave this desk.",
-      ),
-    ) +
+    sectionHead("Test a retry policy",
+      "Offline simulation · Maya saved version 8. Send version 7, then change the retry policy. No requests leave this desk.",
+      button("Back to findings", "Review")) +
     '<div class="grid"><div>' +
     box(
       "Two-tab save",
@@ -449,6 +451,12 @@ function coach() {
 function customAction(act, id) {
   if (["think", "reproduce", "recordTest", "detach"].includes(act))
     return handleFinding(act, id);
+  if (act === "reviewFilter" && ["all","open","rated"].includes(id)) {
+    labState.filter = id;
+    render();
+    document.querySelector('.reviewFilters [aria-pressed="true"]')?.focus({preventScroll:true});
+    return;
+  }
   if (act === "roast") {
     labState.roast = !labState.roast;
     render();
@@ -549,21 +557,34 @@ function currentRelease(stateOverride) {
       .filter((c) => c.kind === kind)
       .map((c) => (c.ai ? "AI suggestion · " : "") + c.text);
   const scope = [
-    state.demo ? "Simulation only" : "Local checks and supplied evidence",
+    source.demo ? "Simulation only" : "Local checks and supplied evidence",
     source.report?.snapshot?.slice(0, 12),
     record.canvas,
     importedCanvas?.title,
   ].filter(Boolean);
-  return PiperFlow.summary(
+  const data = PiperFlow.summary(
     state.feature,
     [...new Set([...record.decisions, ...texts("Decision")])],
     [...new Set([...record.questions, ...texts("Question")])],
     [...checks, ...PiperFlow.actionRows(cards, true)],
     scope.join(" · "),
   );
+  data.simulation = source.demo;
+  data.change = source.rows.find(r => r.feature === source.feature && r.kind === "feature")?.text || source.feature;
+  data.repositories = source.repos.map(repo => {
+    if (repo.error) return repo.repo + " · comparison unavailable";
+    const count = repo.files.length;
+    const scope = repo.truncated ? " · diff truncated" : "";
+    return repo.repo + " · " + count + (count === 1 ? " changed file" : " changed files") + scope;
+  });
+  return data;
 }
 function shipping() {
   const data = currentRelease();
+  const headline = data.Failed.length ? "Resolve failed checks" :
+    data.Untested.length ? "Finish verification" :
+    data.questions.length ? "Resolve open questions" :
+    data.Verified.length ? "Review the PR draft" : "Add verification";
   const section = (title, items) =>
     box(
       title,
@@ -576,14 +597,16 @@ function shipping() {
   return (
     '<div class="hero"><div><span class="small">' +
     esc(state.feature) +
-    " · RELEASE REVIEW</span><h1>Ready to share?</h1><p>" +
-    esc(data.conclusion) +
+    " · LOCAL PR DRAFT</span><h1>" + headline + "</h1><p>" +
+    esc(data.change) + " · Nothing is posted to GitHub." +
     "</p></div>" +
-    button("Review", "Review") +
+    button("Review findings", "Review") +
     "</div>" +
     '<div class="grid"><div>' +
+    box("Review first", '<p class="reviewFirst">' + esc(data.next) + '</p>', button("Record a check", "check")) +
     box("Evidence", '<div id="releaseSummary"></div>') +
-    box("Next check", empty(data.next), button("Record a check", "check")) +
+    box("Repository scope", data.repositories.map(repo => row("", esc(repo))).join("") ||
+      empty("No repositories connected."), button("Inspect changes", "Diff")) +
     "</div><div>" +
     section("Decisions", data.decisions) +
     section("Open questions", data.questions) +

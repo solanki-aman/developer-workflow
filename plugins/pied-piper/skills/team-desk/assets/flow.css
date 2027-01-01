@@ -141,3 +141,30 @@
     font-size: 12px;
   }
 }
+
+.flowSummary .flowScope {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 12px;
+}
+.flowSummary .flowCounts {
+  gap: 0;
+  border-block: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.flowSummary .flowCounts div {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  align-content: start;
+  font-variant-numeric: tabular-nums;
+}
+.flowSummary .flowCounts div + div { border-inline-start: 1px solid var(--line); }
+.flowSummary summary { display: list-item; }
+.flowSummary .flowBar button.flowPrimary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.flowSummary .flowBar button, .flowDialog .flowBar button { min-height: 40px; }
+.flowDialog:has(pre) { width: min(720px, 94vw); }
+.flowDialog pre { line-height: 1.65; white-space: pre-wrap; }

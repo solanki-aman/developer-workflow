@@ -262,6 +262,7 @@
     }
     drafts.set(channel, { text: say.value, ref: cardRef, draftAudience });
     channel = next;
+    if (revision >= 0 && !demo && !config.secure && !join.open) scheduleSync();
     $("channelSelect").value = channel;
     $("channelTitle").textContent = channel;
     $("channels")
@@ -287,6 +288,25 @@
   switchChannel(channel);
 
   function artifacts() {
+    const shortcuts = $("cardJump");
+    shortcuts.hidden = true;
+    for (const button of shortcuts.querySelectorAll("[data-jump]")) {
+      const kind = button.dataset.jump;
+      const matches = board.cards.filter(c => c.kind === kind);
+      button.hidden = !matches.length;
+      if (!matches.length) continue;
+      shortcuts.hidden = false;
+      button.textContent = matches.length + " " + kind.toLowerCase() + (matches.length === 1 ? "" : "s");
+      button.title = "Go to the next " + kind.toLowerCase() + " on the canvas";
+      button.onclick = () => {
+        if (!editor.hidden) return announce("Finish your open card first.");
+        const index = (matches.findIndex(c => c.id === selected) + 1) % matches.length;
+        openView("canvas");
+        select(matches[index].id);
+        fit();
+        announce(kind + " " + (index+1) + " of " + matches.length);
+      };
+    }
     $("artifactCount").textContent = board.cards.length;
     const cards = board.cards.map((card, i) => {
       const link = el("button", "");
@@ -383,12 +403,12 @@
     return checks;
   }
   function report() {
-    const checks = [...PiperFlow.actionRows(board.cards), ...previewChecks()];
+    const checks = [...PiperFlow.actionRows(board.cards, true), ...previewChecks()];
     const cards = (kind) =>
       board.cards
         .filter((c) => c.kind === kind)
         .map((c) => (c.ai ? "AI suggestion · " : "") + c.text);
-    return PiperFlow.summary(
+    const data = PiperFlow.summary(
       board.title,
       cards("Decision"),
       cards("Question"),
@@ -397,9 +417,11 @@
         ? "Simulation only · Save feature includes these checks and shared cards."
         : "Shared actions are participant reports. Confirm evidence before publishing.",
     );
+    data.simulation = demo;
+    return data;
   }
   function updateReport() {
-    $("featureReport").replaceChildren(PiperFlow.overview(report()));
+    $("featureReport").replaceChildren(PiperFlow.overview(report(), report));
   }
   function observe(id, status, text) {
     observations.set(id, { status, text });
@@ -427,7 +449,7 @@
     outcome.setAttribute("aria-label", "Result");
     for (const [name, id] of [
       ["Untested", ""],
-      ["Verified", "pass"],
+      ["Reported pass", "pass"],
       ["Failed", "fail"],
     ])
       outcome.add(new Option(name, id));
@@ -496,7 +518,7 @@
         "p",
         parent
           ? "For “" + parent.text + "”"
-          : "Visible on the shared canvas. Verified and failed checks require evidence.",
+          : "Visible on the shared canvas. Reported passes and failures require evidence. Team Desk tracks local runs separately.",
       ),
       action,
       outcome,
@@ -572,7 +594,7 @@
     $("copyList").prepend(row);
   }
   function resetDemo() {
-    let version = 7;
+    let version = 7, sequence = 0;
     const log = $("requestLog"),
       tabs = document.querySelector(".tabsDemo");
     observations.clear();
@@ -581,12 +603,12 @@
     tabs.replaceChildren();
     $("serverTitle").textContent = "Launch plan";
     $("versionNo").textContent = "v7";
-    function record(text, style) {
+    function record(user, text, style) {
       const row = el("div", "", style);
-      row.append(el("span", "PATCH /title"), el("strong", text));
+      row.append(el("span", ++sequence + " · " + user + " · PATCH /title"), el("strong", text));
       log.querySelector("p")?.remove();
-      log.prepend(row);
-      if (log.childElementCount > 5) log.lastChild.remove();
+      log.append(row);
+      if (log.childElementCount > 5) log.firstElementChild.remove();
     }
     ["Maya", "Leo"].forEach((user, i) => {
       let current = version,
@@ -603,6 +625,11 @@
       field.required = true;
       field.maxLength = 60;
       field.value = i ? "Launch checklist" : "Launch plan — Q4";
+      function setAction(action) {
+        send.textContent = action;
+        send.setAttribute("aria-label", action + " · " + user + "’s tab");
+      }
+      setAction("Save");
       form.append(label, info, field, send, comparison);
       function compare() {
         compared = version;
@@ -624,7 +651,7 @@
           ),
           keep,
         );
-        send.textContent = "Use latest";
+        setAction("Use latest");
       }
       field.oninput = () => {
         if (!comparison.hidden)
@@ -645,7 +672,7 @@
           info.textContent = "Copy kept · loaded v" + version;
           comparison.hidden = true;
           comparison.replaceChildren();
-          send.textContent = "Save";
+          setAction("Save");
           form.dataset.state = "";
           return;
         }
@@ -656,13 +683,13 @@
         if (current !== version) {
           info.textContent = "Conflict · draft kept";
           form.dataset.state = "conflict";
-          record("412  Stale version", "conflict");
+          record(user, "412  Stale version", "conflict");
           observe(
             "guard",
             "Verified",
             "Simulated stale save · 412, draft retained at v" + current,
           );
-          send.textContent = "Compare";
+          setAction("Compare");
           return;
         }
         current = ++version;
@@ -670,7 +697,7 @@
         $("versionNo").textContent = "v" + version;
         info.textContent = "Saved · v" + version;
         form.dataset.state = "success";
-        record("200  Saved v" + version, "success");
+        record(user, "200  Saved v" + version, "success");
         observe(
           "save",
           "Verified",
@@ -967,12 +994,37 @@
     $("recovery").hidden = true;
     backup = null;
   };
-  function next(delay = 0) {
+  // Notifications carry only a cursor. The single sync loop owns all state changes.
+  let listening = false, pendingUpdate = false, typingTimer;
+  async function listen(sequence) {
+    if (listening || demo || config.secure || !Number.isSafeInteger(sequence)) return;
+    listening = true;
+    try {
+      const response = await fetch("/updates", {
+        method: "POST",
+        headers: { "X-Space": key, "Content-Type": "application/json" },
+        body: JSON.stringify({ sid, sequence }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) return;
+      const update = await response.json();
+      if (update.sequence !== sequence) {
+        if (working) pendingUpdate = true;
+        else scheduleSync();
+      } else if (!working) scheduleSync();
+    } catch {
+      // The normal heartbeat recovers from proxies that drop long polls.
+    } finally {
+      listening = false;
+    }
+  }
+  function scheduleSync(delay = 0) {
     clearTimeout(timerId);
     timerId = setTimeout(sync, delay);
   }
   async function sync() {
-    if (working || demo) return;
+    if (demo) return;
+    if (working) { pendingUpdate = true; return; }
     working = true;
     let wait = 850;
     const action = queue[0];
@@ -1046,7 +1098,12 @@
                 : " · Encrypted locally")
             : (config.feature ? config.feature + " · Synced · " : "") + agent,
       );
-      if (queue.length) wait = 0;
+      if (!config.secure && Number.isSafeInteger(state.sequence)) {
+        listen(state.sequence);
+        if (!deferred) wait = 5500;
+      }
+      if (queue.length || pendingUpdate) wait = 0;
+      pendingUpdate = false;
     } catch (err) {
       if (join.open) {
         $("joinError").textContent =
@@ -1068,11 +1125,11 @@
     } finally {
       working = false;
     }
-    next(wait);
+    scheduleSync(wait);
   }
   function enqueue(action) {
     queue.push(action);
-    next();
+    scheduleSync();
   }
   function clearRef() {
     cardRef = "";
@@ -1096,7 +1153,13 @@
   };
   say.oninput = () => {
     if (!say.value && !cardRef) draftAudience = audience;
+    const wasTyping = Date.now() < typingUntil;
     typingUntil = say.value ? Date.now() + 3200 : 0;
+    if (!demo && !config.secure) {
+      clearTimeout(typingTimer);
+      if (wasTyping !== !!typingUntil) scheduleSync();
+      if (typingUntil) typingTimer = setTimeout(() => scheduleSync(), 3250);
+    }
   };
   say.onkeydown = (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {

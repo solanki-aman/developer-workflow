@@ -262,6 +262,16 @@ def audit(path, count):
         sys.exit(1)
 
 
+def add_agent_panel(page):
+    assets = ROOT / "assets"
+    page = page.replace('<button type="button" id="askPiper"',
+                        '<button type="button" id="privateAgent">My agent</button><button hidden type="button" id="askPiper"')
+    page = page.replace("</head>", "<style>" + (assets/"agent.css").read_text() + "</style></head>", 1)
+    panel = (assets/"agent.html").read_text()
+    code = (assets/"agent.js").read_text()
+    return page.replace("</body>", panel + "<script>" + code + "</script></body>")
+
+
 def build(args, *, embedded=False):
     if args.action == "study":
         spec, key = study(args.study)
@@ -275,6 +285,11 @@ def build(args, *, embedded=False):
         }
     else:
         secure = getattr(args,"secure",False)
+        if getattr(args, "agents", False):
+            require(args.space and not any((embedded, secure, args.origin, args.claude, args.model)),
+                    "Private agents require an ordinary local people-only Space. For remote work use piper agents serve.")
+        require(not getattr(args, "acp", None) or getattr(args, "agents", False),
+                "Use --acp with --agents")
         if getattr(args,"teammate",[]):
             require(not secure and args.space and args.feature and (args.model or args.claude), "Invite teammates only to an ordinary feature Space with an approved model")
         if secure:
@@ -337,6 +352,8 @@ def build(args, *, embedded=False):
             if secure and name in ("js", "css"):
                 section += "\n" + (LAB / ("devices." + name)).read_text()
             source = source.replace("<!--space-" + name + "-->", section)
+        if getattr(args, "agents", False):
+            source = add_agent_panel(source)
         if args.space and not secure:
             source = source.replace("connect-src 'self';", "connect-src 'self'; frame-src http://localhost:* http://127.0.0.1:*;")
         press = LAB / "press"
@@ -402,6 +419,8 @@ def arguments(argv):
             p.add_argument("--direct",nargs=4,metavar=("ROLE","LOCAL_IP","PEER_IP","PORT"),help="Allow a single approved private route after pairing")
             p.add_argument("--feature", help="Sync this Space with a local Team Desk feature ID")
             p.add_argument("--space", action="store_true", help="Host an invite-only shared canvas")
+            p.add_argument("--agents",action="store_true",help="Enable the paired private panel in a local people-only Space")
+            p.add_argument("--acp",type=Path,help="Absolute approved ACP stdio executable for --agents")
             p.add_argument("--claude", action="store_true", help="Let everyone invoke Claude Code in bare print mode")
             p.add_argument("--origin", help="Private HTTPS reverse proxy origin")
             p.add_argument("--port", type=int, default=0)

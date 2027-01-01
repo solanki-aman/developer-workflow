@@ -1,5 +1,5 @@
 <h1 align="center">Pied Piper</h1>
-<p align="center"><strong>From first thought to production. Without losing context.</strong></p>
+<p align="center"><strong>AI writes code. You own it.</strong></p>
 <p align="center">
   <a href="https://solanki-aman.github.io/developer-workflow/">Explore the website</a> ·
   <a href="https://solanki-aman.github.io/developer-workflow/canvas.html">Try the canvas</a> ·
@@ -7,7 +7,65 @@
   <a href="examples/workspace/">Read a sample PR</a>
 </p>
 
-Pied Piper connects a feature’s decisions, code and evidence across **Claude Code, Codex and Cursor**. Resume a feature, trace callers across repositories and bring the reasoning into your pull request.
+Pied Piper coaches developers inside **Claude Code, Codex and Cursor**. It helps you challenge a risky assumption, check the code that depends on it and explain the decision in your PR.
+
+## Start in your coding assistant
+
+> Piper, help me implement JIRA-203. Check how older clients retry before changing the API. Challenge me if the evidence leaves a real choice.
+
+1. **Plan** around the intended outcome and an example that could fail.
+2. **Build** with guidance relevant to the change. Routine edits stay quiet.
+3. **Review** the diff and unchanged callers in one private pass. Choose fixes together.
+4. **Ship** a draft that distinguishes current checks from assumptions and missing evidence.
+
+Use the [coach skill](plugins/pied-piper/skills/coach/) in a normal conversation. With Claude mods enabled, bare `/piper` drafts a coaching request for you to review. Explicit commands such as `/piper demo` and `/piper JIRA-203 pulse` retain their workspace views. [Local memory](plugins/pied-piper/skills/coach/memory.md) and [edit hooks](checks/) are optional. The host determines which skills and hooks run. Coaching never grants permission to publish.
+
+## Try a design before implementing it
+
+Replay a synthetic finance response in three layouts. Step through a late update, switch to an access denial and save a direction. The [design workflow](plugins/pied-piper/skills/team-desk/prototype.md) supports approved enterprise and team design systems, local component discovery, visual comparisons and optional read-only Open Design imports.
+
+```sh
+python3 -I plugins/pied-piper/skills/team-desk/scripts/piper.py design prototype examples/handoff/handoff.json --out /tmp/finance-review.html
+```
+
+## Work with remote teammates through Conduit
+
+Use the [existing Conduit MCP connection](plugins/pied-piper/skills/team-desk/conduit.md) in your coding assistant. Try “Piper, remember this Slack thread for APP-42 and read Jira APP-42.” Later ask “Catch me up on APP-42 and draft a reply.” Supply the Slack permalink on first use. Posting requires an explicit send request and an authorized thread reply tool.
+
+Piper stores only local feature references for this integration. The host performs requests on demand with the permissions IT grants. Browser Spaces do not mirror Slack automatically. No new service is needed.
+
+## Check in CI that a review happened
+
+Sign a private review with your SSH key. CI then checks that the signature covers the exact patch. A clean rebase keeps it and any later edit expires it. [Signed verdicts](plugins/pied-piper/skills/team-desk/verdict.md) need no server or token. They show who signed what, not how careful the review was.
+
+## Ask your coding agent privately
+
+Run `python3 -I plugins/pied-piper/skills/team-desk/scripts/piper.py agents serve` from the checkout. Pair locally, select an approved agent and task, and review the answer before sharing. [My agent](plugins/pied-piper/skills/team-desk/private-agents.md) also works inside local people-only Spaces. Enterprise teams opt in per agent and task.
+
+## Join your team
+
+On [managed Macs](plugins/pied-piper/skills/team-desk/team.md#managed-macs), ask “Piper, set me up.” IT can distribute the team and enterprise settings in a macOS configuration profile. Run `piper onboard --open` with the documented CLI shortcut to review your assigned team without a configuration checkout.
+
+> Piper, set me up with Editor Platform for this project.
+
+Use the [local setup wizard](plugins/pied-piper/skills/team-desk/team.md#join-in-the-browser) to confirm your workspace, choose personal Git coaching and review your team settings. Start with the sample below from this checkout. It uses fictional data and saves nothing.
+
+```sh
+python3 -I plugins/pied-piper/skills/team-desk/scripts/piper.py onboard --demo --open
+```
+
+## Set up an organization or team
+
+[Walk through onboarding](plugins/pied-piper/skills/team-desk/team.md#guided-onboarding) with the bundled Python CLI. Start with “Piper, preview team setup for this workspace.” Review a proposed repository map and recurring PR feedback, then bring committed guidance into each assistant with one local approval. Run `doctor` to compare snapshots and inspect dependencies.
+
+## Three things to try on a feature
+
+- **“Learn from my commits here.”** [Personal coaching](plugins/pied-piper/skills/team-desk/coaching.md) looks for recurring risks in your own changes. Enable it per checkout, mute a topic or forget the setting.
+- **“Open a live Space for this decision.”** [Work together](plugins/pied-piper/skills/team-desk/lab.md#start-a-space) on chat and canvas cards. Remote teammates need an approved private HTTPS route to the host.
+- **“Prepare this feature for review.”** [Set up slide and demo branding once](plugins/pied-piper/skills/team-desk/team.md#slide-and-demo-branding), then [build a feature showcase](plugins/pied-piper/skills/prepare-pr/showcase/) with a silent annotated walkthrough and one editable slide from approved captures. Keep both outside the code repository.
+
+<details>
+<summary>Optional workspace, collaboration and visual tools</summary>
 
 [Set up your team](plugins/pied-piper/skills/team-desk/team.md) · [Create an AI teammate](#incubator) · [Try the interactive demo](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo)
 
@@ -18,7 +76,9 @@ Pied Piper connects a feature’s decisions, code and evidence across **Claude C
 | [Debate a ticket and override assumptions](#use-it-during-a-feature) | [Spot overlapping edits on Team Pulse](#what-needs-my-attention) | [Trace unchanged callers across repos](#trace-a-change-across-repositories) |
 | [Sketch options with AI-labeled cards](#brainstorm-on-a-canvas) | [Talk with teammates and @piper in a space](#start-a-space) | [Check response order, latency and database calls](#preserve-the-order-people-experience) |
 | [Test a first click against API evidence](#design-from-api-evidence) | [Practice with questions based on your Git history](#learn-from-your-commits) | [Interrogate a PR or challenge your own diff](#use-it-during-a-feature) |
-| [Give design a handoff with real constraints](#hand-a-feature-to-design) | [Find reusable code and challenge duplicate flags](#decide-what-ships-together) | [Draft the PR, demo storyboard and slide brief](#add-optional-tools) |
+| [Give design a handoff with real constraints](#hand-a-feature-to-design) | [Find reusable code and challenge duplicate flags](#decide-what-ships-together) | [Draft the PR and build the demo and slide](#add-optional-tools) |
+
+</details>
 
 **[Run the five-step trace](https://solanki-aman.github.io/developer-workflow/).** Compare the original version with the latest version. A teammate edits a title while your draft is still open. Does your next save protect their work? [Try the interactive Space](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo) · [Follow a decision into a PR](#from-a-question-to-a-pr) or [explore the workflow and copy a prompt](https://solanki-aman.github.io/developer-workflow/#story).
 
@@ -49,7 +109,7 @@ codex plugin marketplace add https://github.com/solanki-aman/developer-workflow.
 codex plugin add pied-piper@pied-piper-tools
 ```
 
-Start a new session and ask **“Run the Pied Piper demo. Which check failed and who else is working on the fix?”**
+Start a new session and ask **“Piper, review my current change in one batch. What could break in an unchanged caller?”**
 
 **ChatGPT and Cursor** · Workspace admins can import the repository URL through [ChatGPT marketplace import](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github) or [Cursor team marketplaces](https://forum.cursor.com/t/cursor-2-6-team-marketplaces-for-plugins/153484). These paths depend on workspace settings and have not been tested in a managed workspace. Use a local agent for checkout-dependent checks and Claude Code for native terminal panes.
 
@@ -328,7 +388,7 @@ The [coaching guide](plugins/pied-piper/skills/team-desk/coaching.md) explains s
 ## Add optional tools
 
 - **Development hooks** — [Map actual checkouts](checks/) in a trusted profile. Run `python3 checks/devflow.py --profile /path/to/feature.json review` for a JSON report. Replace `review` with `config claude`, `config cursor` or `config codex` to preview hook settings. Only mapped JSON identifiers are compared. No automatic service discovery or runtime guarantees.
-- **Feature media** — Embed screenshots in the PR. Keep the silent annotated MP4 and editable executive slide in a separate showcase repo under the same feature ID. The MVP drafts the [storyboard and slide brief](plugins/pied-piper/skills/prepare-pr/assets/showcase.md). Use the [optional Motion Canvas renderer](plugins/pied-piper/skills/prepare-pr/video/) for a silent 1080p walkthrough from approved screenshots. Capture, slide rendering and publication are separate steps.
+- **Feature media** — Embed approved screenshots in the PR. Use the [showcase builder](plugins/pied-piper/skills/prepare-pr/showcase/) to export both files together. Piper generates the executive slide and demo frames. FFmpeg assembles the silent recording.
 
 - **Browser examples** — The [Team Desk walkthrough](examples/team-desk/) and [Review Lab](examples/review-lab/) show the optional dashboard. Only `--dashboard` starts the local server. The [standalone board demo](ui/index.html) stores its own data in the browser.
 

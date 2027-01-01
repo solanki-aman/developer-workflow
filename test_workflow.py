@@ -1,3 +1,4 @@
+from datetime import date
 import json
 from pathlib import Path
 import runpy, subprocess, sys, tempfile, unittest
@@ -66,6 +67,12 @@ class Workflow(unittest.TestCase):
         )
         self.assertEqual(rules["rollout"](self.flag)["action"], "create")
         self.assertFalse(rules["rollout"](self.flag)["issues"])
+
+    def test_flag_expires_on_its_review_date(self):
+        self.flag["reviewBy"] = "2030-06-02"
+        self.assertFalse(rules["rollout"](self.flag, date(2030, 6, 1))["issues"])
+        for today in (date(2030, 6, 2), date(2030, 6, 3)):
+            self.assertIn("Review date reached", str(rules["rollout"](self.flag, today)["issues"]))
 
     def test_policy_and_retirement(self):
         self.flag.update(change="internal", key=None)

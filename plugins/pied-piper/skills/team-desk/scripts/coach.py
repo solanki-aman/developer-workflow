@@ -1,5 +1,7 @@
 """Read-only, per-checkout coaching evidence. Python 3.10+."""
 import argparse
+import hashlib
+import sqlite3
 import json
 import os
 from pathlib import Path
@@ -140,7 +142,7 @@ def scan(root, base, emails):
                 evidence={k: v for k, v in counts.items() if v}, current=sorted(current), gaps=gaps)
 
 
-def report(roots, base="HEAD", emails=(), topic=None):
+def report(roots, base="HEAD", emails=(), topic=None, muted=()):
     rows = []
     for root in dict.fromkeys(Path(p).resolve() for p in roots):
         try:
@@ -154,7 +156,10 @@ def report(roots, base="HEAD", emails=(), topic=None):
         for key, commits in row.get("evidence", {}).items():
             evidence[key].update(commits)
     result = {"repos": rows, "challenge": None}
-    if not active and not topic and any(
+    active.difference_update(muted)
+    if topic in muted:
+        return result
+    if "coverage" not in muted and not active and not topic and any(
         row.get("check_coverage") for row in rows
     ):
         result["challenge"] = dict(
@@ -174,14 +179,74 @@ def report(roots, base="HEAD", emails=(), topic=None):
     return result
 
 
+def personal(action, root, home, base="HEAD", topic=None):
+    """Store preferences only. Recompute observations from the current checkout."""
+    root = Path(git(root, "rev-parse", "--show-toplevel").strip()).resolve()
+    email = git(root, "config", "--get", "user.email").strip().lower()
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+", email):
+        raise ValueError("Confirm a local Git author identity")
+    key = hashlib.sha256(os.fsencode(root) + b"\0" + email.encode()).hexdigest()
+    directory = home / "private-coaching"
+    path = directory / "preferences.sqlite"
+    if not path.exists() and action != "enable":
+        return {"enabled": False}
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with sqlite3.connect(path) as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE IF NOT EXISTS prefs (scope TEXT PRIMARY KEY, muted TEXT)")
+        record = db.execute("SELECT muted FROM prefs WHERE scope=?", (key,)).fetchone()
+        if action == "forget":
+            db.execute("DELETE FROM prefs WHERE scope=?", (key,))
+            return {"enabled": False}
+        if not record and action != "enable":
+            return {"enabled": False}
+        muted = set(json.loads(record[0])) if record else set()
+        if action in ("mute", "restore"):
+            if not topic:
+                raise ValueError("Choose a topic")
+            if action == "mute":
+                muted.add(topic)
+            else:
+                muted.discard(topic)
+        if action in ("enable", "mute", "restore"):
+            db.execute("INSERT OR REPLACE INTO prefs VALUES (?, ?)", (key, json.dumps(sorted(muted))))
+    result = {"enabled": True, "muted": sorted(muted)}
+    if action in ("run", "show"):
+        data = report([root], base, muted=muted)
+        row = data["repos"][0]
+        result.update(inspected=row.get("inspected", 0), gaps=row["gaps"],
+                      source_changes=row.get("source_changes", 0),
+                      with_test_changes=row.get("with_test_changes", 0),
+                      topics={k: len(v) for k, v in row.get("evidence", {}).items()},
+                      challenge=data["challenge"])
+        if action == "show":
+            result["evidence"] = row.get("evidence", {})
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", action="append", help="Trusted checkout, repeat in scope order")
     parser.add_argument("--email", action="append", default=[], help="Override identity with your own exact email(s)")
     parser.add_argument("--base", default="HEAD")
-    parser.add_argument("--topic", choices=LESSONS)
+    parser.add_argument("--topic", choices=[*LESSONS, "coverage"])
     parser.add_argument("--brief", action="store_true")
+    parser.add_argument("--personal", choices=["enable","run","show","forget","mute","restore"])
+    parser.add_argument("--home", type=Path, default=Path.home() / ".pied-piper")
     args = parser.parse_args()
+    if args.topic == "coverage" and args.personal not in ("mute", "restore"):
+        parser.error("Coverage is inferred from the diff")
+    if args.personal:
+        if args.topic and args.personal not in ("mute", "restore"):
+            parser.error("Use --topic with personal mute or restore")
+        if args.email or args.brief or len(args.repo or []) > 1:
+            parser.error("Use one trusted checkout and its configured identity")
+        try:
+            print(json.dumps(personal(args.personal, (args.repo or ["."])[0], args.home,
+                                      args.base, args.topic), indent=2))
+        except (OSError, ValueError, sqlite3.Error):
+            parser.error("Check Git identity, checkout, coaching directory and topic")
+        return
     result = report(args.repo or ["."], args.base, [e.lower() for e in args.email], args.topic)
     if args.brief:
         repeated = [k for k in LESSONS if len({sha for row in result["repos"]

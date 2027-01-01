@@ -127,6 +127,9 @@ def validate(cards):
 class Space:
     def __init__(self, data, model, generate=answer, shared=None):
         self.lock = threading.Lock()
+        self.changed = threading.Condition(self.lock)
+        self.sequence = 0
+        self.waiting = set()
         self.title = data["title"]
         self.model = model
         self.profiles = {p["name"].lower():p for p in data.get("profiles",[])}
@@ -155,6 +158,23 @@ class Space:
             memory["save"](*shared, self.title, 0, self.cards, "Space")
             self.reload()
 
+    def notify(self):
+        # Called while holding the same lock that protects the snapshot.
+        self.sequence += 1
+        self.changed.notify_all()
+
+    def wait(self, data):
+        sid, cursor = data["sid"], data["sequence"]
+        with self.changed:
+            check(valid(sid, 64) and sid in self.people and sid not in self.waiting)
+            check(type(cursor) is int and 0 <= cursor <= self.sequence)
+            self.waiting.add(sid)
+            try:
+                self.changed.wait_for(lambda: self.sequence != cursor, timeout=5)
+                return {"sequence": self.sequence}
+            finally:
+                self.waiting.remove(sid)
+
     def reload(self):
         board, _ = memory["read_board"](*self.shared)
         self.title, self.cards, self.revision = board["title"], board["cards"], board["revision"]
@@ -172,6 +192,7 @@ class Space:
             )
         )
         self.messages = self.messages[-100:]
+        self.notify()
 
     def respond(self, context, request, channel):
         try:
@@ -190,10 +211,13 @@ class Space:
         finally:
             with self.lock:
                 self.busy = False
+                self.notify()
 
     def sync(self, data):
         with self.lock:
             now = time.monotonic()
+            previous_count = len(self.people)
+            previous_revision = self.revision
             self.people = {k: v for k, v in self.people.items() if now - v[1] < 20}
             sid, name = data["sid"], data["name"]
             check(
@@ -205,7 +229,12 @@ class Space:
             check(sid in self.people or len(self.people) < 32)
             channel = data.get("channel", "general")
             check(channel in ("general", "implementation", "review"))
-            self.people[sid] = (name, now, data.get("typing") is True, channel)
+            prior_person = self.people.get(sid)
+            person = (name, now, data.get("typing") is True, channel)
+            self.people[sid] = person
+            if (not prior_person or previous_count != len(self.people)
+                    or prior_person[0] != name or prior_person[2:] != person[2:]):
+                self.notify()
             if self.shared:
                 self.reload()
             conflict = False
@@ -281,7 +310,10 @@ class Space:
                         threading.Thread(
                             target=self.respond, args=(context, request, channel), daemon=True
                         ).start()
+            if previous_revision != self.revision:
+                self.notify()
             state = dict(
+                sequence=self.sequence,
                 revision=self.revision,
                 conflict=conflict,
                 busy=self.busy,
@@ -297,7 +329,10 @@ class Space:
             return state
 
 
-def server(page, data, model=None, port=0, origin=None, generate=answer, shared=None, vault=None):
+def server(page, data, model=None, port=0, origin=None, generate=answer, shared=None, vault=None, runtime=None):
+    if runtime:
+        check(not (vault or origin or model))
+        private = runpy.run_path(str(Path(__file__).with_name("agents.py")))["private_request"]
     if vault:
         check(not (origin or model or shared or data.get("profiles")))
     if origin:
@@ -338,9 +373,11 @@ def server(page, data, model=None, port=0, origin=None, generate=answer, shared=
                 )
             ):
                 return self.reply(403)
+            if runtime and self.path.startswith("/agent/"):
+                return private(self, runtime, local.removeprefix("http://"))
             if self.path == "/enter":
                 return self.reply(200, page.encode(), "text/html; charset=utf-8")
-            if self.path != "/sync" and not (self.path=="/devices" and vault):
+            if self.path not in (("/sync", "/devices") if vault else ("/sync", "/updates")):
                 return self.reply(404)
             try:
                 size = int(self.headers.get("Content-Length", 0))
@@ -364,7 +401,7 @@ def server(page, data, model=None, port=0, origin=None, generate=answer, shared=
                             message=str(error)
                         return self.reply(400,json.dumps(dict(error=message)).encode())
                 else:
-                    result = space.sync(data)
+                    result = space.wait(data) if self.path == "/updates" else space.sync(data)
             except (
                 ValueError,
                 TypeError,
@@ -399,7 +436,13 @@ def serve(page, data, model, args):
             vault.configure(args.direct)
             threading.Thread(target=vault.worker,args=(shutdown,),daemon=True).start()
     shared = (args.home / "desk.sqlite", args.feature) if args.feature and not vault else None
-    http, url = server(page, data, model, args.port, args.origin, shared=shared,vault=vault)
+    runtime = None
+    if getattr(args, "agents", False):
+        runtime = runpy.run_path(str(Path(__file__).with_name("agents.py")))["Runtime"](
+            args.home, args.user, args.acp)
+    http, url = server(page, data, model, args.port, args.origin, shared=shared,vault=vault,runtime=runtime)
+    if runtime:
+        print("My agent · local pairing code · never share:", runtime.secret, flush=True)
     print(
         "Private space · Keep this link secret · Ctrl+C ends the space", url, flush=True
     )
@@ -419,3 +462,5 @@ def serve(page, data, model, args):
             pass
         finally:
             shutdown.set()
+            if runtime:
+                runtime.close()

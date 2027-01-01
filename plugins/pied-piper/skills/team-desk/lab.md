@@ -53,6 +53,8 @@ Use a [secure Space](secure.md) for an encrypted local canvas and a selected-car
 
 A Space combines three discussion channels with one shared canvas. Use **Start a space** on a solo canvas for a prompt to give the installed plugin. It never uploads your open work. Save a JSON copy if you want to bring those cards. [Preview a scripted example](https://solanki-aman.github.io/developer-workflow/canvas.html?space=demo).
 
+Ordinary Spaces use a token-protected POST to `/updates` that waits up to five seconds for a change. The browser then refreshes through `/sync`. Allow both paths on the private proxy. Periodic refresh covers dropped waits. Check with two browser profiles by exchanging a message and editing the same card from stale copies. Resolve any conflict before continuing. All participants can access all three channels. This shares discussion and cards only. Use a separate approved pairing tool for simultaneous source edits.
+
 Run setup as above. From the repository root, launch a new space in a terminal you can leave running.
 
 ```sh
@@ -62,6 +64,7 @@ python3 -I "$lab" canvas --space --title "Two-tab saves" --open
 
 - This starts on the host device only. Open the printed private URL in two browser profiles to try it. Use different display names. Anyone with the URL and network access can view, edit or remove cards and invoke any enabled model. Names are unverified. Never post the URL in source, logs or a public chat.
 - Add `--from-canvas /path/to/saved.json` to seed from a reviewed export. You can instead supply a handoff. All participants can access supplied material including suggestions and component names.
+- Add `--agents` for [My agent](private-agents.md) in a local people-only Space. Each private run requires separate local pairing. Remote participants can launch their own panel with `piper agents serve`.
 - Add `--model MODEL_NAME` for a local Ollama model already running on the host or `--claude` for Claude Code with an API key configured on the host. Claude mode uses bare print mode with built-in tools disabled and does not use a personal subscription login. The host pays for calls. Without either flag the space is people only.
 - For another machine, route a dedicated private HTTPS origin to the loopback port. For example, if your team already uses [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve), run `tailscale serve localhost:8765` in another terminal on a host with a free Serve endpoint. Use the exact HTTPS origin it reports, without a trailing slash. Keep access restricted to trusted teammates. Never use a public tunnel.
 

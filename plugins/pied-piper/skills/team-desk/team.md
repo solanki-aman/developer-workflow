@@ -2,6 +2,105 @@
 
 Keep shared standards in a private Git repository. Developers use their own approved checkout and review changes before applying them. The plugin needs no hosted database for this workflow.
 
+## Guided onboarding
+
+Ask Piper to guide setup for your role, or run the commands below. Use a trusted checkout of Piper and Python 3.10+. The following shell function is a shortcut for this session. It does not modify your shell profile.
+
+```sh
+PIPER_CLI="$PWD/plugins/pied-piper/skills/team-desk/scripts/piper.py"
+piper() { python3 -I "$PIPER_CLI" "$@"; }
+```
+
+### Managed Macs
+
+IT can deliver one assigned team per Mac. Developers need Piper and Python on the Mac. They do not need access to the configuration repositories. Install Piper through the existing approved software channel separately.
+
+**Prepare the assignment.** On the release machine, verify the organization and team commits and inspect enterprise.json and piper.json. Run the exporter with trusted checkouts. Use the same directory twice if both files live together.
+
+```sh
+piper mdm /trusted/team --enterprise-config /trusted/org --output Editors.mobileconfig
+plutil -lint Editors.mobileconfig
+plutil -p Editors.mobileconfig
+```
+
+The exporter reads committed HEAD, validates the organization match and creates a new unsigned device profile. Inspect the embedded text for secrets, private URLs and inappropriate guidance. The profile includes shared AI teammate instructions if configured. It excludes local preferences, credentials from the environment, project checkouts and personal history. It does not sanitize arbitrary text in the files. The assignment is readable on the target device.
+
+**Pilot through MDM.** Follow your organization's signing and distribution process for [Apple managed preferences](https://developer.apple.com/documentation/devicemanagement/managedpreferences). Target one test Mac before expanding scope. The preference domain is `io.github.solanki-aman.piedpiper`. The forced key `TeamAssignment` contains a versioned JSON string. Only forced values are accepted. Use one assignment at a time. The identifiers are stable across exports so IT can replace the profile. Avoid overlapping groups.
+
+**Developer experience.** Ask “Piper, set me up” or use the following commands.
+
+```sh
+piper doctor
+piper onboard --open
+piper context --assistant claude
+```
+
+The wizard labels the managed source. Review the team settings once. Add --project /projects/web to include committed project guidance and offer optional coaching. Personal history remains a separate local choice. For terminal-only approval use `piper join` and then `piper join --approve REVIEWED_DIGEST`. Omit configuration paths. If the Mac reports no assignment when one is expected, check MDM delivery and the user session with IT.
+
+**Test updates and removal.** Expect doctor to report review required before approval, then current. Change a shared rule, regenerate and deploy the replacement. The next read should withhold stale guidance until reviewed again. Remove the profile and verify the previously approved managed team reports assignment removed and its guidance disappears. After removal normal unmanaged setup becomes available. Existing local journal data is retained. Restart ongoing assistant sessions to clear previously supplied context.
+
+The managed profile controls the source for Piper team setup. Use managed assistant settings, repository permissions and CI for access control and enforcement. This feature does not enroll devices, install hooks, revoke credentials or transmit analytics. Validate the Core Foundation read on an enrolled Mac before rollout.
+
+### Join in the browser
+
+Ask “Piper, set me up with Editor Platform for this project.” Use an existing approved checkout of the configuration. Preview the wizard with fictional data or choose one of the real examples.
+
+```sh
+piper onboard --demo --open
+piper onboard /trusted/team --enterprise-config /trusted/org --project /projects/web --open
+piper onboard /trusted/teams --team "Editor Platform" --project /projects/web --open
+```
+
+A named search reads committed piper.json files in direct Git children of the supplied directory. A missing or ambiguous name requires an explicit checkout. Add --enterprise-config if enterprise.json lives separately. Use --home for a dedicated team home. The optional --project selects a local Git checkout. Piper loads committed .piper.json when present. No project file is needed for coaching.
+
+1. Check the workspace and allowed assistants. Opt into personal coaching only if you want it for the current Git identity. Leaving the box unchecked preserves any existing choice.
+2. Check the sources, required rules and suggestions. Expand Full configuration to see all settings. Save once to approve that exact snapshot. Changed guidance requires a fresh review.
+3. Copy the starter prompt into your preferred assistant. The wizard installs no client hooks and grants no account access.
+
+Keep the link private. The local server stops after saving or after ten minutes. If your browser runs on another machine, use the [terminal workflow](#developer) below. The demo never writes settings.
+
+### Platform owner
+
+Use an existing private Git checkout. Preview the defaults, create the file, then tailor enterprise.json and have it reviewed and committed through your normal process.
+
+```sh
+piper init --enterprise --name Example --directory /trusted/org
+piper init --enterprise --name Example --directory /trusted/org --write
+```
+
+Set required constraints, challenge prompts, recommendations and approved assistants. Use CI and managed settings for enforcement. Piper can flag conflicts locally. It cannot prevent access through an unmanaged client.
+
+### Team lead
+
+Use a separate private team configuration checkout. Omit --enterprise-config for an independent team. The workspace scan checks the chosen directory and its direct Git children only. It lists stack markers and guidance filenames and matches root package.json dependency names across local repositories. Inspect the links for test-only dependencies and ambiguous names. Nested packages and runtime relationships require manual review.
+
+```sh
+piper init --team --name Editors --directory /trusted/team --enterprise-config /trusted/org --workspace /projects
+```
+
+For optional review evidence, append `--github OWNER/REPO` to read up to 100 recent inline PR comments through your authenticated gh CLI. Confirm the intended GitHub host and repository first. Alternatively use `--reviews /private/comments.json` with an array of GitHub review comments from one repo. The helper looks for reuse, regression testing, compatibility and latency terms on at least two distinct PRs with User-type authors. It returns proposal text and PR numbers. Check context and inspect source comments before accepting a suggestion. A match can include a rejected suggestion or a resolved issue.
+
+Repeat with --write to create piper.json. Add --include-proposals to include all proposed edges and suggestions in the draft, or add selected items manually. Review the final file. Remove outdated references and add decisions with rationale and evidence. Local paths, raw comments and review authors stay out of the file. Commit through your normal review process. Existing files are never overwritten. Re-run without --write to refresh your evidence and compare manually.
+
+### Developer
+
+Verify the configuration sources through your organization. Use committed HEAD in each approved checkout. The organization label checks consistency only. It does not authenticate a repository. Include --project only for a checkout with a committed .piper.json.
+
+```sh
+piper join /trusted/team --enterprise-config /trusted/org --project /projects/web
+piper join /trusted/team --enterprise-config /trusted/org --project /projects/web --approve REVIEWED_DIGEST
+piper context --project /projects/web --assistant claude
+piper doctor --config /trusted/team --enterprise-config /trusted/org --project /projects/web
+```
+
+Use the digest returned by your preview. Review and approve each project separately. Use --home with a dedicated directory per team and pass the same home and user to Team Desk. For separate enterprise checkouts use piper join instead of desk.py --setup. For a shared checkout keep enterprise.json and piper.json together. Joining never enables [personal history](coaching.md), installs hooks or posts messages.
+
+Doctor compares the approved snapshot with local commits only. Update trusted checkouts separately, review changes and join again. Existing snapshots remain usable offline until replaced or disconnected. No automatic revocation. Use Team Desk Preferences to disconnect. A hook reference is a static indicator only. Verify actual events with your approved client. Run with --check-auth for a gh authentication check. For media, check python-pptx, Pillow, FFmpeg, ffprobe and the configured font. Ask the active coding assistant to “Check which Jira and Slack actions Conduit exposes without sending anything.” Follow [Conduit MCP](conduit.md). Doctor cannot see the host's live tool catalog.
+
+### Continue a feature
+
+After joining, have each assistant use the same feature ID, user and home. Use [local decision memory](../coach/memory.md) for accepted choices and reasons. Resume with `desk.py --feature JIRA-203 --next --json` and confirm that the evidence still applies. Use [Spaces](lab.md#start-a-space) for live collaboration and keep personal coaching out of handoffs.
+
 ## Set up once per team
 
 Run the commands below from the installed team-desk/scripts directory. The directory you pass should be a trusted checkout of your team's private configuration repo. Use a separate local home for each team if you work with more than one. The default is ~/.pied-piper.
@@ -84,3 +183,25 @@ printf '%s' '{"metric":"review","value":12,"evidence":"Sample only, 30 minutes b
 Metrics are review, onboarding, defects and resumes. Totals are voluntary observations, never verified tests, automatic telemetry or proof of ROI. No usage report is uploaded.
 
 The ordinary SQLite journal is unencrypted. Protect access at the OS level. Local user names separate views and are not authentication. Avoid sensitive payloads. Disable external models unless approved. Inspect any brief or export before sharing. Use separate homes for demonstrations and production teams. The sample dashboard uses a separate demo database. Enterprise installation, routing and access policies must be validated in your own environment.
+
+## Slide and demo branding
+
+An organization owner or team lead configures media once. From the team-desk directory, preview the settings below using approved values in place of the example palette. Choose one scope. Append `--write` to create the new configuration in the chosen settings checkout after review.
+
+```sh
+python3 -I scripts/piper.py init --enterprise --name Example --media-tokens '#FFFFFF' '#102442' '#00775C' 'Source Sans 3'
+python3 -I scripts/piper.py init --team --name Editors --media-tokens '#FFFFFF' '#102442' '#00775C' 'Source Sans 3'
+```
+
+For existing settings, merge these declarations into the design bundle's `tokens.css` and update the committed design snapshot. The existing `--design-system DIRECTORY` option imports the same file during initialization. Use one source per token.
+
+```css
+:root {
+  --media-background: #FFFFFF;
+  --media-text: #102442;
+  --media-accent: #00775C;
+  --media-font: Source Sans 3;
+}
+```
+
+Use six-digit hex colors with a text-to-background contrast ratio of at least 4.5. Specify one installed font family without quotes in CSS. Enterprise values win per token. Teams may supply missing values. Use the normal committed settings or managed profile flow. Review and join the updated snapshot. Run `python3 -I scripts/piper.py showcase brand` to verify the effective values. Missing branding blocks showcase generation only. See the [local showcase workflow](../prepare-pr/showcase/README.md).
