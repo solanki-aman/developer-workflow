@@ -40,10 +40,10 @@ def sample():
                   required=["Keep personal coaching out of team reports."],
                   challenge=["Explain any new dependency before adding it."],
                   recommend=["Reuse shared components when possible."])
-    return dict(demo=True, source="Sample configuration", project="di-web", coaching=True,
-                plan=dict(team=dict(team="Decision Intelligence", enterprise=policy["organization"],
+    return dict(demo=True, source="Sample configuration", project="editor-web", coaching=True,
+                plan=dict(team=dict(team="Editor Platform", enterprise=policy["organization"],
                                     policy=policy, required=policy["required"] + ["Test older API clients."],
-                                    guidance=policy["recommend"], repositories=["di-web", "di-api", "di-sdk"]),
+                                    guidance=policy["recommend"], repositories=["editor-web", "editor-api", "editor-sdk"]),
                           project=dict(guidance=["Preserve the order of streaming events."]),
                           approval="demo"))
 

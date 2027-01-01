@@ -43,12 +43,12 @@ The managed profile controls the source for Piper team setup. Use managed assist
 
 ### Join in the browser
 
-Ask “Piper, set me up with Decision Intelligence for this project.” Use an existing approved checkout of the configuration. Preview the wizard with fictional data or choose one of the real examples.
+Ask “Piper, set me up with Editor Platform for this project.” Use an existing approved checkout of the configuration. Preview the wizard with fictional data or choose one of the real examples.
 
 ```sh
 piper onboard --demo --open
 piper onboard /trusted/team --enterprise-config /trusted/org --project /projects/web --open
-piper onboard /trusted/teams --team "Decision Intelligence" --project /projects/web --open
+piper onboard /trusted/teams --team "Editor Platform" --project /projects/web --open
 ```
 
 A named search reads committed piper.json files in direct Git children of the supplied directory. A missing or ambiguous name requires an explicit checkout. Add --enterprise-config if enterprise.json lives separately. Use --home for a dedicated team home. The optional --project selects a local Git checkout. Piper loads committed .piper.json when present. No project file is needed for coaching.
