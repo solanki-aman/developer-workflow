@@ -62,6 +62,9 @@ def context(home, feature):
                 next=checkpoints[-1]["nextStep"] if checkpoints else None)
 
 
+PROOF = ("evidence", "command", "output", "expected")
+
+
 def batch(items):
     if not isinstance(items, list):
         raise ValueError("Expected an array of findings")
@@ -74,7 +77,7 @@ def batch(items):
         if not isinstance(item, dict) or item.get("kind") not in ("confirmed", "concerns", "untested"):
             raise ValueError("Expected confirmed, concerns or untested")
         row = {}
-        for key in ("impact", "claim", "evidence", "check", "question"):
+        for key in ("impact", "claim", "check", "question", *PROOF):
             value = item.get(key, "")
             if not isinstance(value, str) or len(value) > 1500:
                 raise ValueError("Invalid " + key)
@@ -82,9 +85,14 @@ def batch(items):
         if row["impact"] not in ("high", "medium", "low") or not row["claim"] or not row["check"]:
             raise ValueError("Each finding needs impact, claim and check")
         kind = item["kind"]
-        if kind == "confirmed" and not row["evidence"]:
-            kind = "concerns"
-        identity = (kind, row["claim"], row["evidence"], row["check"])
+        if kind == "confirmed":
+            missing = [key for key in PROOF if not row[key]]
+            if not missing and row["output"] == row["expected"]:
+                missing = ["output that differs from expected"]
+            if missing:
+                kind = "concerns"
+                row["unproven"] = "Needs " + ", ".join(missing)
+        identity = (kind, row["claim"], row["check"], *(row[key] for key in PROOF))
         previous = seen.get(identity)
         if previous:
             if priority(row) < priority(previous):
@@ -100,6 +108,9 @@ def batch(items):
     question = next((r["question"] for r in ranked if r["impact"] == "high" and r["question"]), None)
     for row in ranked:
         del row["question"]
+        for key in PROOF[1:]:
+            if not row[key]:
+                del row[key]
     return dict(findings=groups, ask_once=question, mode="read-only")
 
 

@@ -64,8 +64,9 @@ class Coaching(unittest.TestCase):
     def test_batch(self):
         issue = dict(kind="confirmed", impact="high", claim="Retry", check="Two tabs",
                      question="Why retry?")
-        lower = dict(issue, impact="low", claim="Extra call", evidence="Trace")
-        real = dict(issue, claim="Dropped draft", evidence="Failing test")
+        proof = dict(command="python3 -m unittest test_save", output="200", expected="412")
+        lower = dict(issue, impact="low", claim="Extra call", evidence="Trace", **proof)
+        real = dict(issue, claim="Dropped draft", evidence="save.py:12 at abc123", **proof)
         result = coach["batch"]([lower, dict(issue, impact="low"), issue, real])
         self.assertEqual(len(result["findings"]["concerns"]), 1)
         self.assertEqual(result["findings"]["concerns"][0]["impact"], "high")
@@ -76,6 +77,19 @@ class Coaching(unittest.TestCase):
         self.assertIsNone(coach["batch"]([])["ask_once"])
         with self.assertRaises(ValueError):
             coach["batch"]([{"kind": "pass"}])
+
+    def test_confirmed_needs_a_run(self):
+        proven = dict(kind="confirmed", impact="high", claim="Stale save accepted", check="Send v7 to v8",
+                      evidence="save.py:12 at abc123", command="python3 probe.py", output="200", expected="412")
+        self.assertEqual(len(coach["batch"]([proven])["findings"]["confirmed"]), 1)
+        for key in ("evidence", "command", "output", "expected"):
+            with self.subTest(missing=key):
+                found = coach["batch"]([{**proven, key: " "}])["findings"]
+                self.assertEqual(found["confirmed"], [])
+                self.assertIn(key, found["concerns"][0]["unproven"])
+        found = coach["batch"]([{**proven, "output": "412"}])["findings"]
+        self.assertEqual(found["confirmed"], [])
+        self.assertIn("differs", found["concerns"][0]["unproven"])
 
     def test_adapters(self):
         app = self.home / "app"
