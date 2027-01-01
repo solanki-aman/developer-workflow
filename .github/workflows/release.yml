@@ -47,6 +47,7 @@ jobs:
           python3 -m unittest -q
           python3 -m unittest discover -s checks -q
           python3 -m unittest discover -s examples/conflict -q
+          python3 -m unittest discover -s tests -q
           python3 pluginctl.py build --out release
           python3 pluginctl.py check --out release
           mkdir dist

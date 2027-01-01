@@ -1,4 +1,5 @@
 """Scripted local CLI peers. No model request or credentials needed."""
+import io
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ import sys
 import tempfile
 import threading
 import time
+from types import SimpleNamespace
 import unittest
 from urllib.error import HTTPError
 from urllib.request import Request,urlopen
@@ -173,6 +175,24 @@ class Agents(unittest.TestCase):
         self.assertNotIn("private text",str(state))
         self.assertNotIn(token,str(state))
         self.assertEqual(len(self.runtime.history),1)
+
+    def test_foreign_page_cannot_reach_the_agent(self):
+        host="127.0.0.1:4567"
+        def call(**changes):
+            body=b"{}"
+            headers={"Host":host,"Origin":"http://"+host,"X-Piper-Local":self.runtime.secret,
+                     "Content-Length":str(len(body)),**changes}
+            headers={k:v for k,v in headers.items() if v is not None}
+            sent=[]
+            handler=SimpleNamespace(headers=headers,path="/agent/list",rfile=io.BytesIO(body),
+                                    connection=SimpleNamespace(settimeout=lambda n:None),
+                                    reply=lambda code,*rest:sent.append(code))
+            api["private_request"](handler,self.runtime,host)
+            return sent
+        self.assertEqual(call(),[200])
+        self.assertEqual(call(Origin="https://example.invalid"),[403])
+        self.assertEqual(call(Origin=None),[403])
+        self.assertEqual(call(Host="example.invalid"),[403])
 
     def test_embedded_panel(self):
         lab=runpy.run_path(str(ROOT/"scripts/lab.py"))
