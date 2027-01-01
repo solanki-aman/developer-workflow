@@ -201,6 +201,8 @@ def doctor(args, db):
 def main():
     if sys.argv[1:2] == ["mcp"]:
         return runpy.run_path(str(HERE / "conduit.py"))["main"](sys.argv[2:])
+    if sys.argv[1:2] == ["verdict"]:
+        return runpy.run_path(str(HERE / "verdict.py"))["main"](sys.argv[2:])
     if sys.argv[1:2] == ["showcase"]:
         media = HERE.parents[1] / "prepare-pr/showcase/media.py"
         return runpy.run_path(str(media))["main"](sys.argv[2:])
@@ -211,6 +213,7 @@ def main():
     parser = argparse.ArgumentParser(prog="piper", description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("mcp", help="Manage local Jira and Slack references for host Conduit tools")
+    sub.add_parser("verdict", help="Sign a review for the exact patch or verify it in CI")
     sub.add_parser("showcase", help="Check branding, preview a slide or render a demo")
     sub.add_parser("agents", help="Detect approved local coding agents or open a private panel")
     sub.add_parser("design", help="Discover, prototype, compare or import a design system")
@@ -293,4 +296,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

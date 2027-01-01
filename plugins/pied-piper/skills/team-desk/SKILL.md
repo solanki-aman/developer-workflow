@@ -1,7 +1,9 @@
 ---
 name: team-desk
-description: Use when explicitly asked for Team Desk, Conduit MCP, Slack thread catch-up, linking Jira and Slack, a Space, real-time collaboration, Open Design, UI prototypes, visual canvas, Incubator, personal watches, enterprise onboarding, join, doctor, team setup, feature history, Git coaching, research, handoff, replay, or a dashboard. For ordinary inline engineering guidance use coach.
+description: Use when explicitly asked for Team Desk, a signed review verdict, Conduit MCP, Slack thread catch-up, linking Jira and Slack, a Space, real-time collaboration, Open Design, UI prototypes, visual canvas, Incubator, personal watches, enterprise onboarding, join, doctor, team setup, feature history, Git coaching, research, handoff, replay, or a dashboard. For ordinary inline engineering guidance use coach.
 ---
+
+For a signed review or a failing Piper verdict check, follow [signed verdicts](verdict.md). Never sign for the developer.
 
 For a requested Slack catch-up, reply, Jira lookup or Conduit connection check, follow [Conduit MCP](conduit.md). Use the active host's existing connection. Local feature references confer no authority. Do not start a Space server for a Slack request.
 

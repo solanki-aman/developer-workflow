@@ -1,0 +1,30 @@
+# Copy to .github/workflows/piper-verdict.yml and make the check required.
+name: Piper verdict
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verdict:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: change
+      # Run the verifier from a pinned plugin commit, never from the PR.
+      - uses: actions/checkout@v4
+        with:
+          repository: solanki-aman/developer-workflow
+          ref: REPLACE_WITH_REVIEWED_COMMIT_SHA
+          persist-credentials: false
+          path: piper
+      - name: Verify the signed review covers this patch
+        env:
+          BASE: origin/${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 -I piper/plugins/pied-piper/skills/team-desk/scripts/piper.py \
+            verdict verify --repo change --base "$BASE" --head "$HEAD"

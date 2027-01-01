@@ -34,6 +34,10 @@ Use the [existing Conduit MCP connection](plugins/pied-piper/skills/team-desk/co
 
 Piper stores only local feature references for this integration. The host performs requests on demand with the permissions IT grants. Browser Spaces do not mirror Slack automatically. No new service is needed.
 
+## Check in CI that a review happened
+
+Sign a private review with your SSH key. CI then checks that the signature covers the exact patch. A clean rebase keeps it and any later edit expires it. [Signed verdicts](plugins/pied-piper/skills/team-desk/verdict.md) need no server or token. They show who signed what, not how careful the review was.
+
 ## Ask your coding agent privately
 
 Run `python3 -I plugins/pied-piper/skills/team-desk/scripts/piper.py agents serve` from the checkout. Pair locally, select an approved agent and task, and review the answer before sharing. [My agent](plugins/pied-piper/skills/team-desk/private-agents.md) also works inside local people-only Spaces. Enterprise teams opt in per agent and task.
