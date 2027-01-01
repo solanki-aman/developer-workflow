@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "pied-piper",
-      "version": "0.24.0",
+      "version": "0.25.0",
       "description": "Coach developers in their coding assistant. Challenge risky choices, review related repositories and draft PRs with evidence.",
       "source": "./plugins/pied-piper"
     }
